@@ -1,0 +1,134 @@
+openapi: 3.1.0
+info:
+  title: fupa.net – inoffizielle Teil-API (Empor-D2-Radar)
+  version: "1.0.0"
+  description: >
+    Ausschnitt der öffentlichen, undokumentierten fupa.net-API, den der
+    Empor-D2-Radar-Scraper nutzt. Nur die tatsächlich verwendeten Endpoints und
+    Felder sind beschrieben (genug, um später einen Client zu generieren).
+    Keine Authentifizierung. Privat/niedrigvolumig verwenden. Keine Gewähr auf
+    Stabilität – fupa kann Struktur oder Pfade jederzeit ändern.
+servers:
+  - url: https://api.fupa.net/v1
+paths:
+  /competitions/{slug}/seasons/current:
+    get:
+      operationId: getCurrentSeason
+      summary: Metadaten der aktuellen Saison eines Wettbewerbs
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+      responses:
+        '200':
+          description: Wettbewerbs-/Saison-Metadaten
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompetitionSeason'
+        '404':
+          $ref: '#/components/responses/Error'
+  /competitions/{slug}/seasons/current/matches:
+    get:
+      operationId: getCurrentSeasonMatches
+      summary: Alle Spiele (gespielt und angesetzt) der aktuellen Saison
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+      responses:
+        '200':
+          description: Liste aller Spiele
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Match'
+        '404':
+          $ref: '#/components/responses/Error'
+components:
+  parameters:
+    Slug:
+      name: slug
+      in: path
+      required: true
+      description: Wettbewerbs-Slug, z. B. "d-juniorinnen-bl-1-hinrunde".
+      schema:
+        type: string
+  responses:
+    Error:
+      description: Fehlerobjekt
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: integer }
+                  message: { type: string }
+                  translated_message: { type: string }
+  schemas:
+    CompetitionSeason:
+      type: object
+      properties:
+        id: { type: integer }
+        competitionSeasonId: { type: integer }
+        slug: { type: string }
+        name: { type: string, example: "D-Juniorinnen Bezirksliga St. 1 Hin" }
+        season:
+          type: object
+          properties:
+            slug: { type: string, example: "autumn2026" }
+            name: { type: string }
+    Match:
+      type: object
+      description: Ein Spiel. Nur die vom Scraper genutzten Felder sind dokumentiert.
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        kickoff:
+          type: string
+          format: date-time
+          example: "2026-09-16T17:30:00+02:00"
+        homeGoal:
+          type: [integer, "null"]
+          description: Heimtore; null solange nicht gespielt.
+        awayGoal:
+          type: [integer, "null"]
+        section:
+          type: string
+          description: Spielstatus.
+          enum: [PRE, LIVE, POST]
+        round:
+          type: object
+          properties:
+            number: { type: integer, description: "Spieltag" }
+            type: { type: string }
+        homeTeam: { $ref: '#/components/schemas/Team' }
+        awayTeam: { $ref: '#/components/schemas/Team' }
+    Team:
+      type: object
+      properties:
+        teamId: { type: integer }
+        clubSlug:
+          type: string
+          description: Stabiler Vereins-Slug; Grundlage des Team-Mappings.
+          example: "sv-empor-berlin"
+        level:
+          type: integer
+          description: 1 = erste Mannschaft, 2 = zweite usw.
+        name:
+          type: object
+          properties:
+            full: { type: string, example: "SV Empor Berlin" }
+            middle: { type: string }
+            short: { type: string }
+        image:
+          type: object
+          properties:
+            path:
+              type: string
+              description: >
+                Logo-Basis-URL (ohne Größe). Konkretes Bild:
+                {path}{W}x{H}.png, z. B. .../64x64.png
+              example: "https://image.fupa.net/club/00fO3OIGisF7/"
+            svg: { type: boolean }
