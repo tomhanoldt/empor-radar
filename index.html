@@ -1743,7 +1743,9 @@ function buildProjection(){
   // Auf die erkennbare Berlin-Form rahmen (Bezirks-Bounds) + etwas Umland, damit jeder
   // Marker an seiner echten Position sitzt (Orte knapp außerhalb, z. B. Hohen Neuendorf,
   // am Rand). Kein Aufziehen auf einen einzelnen Nord-Ausreißer.
-  const vs=Object.values(V);
+  // Nur Orte mit Marker (Empor-Spiele) rahmen – fremde Heimplätze im venues-Dict
+  // (fürs Popover) dürfen die Karte nicht auf eine markerlose Position aufziehen.
+  const vs=Object.keys(V).filter(k=>MATCHES.some(m=>m.venue===k)).map(k=>V[k]);
   const B=(DISTRICTS.bounds&&DISTRICTS.bounds.length===4)?DISTRICTS.bounds:[13.088,52.338,13.761,52.676];
   let minLng=Math.min(B[0],...vs.map(v=>v.lng)), maxLng=Math.max(B[2],...vs.map(v=>v.lng));
   let minLat=Math.min(B[1],...vs.map(v=>v.lat)), maxLat=Math.max(B[3],...vs.map(v=>v.lat));
