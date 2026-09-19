@@ -11,6 +11,26 @@ const DIGIT: Record<string, string> = {
   five: "5", six: "6", seven: "7", eight: "8", nine: "9",
 };
 
+/**
+ * Löst HTML-Entities (&#xNNNN; / &#DDDD;) auf und mappt obfuskierte Ziffern-Codepoints über
+ * die font-cmap: bekannte Ziffern -> "0".."9", gewöhnliche Zeichen (":", Leerzeichen, ASCII)
+ * bleiben, unbekannte PUA-Zeichen (>= U+E000) werden verworfen. Rein – ohne Netz, testbar.
+ */
+export function applyDigitMap(map: Map<number, string>, htmlFragment: string): string {
+  const decoded = htmlFragment
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)));
+  let out = "";
+  for (const ch of decoded) {
+    const cp = ch.codePointAt(0)!;
+    const digit = map.get(cp);
+    if (digit !== undefined) out += digit;
+    else if (cp < 0xe000) out += ch; // ":", Leerzeichen, ASCII behalten
+    // sonst: unbekanntes PUA-Zeichen -> verwerfen
+  }
+  return out;
+}
+
 export class FontDecoder {
   private cache = new Map<string, Promise<Map<number, string>>>();
 
@@ -41,25 +61,8 @@ export class FontDecoder {
     return m;
   }
 
-  /**
-   * Dekodiert einen HTML-Schnipsel mit obfuskierten Ziffern-Entities zu Klartext:
-   * Ziffer-Entities (&#xE6xx;) -> Ziffer, gewöhnliche Zeichen (":", Leerzeichen, ASCII)
-   * bleiben erhalten, unbekannte PUA-Zeichen werden verworfen.
-   */
+  /** Lädt (gecacht) die cmap der response-eigenen WOFF und dekodiert den HTML-Schnipsel. */
   async decode(fontName: string, htmlFragment: string): Promise<string> {
-    const map = await this.mapFor(fontName);
-    // &#xNNNN; und &#DDDD; auflösen, dann Zeichen für Zeichen mappen
-    const decoded = htmlFragment
-      .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-      .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)));
-    let out = "";
-    for (const ch of decoded) {
-      const cp = ch.codePointAt(0)!;
-      const digit = map.get(cp);
-      if (digit !== undefined) out += digit;
-      else if (cp < 0xe000) out += ch; // ":", Leerzeichen, ASCII behalten
-      // sonst: unbekanntes PUA-Zeichen -> verwerfen
-    }
-    return out;
+    return applyDigitMap(await this.mapFor(fontName), htmlFragment);
   }
 }
