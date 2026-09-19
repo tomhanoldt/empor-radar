@@ -5,6 +5,7 @@ TOPDIR=$(PWD)
 # Gepinnte Images (Tag + Digest) – deckungsgleich mit docker-compose.yml.
 PY_IMAGE := python:3.12.7-slim-bookworm@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d
 BUN_IMAGE := oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
+PW_IMAGE := mcr.microsoft.com/playwright:v1.49.1-noble@sha256:70e367e0cbf60340a5b5fd562f6247a34eb3196efab9f88a3dd56482d9fe09d2
 ARTIFACT := https://claude.ai/artifact/RPGqwngFbJAqTEdjqN5Qvc
 PREVIEW_PORT ?= 8137
 
@@ -52,12 +53,21 @@ typecheck:
 test:
 	docker run --rm -v "$(TOPDIR)":/repo -w /repo/scraper-ts $(BUN_IMAGE) bun test
 
-# Voll-Check vor dem Veröffentlichen: Typen + Tests + Build
-check: typecheck test build
+# Linter (Biome) – ephemer per gepinntem bunx im Bun-Image, keine committete Dependency
+BIOME_VERSION := 1.9.4
+lint:
+	docker run --rm -v "$(TOPDIR)":/repo -w /repo $(BUN_IMAGE) bunx @biomejs/biome@$(BIOME_VERSION) lint scraper-ts/src e2e playwright.config.ts
+
+# Voll-Check vor dem Veröffentlichen: Lint + Typen + Tests + Build
+check: lint typecheck test build
 
 # Backtest der Prognosemodelle (TS). Alle Modelle, oder eine Auswahl: make backtest ARGS=adj-negbinom
 backtest:
 	docker run --rm -v "$(TOPDIR)":/repo -w /repo/scraper-ts $(BUN_IMAGE) bun run src/backtest.ts $(ARGS)
+
+# E2E-Tests (Playwright) gegen das gebaute index.html – Browser im Image, nichts auf dem Host.
+e2e: build
+	docker run --rm --ipc=host -v "$(TOPDIR)":/work -w /work $(PW_IMAGE) npx playwright test $(ARGS)
 
 # Wöchentliche Pflege: scrapen (TS) und danach bauen
 update: scrape-ts build

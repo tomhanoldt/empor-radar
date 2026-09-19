@@ -1,0 +1,8 @@
+{
+  "name": "empor-radar-e2e",
+  "private": true,
+  "description": "End-to-End-Tests (Playwright) für das Empor-Radar-Artefakt. Läuft docker-first im offiziellen, digest-gepinnten Playwright-Image (Browser im Container).",
+  "devDependencies": {
+    "@playwright/test": "1.49.1"
+  }
+}
