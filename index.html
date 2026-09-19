@@ -483,11 +483,23 @@ const GENERATED_LEAGUES = [
    }
   },
   "venues": {
-   "paul-zobel-sportplatz-12253": {
-    "name": "Paul-Zobel-Sportplatz",
-    "address": "Hermann-Hesse-Straße 80 13156 Berlin",
-    "lat": 52.5750585,
-    "lng": 13.3913838
+   "walter-husemann-sportplatz-11882": {
+    "name": "Walter-Husemann-Sportplatz",
+    "address": "Pichelswerderstr. 7 13187 Berlin",
+    "lat": 52.56757975107591,
+    "lng": 13.393857430163507
+   },
+   "monumentenstrasse-9276": {
+    "name": "Monumentenstraße",
+    "address": "Monumentenstraße 13 c 10829 Berlin",
+    "lat": 52.4876,
+    "lng": 13.36783
+   },
+   "stadion-rehberge-18798": {
+    "name": "Stadion Rehberge",
+    "address": "Afrikanische Str.92/Otawistr. 13351 Berlin",
+    "lat": 52.55324,
+    "lng": 13.33712
    },
    "friedrich-ludwig-jahn-sportpark-1918": {
     "name": "Friedrich-Ludwig-Jahn-Sportpark",
@@ -495,61 +507,91 @@ const GENERATED_LEAGUES = [
     "lat": 52.54304594784793,
     "lng": 13.405400779345719
    },
-   "sportpark-staaken-11621": {
-    "name": "Sportpark Staaken",
-    "address": "Eichholzbahn 116 13591 Berlin",
-    "lat": 52.5376504,
-    "lng": 13.1450648
-   },
    "waldstadion--17933": {
     "name": "Waldstadion",
     "address": "Rohrdamm 61-64 13629 Berlin",
     "lat": 52.545532178813154,
     "lng": 13.257971066131631
    },
+   "sportpark-staaken-11621": {
+    "name": "Sportpark Staaken",
+    "address": "Eichholzbahn 116 13591 Berlin",
+    "lat": 52.5376504,
+    "lng": 13.1450648
+   },
    "sportplatz-niederheide-19914": {
     "name": "Sportplatz Niederheide",
     "address": "Friedrich-Engels-Str. 21a 16540 Hohen Neuendorf",
     "lat": 52.6787775,
     "lng": 13.2618066
+   },
+   "sportplatz-26297": {
+    "name": "Sportplatz",
+    "address": "Stralsunder Str. 20 13355 Berlin",
+    "lat": 52.5390713,
+    "lng": 13.3925174
+   },
+   "willi-kressmann-stadion--17038": {
+    "name": "Willi-Kressmann-Stadion",
+    "address": "Dudenstr. 40 10965  Berlin",
+    "lat": 52.48543,
+    "lng": 13.37698
+   },
+   "paul-zobel-sportplatz-12253": {
+    "name": "Paul-Zobel-Sportplatz",
+    "address": "Hermann-Hesse-Straße 80 13156 Berlin",
+    "lat": 52.5750585,
+    "lng": 13.3913838
    }
+  },
+  "teamVenues": {
+   "borussia-pankow-1960": "walter-husemann-sportplatz-11882",
+   "bsc-kickers-1900": "monumentenstrasse-9276",
+   "bsc-rehberge-1945": "stadion-rehberge-18798",
+   "empor": "friedrich-ludwig-jahn-sportpark-1918",
+   "sc-siemensstadt": "waldstadion--17933",
+   "sc-staaken": "sportpark-staaken-11621",
+   "sv-bw-hohen-neuendorf": "sportplatz-niederheide-19914",
+   "sv-rot-weiss-viktoria-mitte-08": "sportplatz-26297",
+   "tuerkiyemspor-berlin": "willi-kressmann-stadion--17038",
+   "vfb-einheit-zu-pankow-1893": "paul-zobel-sportplatz-12253"
   },
   "table": [
    {
     "team": "empor",
+    "sp": 3,
+    "g": 3,
+    "u": 0,
+    "v": 0,
+    "gf": 20,
+    "ga": 3
+   },
+   {
+    "team": "borussia-pankow-1960",
     "sp": 2,
     "g": 2,
     "u": 0,
     "v": 0,
     "gf": 10,
-    "ga": 3
+    "ga": 2
    },
    {
-    "team": "sc-siemensstadt",
+    "team": "sv-bw-hohen-neuendorf",
     "sp": 2,
     "g": 2,
     "u": 0,
     "v": 0,
-    "gf": 7,
-    "ga": 3
+    "gf": 5,
+    "ga": 2
    },
    {
-    "team": "borussia-pankow-1960",
-    "sp": 1,
-    "g": 1,
+    "team": "sc-siemensstadt",
+    "sp": 3,
+    "g": 2,
     "u": 0,
-    "v": 0,
-    "gf": 3,
-    "ga": 0
-   },
-   {
-    "team": "sv-bw-hohen-neuendorf",
-    "sp": 1,
-    "g": 1,
-    "u": 0,
-    "v": 0,
-    "gf": 2,
-    "ga": 1
+    "v": 1,
+    "gf": 8,
+    "ga": 6
    },
    {
     "team": "vfb-einheit-zu-pankow-1893",
@@ -561,15 +603,6 @@ const GENERATED_LEAGUES = [
     "ga": 6
    },
    {
-    "team": "bsc-kickers-1900",
-    "sp": 2,
-    "g": 1,
-    "u": 0,
-    "v": 1,
-    "gf": 3,
-    "ga": 3
-   },
-   {
     "team": "sv-rot-weiss-viktoria-mitte-08",
     "sp": 2,
     "g": 1,
@@ -579,13 +612,22 @@ const GENERATED_LEAGUES = [
     "ga": 6
    },
    {
-    "team": "sc-staaken",
-    "sp": 1,
-    "g": 0,
+    "team": "fsv-hansa-07",
+    "sp": 3,
+    "g": 1,
     "u": 0,
-    "v": 1,
-    "gf": 1,
-    "ga": 2
+    "v": 2,
+    "gf": 7,
+    "ga": 9
+   },
+   {
+    "team": "bsc-kickers-1900",
+    "sp": 3,
+    "g": 1,
+    "u": 0,
+    "v": 2,
+    "gf": 5,
+    "ga": 10
    },
    {
     "team": "tuerkiyemspor-berlin",
@@ -597,22 +639,22 @@ const GENERATED_LEAGUES = [
     "ga": 4
    },
    {
-    "team": "fsv-hansa-07",
+    "team": "bsc-rehberge-1945",
     "sp": 2,
     "g": 0,
     "u": 0,
     "v": 2,
     "gf": 3,
-    "ga": 8
+    "ga": 11
    },
    {
-    "team": "bsc-rehberge-1945",
-    "sp": 1,
+    "team": "sc-staaken",
+    "sp": 2,
     "g": 0,
     "u": 0,
-    "v": 1,
-    "gf": 2,
-    "ga": 7
+    "v": 2,
+    "gf": 1,
+    "ga": 12
    }
   ],
   "matches": [
@@ -648,7 +690,10 @@ const GENERATED_LEAGUES = [
     "home": "sc-staaken",
     "away": "empor",
     "venue": "sportpark-staaken-11621",
-    "score": null,
+    "score": [
+     0,
+     10
+    ],
     "st": null,
     "url": ""
    },
@@ -765,24 +810,27 @@ const GENERATED_LEAGUES = [
     "away": "tuerkiyemspor-berlin",
     "hs": 2,
     "as": 0
-   }
-  ],
-  "fixtures": [
+   },
    {
     "home": "borussia-pankow-1960",
     "away": "bsc-kickers-1900",
-    "date": "2026-09-19"
-   },
-   {
-    "home": "bsc-rehberge-1945",
-    "away": "fsv-hansa-07",
-    "date": "2026-09-19"
+    "hs": 7,
+    "as": 2
    },
    {
     "home": "sv-bw-hohen-neuendorf",
     "away": "sc-siemensstadt",
-    "date": "2026-09-19"
+    "hs": 3,
+    "as": 1
    },
+   {
+    "home": "bsc-rehberge-1945",
+    "away": "fsv-hansa-07",
+    "hs": 1,
+    "as": 4
+   }
+  ],
+  "fixtures": [
    {
     "home": "sv-rot-weiss-viktoria-mitte-08",
     "away": "tuerkiyemspor-berlin",
@@ -942,11 +990,17 @@ const GENERATED_LEAGUES = [
    }
   },
   "venues": {
-   "sportanlage-rennbahnstrasse-25523": {
-    "name": "Sportanlage Rennbahnstraße",
-    "address": "Rennbahnstraße 45 13086 Berlin",
-    "lat": 52.5642686,
-    "lng": 13.4563583
+   "paul-heyse-stadion-14750": {
+    "name": "Paul-Heyse-Stadion",
+    "address": "Paul-Heyse-Straße 25 10407 Berlin",
+    "lat": 52.5316786,
+    "lng": 13.4475446
+   },
+   "walter-husemann-sportplatz-11882": {
+    "name": "Walter-Husemann-Sportplatz",
+    "address": "Pichelswerderstr. 7 13187 Berlin",
+    "lat": 52.56757975107591,
+    "lng": 13.393857430163507
    },
    "friedrich-ludwig-jahn-sportpark-1918": {
     "name": "Friedrich-Ludwig-Jahn-Sportpark",
@@ -954,17 +1008,17 @@ const GENERATED_LEAGUES = [
     "lat": 52.54304594784793,
     "lng": 13.405400779345719
    },
-   "bero-11759": {
-    "name": "Sportplatz Kleine Hamburger Straße",
-    "address": "Kleine Hamburger Straße 10117 Berlin",
-    "lat": 52.5271922,
-    "lng": 13.396749
+   "nordendarena-12187": {
+    "name": "Nordendarena",
+    "address": "Dietzgenstraße 187/189 13158 Berlin",
+    "lat": 52.6015352,
+    "lng": 13.40254
    },
-   "stadion-rennbahnstrasse-13495": {
-    "name": "Stadion Rennbahnstraße",
-    "address": "Rennbahnstrasse 45 13086 Berlin",
-    "lat": 52.5610019,
-    "lng": 13.4571923
+   "sportanlage-rennbahnstrasse-25523": {
+    "name": "Sportanlage Rennbahnstraße",
+    "address": "Rennbahnstraße 45 13086 Berlin",
+    "lat": 52.5642686,
+    "lng": 13.4563583
    },
    "tesch-sportplatz-19837": {
     "name": "Tesch-Sportplatz",
@@ -972,12 +1026,42 @@ const GENERATED_LEAGUES = [
     "lat": 52.54753,
     "lng": 13.42474
    },
-   "paul-heyse-stadion-14750": {
-    "name": "Paul-Heyse-Stadion",
-    "address": "Paul-Heyse-Straße 25 10407 Berlin",
-    "lat": 52.5316786,
-    "lng": 13.4475446
+   "stadion-rennbahnstrasse-13495": {
+    "name": "Stadion Rennbahnstraße",
+    "address": "Rennbahnstrasse 45 13086 Berlin",
+    "lat": 52.5610019,
+    "lng": 13.4571923
+   },
+   "helmut-faeder-sportplatz-5136": {
+    "name": "Helmut-Faeder-Sportplatz",
+    "address": "Chamissostr.9-11 13127 Berlin",
+    "lat": 52.6030205,
+    "lng": 13.4335601
+   },
+   "bero-11759": {
+    "name": "Sportplatz Kleine Hamburger Straße",
+    "address": "Kleine Hamburger Straße 10117 Berlin",
+    "lat": 52.5271922,
+    "lng": 13.396749
+   },
+   "stadion-wartenberg--16348": {
+    "name": "Stadion Wartenberg",
+    "address": "Fennpfuhlweg 53 13059 Berlin",
+    "lat": 52.57749,
+    "lng": 13.51326
    }
+  },
+  "teamVenues": {
+   "berliner-tsc": "paul-heyse-stadion-14750",
+   "borussia-pankow-1960": "walter-husemann-sportplatz-11882",
+   "empor": "friedrich-ludwig-jahn-sportpark-1918",
+   "fc-concordia-wilhelmsruh-1895": "nordendarena-12187",
+   "pfeffersport": "sportanlage-rennbahnstrasse-25523",
+   "sg-rotation-prenzlauer-berg": "tesch-sportplatz-19837",
+   "sv-blau-gelb-berlin": "stadion-rennbahnstrasse-13495",
+   "sv-buchholz": "helmut-faeder-sportplatz-5136",
+   "sv-bw-berolina-mitte-49": "bero-11759",
+   "wartenberger-sv-1974": "stadion-wartenberg--16348"
   },
   "table": [
    {
@@ -999,6 +1083,15 @@ const GENERATED_LEAGUES = [
     "ga": 0
    },
    {
+    "team": "sv-blau-gelb-berlin",
+    "sp": 3,
+    "g": 1,
+    "u": 1,
+    "v": 1,
+    "gf": 11,
+    "ga": 6
+   },
+   {
     "team": "sg-rotation-prenzlauer-berg",
     "sp": 1,
     "g": 1,
@@ -1015,15 +1108,6 @@ const GENERATED_LEAGUES = [
     "v": 0,
     "gf": 10,
     "ga": 3
-   },
-   {
-    "team": "sv-blau-gelb-berlin",
-    "sp": 2,
-    "g": 1,
-    "u": 0,
-    "v": 1,
-    "gf": 9,
-    "ga": 4
    },
    {
     "team": "fc-concordia-wilhelmsruh-1895",
@@ -1045,12 +1129,12 @@ const GENERATED_LEAGUES = [
    },
    {
     "team": "pfeffersport",
-    "sp": 1,
+    "sp": 2,
     "g": 0,
-    "u": 0,
+    "u": 1,
     "v": 1,
-    "gf": 2,
-    "ga": 3
+    "gf": 4,
+    "ga": 5
    },
    {
     "team": "berlin-pandas",
@@ -1233,14 +1317,15 @@ const GENERATED_LEAGUES = [
     "away": "berliner-tsc",
     "hs": 10,
     "as": 3
-   }
-  ],
-  "fixtures": [
+   },
    {
     "home": "pfeffersport",
     "away": "sv-blau-gelb-berlin",
-    "date": "2026-09-19"
-   },
+    "hs": 2,
+    "as": 2
+   }
+  ],
+  "fixtures": [
    {
     "home": "berliner-tsc",
     "away": "sg-rotation-prenzlauer-berg",
@@ -1501,6 +1586,21 @@ function logoBadge(key,size){
    z. B. wenn fupa für einen Gegner-Platz keine Koordinaten hat). */
 function venueDir(key){ const v=key&&V[key]; return v?`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(v.address)}`:""; }
 function venueLabel(key){ const v=key&&V[key]; return v?v.name.replace(/\s*\(.*\)/,''):"Ort noch offen"; }
+// Einheitliche Orts-Link-Erzeugung – ALLE Orts-/Route-Links laufen hierüber.
+// opt.variant: "text" (Standard, .venuelink) · "btn" (.btn ghost) · "route" (prominenter Route-Button).
+// opt.stop: onclick stopPropagation · opt.sz: Icon-Größe (nur "text").
+function venueLink(key,opt){
+  opt=opt||{};
+  const dir=venueDir(key), lbl=venueLabel(key), oc=opt.stop?' onclick="event.stopPropagation()"':'';
+  if(opt.variant==="route")
+    return dir?`<a class="btn primary" style="margin:14px 0 6px;background:var(--brand);color:#fff" href="${dir}" target="_blank" rel="noopener"${oc}>${ic('nav')} Route in Google Maps öffnen</a>`
+              :`<span class="btn primary" style="margin:14px 0 6px;opacity:.7">${ic('nav')} Ort noch offen</span>`;
+  if(opt.variant==="btn")
+    return dir?`<a class="btn ghost" href="${dir}" target="_blank" rel="noopener"${oc}>${ic('pin')} ${lbl}</a>`
+              :`<span class="btn ghost" style="opacity:.7">${ic('pin')} Ort noch offen</span>`;
+  return dir?`<a class="venuelink" href="${dir}" target="_blank" rel="noopener"${oc}>${ic('pin',opt.sz||15)} ${lbl}</a>`
+            :`${ic('pin',opt.sz||15)} ${lbl}`;
+}
 
 /* ============================ Spotlight ============================ */
 function renderSpot(){
@@ -1509,7 +1609,6 @@ function renderSpot(){
   if(!next){ mount.innerHTML=`<div class="spot"><span class="spot-eyebrow">Saison</span><div class="match" style="margin-top:12px">Keine weiteren Spiele geplant.</div></div>`; return; }
   const ev=emporView(next);
   const d=next.dt;
-  const dir=venueDir(next.venue), hasVenue=!!(next.venue&&V[next.venue]);
   mount.innerHTML=`
   <div class="spot" onclick="showNextDetail()" style="cursor:pointer" title="Für Prognose-Details tippen">
     <div class="spot-head">
@@ -1536,7 +1635,7 @@ function renderSpot(){
       </div>
     </div>
     <div class="cta">
-      ${hasVenue?`<a class="btn ghost" href="${dir}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${ic('pin')} ${venueLabel(next.venue)}</a>`:`<span class="btn ghost" style="opacity:.7">${ic('pin')} Ort noch offen</span>`}
+      ${venueLink(next.venue,{variant:"btn",stop:true})}
       <button class="btn ghost" onclick="event.stopPropagation();showNextDetail()">Head 2 Head</button>
     </div>
   </div>`;
@@ -1793,12 +1892,11 @@ function selectVenue(key,fromUser){
       +`<span class="gm-opp">${logoBadge(opp,20)} ${T[opp].name}</span>`
       +`<span class="gm-res r-${res}">${right}</span></div>`;
   }).join("");
-  const dir=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(V[key].address)}`;
   openSheet(`
     <div class="sh"><span class="badge-logo" style="background:var(--brand)">${ic('pin',18)}</span><h3>${V[key].name}</h3><button class="cx" onclick="closeOv()">×</button></div>
     <div class="venue-popover">
       <div class="note" style="border-left-color:var(--next)">${V[key].address}</div>
-      <a class="btn primary" style="margin:14px 0 6px;background:var(--brand);color:#fff" href="${dir}" target="_blank" rel="noopener">${ic('nav')} Route in Google Maps öffnen</a>
+      ${venueLink(key,{variant:"route"})}
       <div class="section-t">Empor-Spiele an diesem Ort</div>
       <div class="gmlist">${rows||"<div style='color:var(--muted)'>Keine Spiele.</div>"}</div>
     </div>`);
@@ -1919,6 +2017,11 @@ function gamesBlock(key){
   }).join("");
   return `<div class="section-t">Spiele (${gs.length})</div><div class="gmlist">${rows}</div>`;
 }
+function homeVenueBlock(key){
+  const slug=(DATA.teamVenues||{})[key]; if(!slug||!V[slug]) return "";
+  return `<div class="section-t">Heimspielort</div>`
+    +`<div class="kv"><span>Platz</span><b>${venueLink(slug)}</b></div>`;
+}
 function openTeam(key){
   const t=DATA.table.find(x=>x.team===key)||{sp:0,g:0,u:0,v:0,gf:0,ga:0};
   const meta=T[key];
@@ -1934,7 +2037,7 @@ function openTeam(key){
     duelHtml=`
       <div class="section-t">Empor gegen ${meta.name}</div>
       <div class="kv"><span>Termin</span><b>${DOW[dd.getDay()]} ${dd.getDate()}.${dd.getMonth()+1}.${dd.getFullYear()}${duel.time?" · "+duel.time:""}</b></div>
-      <div class="kv"><span>Ort</span><b>${duel.home==="empor"?"Heim":"Auswärts"} · ${venueLabel(duel.venue)}</b></div>
+      <div class="kv"><span>Ort</span><b>${duel.home==="empor"?"Heim":"Auswärts"} · ${venueLink(duel.venue)}</b></div>
       ${duel.score?`<div class="kv"><span>Ergebnis</span><b>${duel.score[0]}:${duel.score[1]}</b></div>`:`
       <div class="section-t" style="margin-top:14px">Gewinnchance (Empor)</div>
       <div class="oddsbig">
@@ -1960,6 +2063,7 @@ function openTeam(key){
       <div class="section-t">Form ${form.length?"":"(noch keine Ergebnisse)"}</div>
       <div class="form">${form.length?form.map(f=>`<b class="${f.r}" title="${f.txt}">${f.r}</b>`).join(""):`<b class="x">–</b>`}</div>
       <div class="note">${teamNote(key)}</div>
+      ${homeVenueBlock(key)}
       ${teamKpis(key)}
       ${strengthBlock(key)}
       ${duelHtml}
@@ -1994,7 +2098,6 @@ function openMatchDetail(m){
   const emHome=m.home==="empor", opp=emHome?m.away:m.home;
   const ev=emporView(m), df=difficulty(ev.win);
   const d=m.dt||parseDate(m.date);
-  const dir=venueDir(m.venue), hasVenue=!!(m.venue&&V[m.venue]);
   const teamRow=(k)=>`<div class="gm" data-team="${k}"><span class="gm-loc">${(m.home===k)?"H":"A"}</span>`
     +`<span class="gm-opp">${logoBadge(k,20)} ${T[k].name}</span>`
     +`<span class="gm-res r-up">Details ›</span></div>`;
@@ -2017,7 +2120,7 @@ function openMatchDetail(m){
     <div class="sh"><h3 style="font-size:15.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap">${logoBadge(m.home,22)} ${T[m.home].name} <span class="vs-dash">–</span> ${logoBadge(m.away,22)} ${T[m.away].name}</h3><button class="cx" onclick="closeOv()">×</button></div>
     <div class="body">
       <div class="kv"><span>Termin</span><b>${DOW[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}${m.time?" · "+m.time:""}</b></div>
-      <div class="kv"><span>Ort</span><b>${hasVenue?`<a class="venuelink" href="${dir}" target="_blank" rel="noopener">${ic('pin',15)} ${venueLabel(m.venue)}</a>`:`${ic('pin',15)} Ort noch offen`}</b></div>
+      <div class="kv"><span>Ort</span><b>${venueLink(m.venue)}</b></div>
       ${mid}
       ${compareBlock(m)}
       <div class="section-t" style="margin-top:14px">Mannschaften</div>

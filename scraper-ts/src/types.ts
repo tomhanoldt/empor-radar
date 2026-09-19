@@ -99,6 +99,7 @@ export interface LeagueData {
   config: ModelConfig;
   teams: Record<TeamKey, Team>;
   venues: Record<string, Venue>;
+  teamVenues: Record<TeamKey, string>; // Team -> Heim-Venue-Slug (fürs Popover)
   table: TableRow[];
   matches: Match[];
   results: ResultGame[];

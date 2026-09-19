@@ -88,7 +88,7 @@ export async function generateLeague(
   const teamKeys = Object.keys(teams);
   const nameOf = new Map(Object.entries(teams).map(([k, t]) => [k, t.name] as const));
 
-  // Spielorte (fupa) – nur die referenzierten landen im venues-Dict.
+  // Spielorte (fupa). venueKeyFor legt den Ort ins venues-Dict an und liefert den Slug.
   const vmap = await fupa.fetchVenueMap(slug);
   const venues: Record<string, Venue> = {};
   const venueKeyFor = (teamKey: TeamKey): string | null => {
@@ -97,6 +97,13 @@ export async function generateLeague(
     venues[v.slug] = { name: cfg.venueNames[v.name] ?? v.name, address: v.address, lat: v.lat, lng: v.lng };
     return v.slug;
   };
+
+  // Heim-Spielort je Team (fürs Mannschafts-Popover) – füllt zugleich das venues-Dict.
+  const teamVenues: Record<TeamKey, string> = {};
+  for (const k of teamKeys) {
+    const s = venueKeyFor(k);
+    if (s) teamVenues[k] = s;
+  }
 
   // Logos + Links (fupa)
   const logos: Record<TeamKey, string> = {};
@@ -174,6 +181,7 @@ export async function generateLeague(
     config: cfg.modelConfig,
     teams,
     venues,
+    teamVenues,
     table,
     matches,
     results,
