@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-fupa-Scraper für das Empor-D2-Radar.
+fupa-Scraper für das Empor-Radar (D-Juniorinnen).
 
-Zieht die Staffel-Spiele von der öffentlichen fupa.net-API und generiert daraus
-– vollständig konsistent aus EINER Quelle – die Datenblöcke in build.py:
+Erzeugt je Liga aus config leagues[] ein vollständiges Liga-Objekt (teams, venues,
+table, matches, results, fixtures, logos, links) und injiziert alle als ein JSON-Array
+in den Marker AUTO:leagues in template.html. Neue Mannschaft = neuer config-Eintrag.
 
-  * results[]      : gespielte Liga-Spiele OHNE Empor            (AUTO:results)
-  * table[]        : Tabelle, berechnet aus allen Ergebnissen     (AUTO:table)
-  * matches[].score: Empors eigene Ergebnisse (in-place gepatcht)
-  * SCRAPED_LOGOS  : Vereinswappen als data:-URI                  (AUTO:logos)
+Quellen (öffentlich, privat genutzt):
+  * fupa.net-API : Spielplan/Ergebnisse, Tabelle (berechnet), Spielorte (Match-Detail),
+                   Vereinswappen. Die Torzahlen sind hier – anders als bei fussball.de –
+                   nicht per Zufalls-Webfont verschleiert.
+  * fussball.de  : vollständiger Empor-Spielplan (Matchplan-Widget), da fupa nur die
+                   bereits freigegebenen Spieltage kennt.
 
-Zusätzlich werden die Logos als PNG unter public/logos/<key>.png abgelegt.
+Logos werden zusätzlich als PNG unter public/logos/<liga-key>/<team>.png abgelegt.
 
 Nur Python-Standardbibliothek. Läuft im gepinnten python:3.12-Docker-Image:
-    docker compose run --rm scrape      # patcht build.py
+    docker compose run --rm scrape      # patcht template.html (AUTO:leagues)
     docker compose run --rm build       # baut index.html neu
 
 Danach über die claude.ai-Oberfläche auf die bestehende Artefakt-URL veröffentlichen.
@@ -56,60 +59,6 @@ def http_get(url, ua, timeout=30, binary=False, headers=None):
     return data if binary else data.decode("utf-8")
 
 
-# ---------------------------------------------------------------- fupa laden ---
-def fetch_matches(cfg):
-    url = cfg["apiBase"] + cfg["matchesPath"].format(slug=cfg["competitionSlug"])
-    log("· hole Spielplan: " + url)
-    raw = http_get(url, cfg["userAgent"])
-    matches = json.loads(raw)
-    if not isinstance(matches, list):
-        die("Unerwartete API-Antwort (kein Array).")
-    log("  %d Spiele geladen." % len(matches))
-    return matches
-
-
-def team_key(cfg, side, unknown):
-    slug = side.get("clubSlug") or ""
-    key = cfg["clubSlugToKey"].get(slug)
-    if not key:
-        unknown.add("%s (teamId %s)" % (slug, side.get("teamId")))
-    return key
-
-
-def parse_games(cfg, matches):
-    """Gibt (played, teams, warnings) zurück.
-    played: Liste dicts {round, date, home, away, hg, ag}
-    teams:  key -> {name, logo_base}  (aus den Spielen gesammelt)
-    """
-    unknown = set()
-    played = []
-    teams = {}
-    for m in matches:
-        h, a = m.get("homeTeam") or {}, m.get("awayTeam") or {}
-        hk, ak = team_key(cfg, h, unknown), team_key(cfg, a, unknown)
-        for side, key in ((h, hk), (a, ak)):
-            if key and key not in teams:
-                img = (side.get("image") or {}).get("path") or ""
-                link = side.get("linkUrl") or ""
-                if link and not link.startswith("http"):
-                    link = "https://www.fupa.net" + link
-                teams[key] = {
-                    "name": (side.get("name") or {}).get("full") or key,
-                    "logo_base": img.rstrip("/"),
-                    "link": link,
-                }
-        if m.get("section") != "POST":
-            continue
-        hg, ag = m.get("homeGoal"), m.get("awayGoal")
-        if hg is None or ag is None or not hk or not ak:
-            continue
-        date = (m.get("kickoff") or "")[:10]
-        rnd = (m.get("round") or {}).get("number")
-        played.append({"round": rnd, "date": date, "home": hk, "away": ak,
-                       "hg": int(hg), "ag": int(ag)})
-    return played, teams, sorted(unknown)
-
-
 # ------------------------------------------------------------ Ableitungen ------
 def build_table(played, teams):
     rows = {k: {"team": k, "sp": 0, "g": 0, "u": 0, "v": 0, "gf": 0, "ga": 0}
@@ -131,18 +80,6 @@ def build_table(played, teams):
         pts = r["g"] * 3 + r["u"]
         return (-pts, -(r["gf"] - r["ga"]), -r["gf"], r["team"])
     return sorted(rows.values(), key=sort_key)
-
-
-def split_results(cfg, played):
-    empor = cfg["emporKey"]
-    others, empor_scores = [], []
-    for g in played:
-        if g["home"] == empor or g["away"] == empor:
-            empor_scores.append(g)
-        else:
-            others.append(g)
-    others.sort(key=lambda g: (g["round"] or 0, g["home"], g["away"]))
-    return others, empor_scores
 
 
 # --------------------------------------------------------------- Logos ---------
@@ -170,12 +107,12 @@ def fetch_logos(cfg, teams):
     return logos
 
 
-# ----------------------------------------------------------- build.py patchen --
+# ------------------------------------------------------- template.html patchen --
 def replace_block(text, tag, inner):
     start, end = "// >>> AUTO:%s" % tag, "// <<< AUTO:%s" % tag
     pat = re.compile(re.escape(start) + r".*?" + re.escape(end), re.DOTALL)
     if not pat.search(text):
-        die("Marker '%s' nicht in build.py gefunden." % tag)
+        die("Marker '%s' nicht in template.html gefunden." % tag)
     repl = start + "\n" + inner + "    " + end
     # Ersetzung als Funktion übergeben: der Ersetzungs-String darf sonst
     # Backslash-/Gruppen-Referenzen (\1, \g<..>, \n …) enthalten, die re.sub
@@ -207,111 +144,15 @@ def parse_upcoming(matches, key_of, empor_key):
     return out
 
 
-def render_fixtures(fixtures):
-    lines = ['    {home:"%s", away:"%s", date:"%s"},' % (f["home"], f["away"], f["date"])
-             for f in fixtures]
-    if not lines:
-        lines = ["    // (keine künftigen Ansetzungen bei fupa)"]
-    return "\n".join(lines) + "\n"
-
-
-def render_results(others):
-    lines = []
-    for g in others:
-        lines.append('    {home:"%s", away:"%s", hs:%d, as:%d},'
-                     % (g["home"], g["away"], g["hg"], g["ag"]))
-    if not lines:
-        lines = ["    // (noch keine gespielten Liga-Spiele)"]
-    return "\n".join(lines) + "\n"
-
-
-def render_table(table):
-    lines = []
-    for r in table:
-        key = '"%s",' % r["team"]
-        gf = str(r["gf"]) + ","
-        lines.append('    {team:%-13s sp:%d, g:%d, u:%d, v:%d, gf:%-3s ga:%d},'
-                     % (key, r["sp"], r["g"], r["u"], r["v"], gf, r["ga"]))
-    return "\n".join(lines) + "\n"
-
-
-def render_logos(logos):
-    lines = []
-    for key in sorted(logos):
-        lines.append('  %s:"%s",' % (key, logos[key]))
-    if not lines:
-        lines = ["  // (keine Logos geladen)"]
-    return "\n".join(lines) + "\n"
-
-
-def render_links(teams):
-    lines = []
-    for key in sorted(teams):
-        url = teams[key].get("link") or ""
-        if url:
-            lines.append('  %s:"%s",' % (key, url))
-    if not lines:
-        lines = ["  // (keine Links)"]
-    return "\n".join(lines) + "\n"
-
-
-def patch_scores(text, cfg, empor_scores):
-    """Setzt score:[..] in den matches[]-Zeilen von Empors Spielen (in-place)."""
-    empor = cfg["emporKey"]
-    patched = 0
-    lines = text.split("\n")
-    for g in empor_scores:
-        d, hk, ak = g["date"], g["home"], g["away"]
-        done = False
-        for i, ln in enumerate(lines):
-            if 'date:"%s"' % d not in ln or "score:" not in ln:
-                continue
-            m_home = re.search(r'home:"([a-z0-9]+)"', ln)
-            m_away = re.search(r'away:"([a-z0-9]+)"', ln)
-            if not m_home or not m_away:
-                continue
-            lh, la = m_home.group(1), m_away.group(1)
-            if {lh, la} != {hk, ak} or empor not in (lh, la):
-                continue
-            score = [g["hg"], g["ag"]] if (lh, la) == (hk, ak) else [g["ag"], g["hg"]]
-            new = re.sub(r'score:(null|\[[^\]]*\])',
-                         "score:[%d,%d]" % (score[0], score[1]), ln, count=1)
-            done = True  # passende Zeile gefunden
-            if new != ln:
-                lines[i] = new
-                patched += 1
-            break
-        if not done:
-            log("  ! kein matches[]-Eintrag für Empor-Spiel %s (%s vs %s)" % (d, hk, ak))
-    return "\n".join(lines), patched
-
-
-# --------------------------------------------------------------- Selbstcheck ---
-def consistency_check(table, others, empor_scores, cfg):
-    """Interner Konsistenz-Guard: stellt sicher, dass die generierte table[] exakt zu
-    results[] + Empors matches[]-Scores passt (fängt Aggregations-/Patch-Fehler ab).
-    Validiert NICHT gegen fupas offizielle Tabelle – die exponiert fupa nicht per API."""
-    empor = cfg["emporKey"]
-    agg = {}
-    def add(k, gf, ga):
-        r = agg.setdefault(k, {"sp": 0, "gf": 0, "ga": 0})
-        r["sp"] += 1; r["gf"] += gf; r["ga"] += ga
-    for g in others + empor_scores:
-        add(g["home"], g["hg"], g["ag"])
-        add(g["away"], g["ag"], g["hg"])
-    ok = True
-    for r in table:
-        a = agg.get(r["team"], {"sp": 0, "gf": 0, "ga": 0})
-        if (a["sp"], a["gf"], a["ga"]) != (r["sp"], r["gf"], r["ga"]):
-            ok = False
-            log("  ! Inkonsistenz %s: Tabelle sp%d %d:%d vs. Spiele sp%d %d:%d"
-                % (r["team"], r["sp"], r["gf"], r["ga"], a["sp"], a["gf"], a["ga"]))
-    return ok
-
-
-# ---------------------------------------------------------- D1 (Landesliga) ----
-def _d1_key(cfg, club_slug):
+# -------------------------------------------------- Liga-Generierung (fupa) ----
+def club_key(cfg, club_slug):
+    """fupa-clubSlug -> interner Team-Key: unser Verein -> emporKey, sonst der Slug selbst."""
     return cfg["emporKey"] if club_slug == cfg["emporClubSlug"] else (club_slug or "")
+
+
+def side_key(cfg, side):
+    """Team-Key aus einem fupa home/awayTeam-Objekt."""
+    return club_key(cfg, (side or {}).get("clubSlug") or "")
 
 
 def fetch_match_venue(cfg, match_id):
@@ -320,8 +161,10 @@ def fetch_match_venue(cfg, match_id):
     if v.get("lat") is None or v.get("long") is None:
         return None
     addr = " ".join(x for x in [v.get("street"), v.get("postcode"), v.get("city")] if x).strip()
-    return {"slug": v.get("slug") or (v.get("name") or "venue"),
-            "name": v.get("name") or "Sportplatz", "address": addr,
+    # fupa-Venue-Namen sind teils unsauber (Anführungszeichen, doppelte/randständige Leerzeichen).
+    name = re.sub(r"\s+", " ", (v.get("name") or "").strip().strip('"').strip()) or "Sportplatz"
+    return {"slug": v.get("slug") or name,
+            "name": name, "address": addr,
             "lat": float(v["lat"]), "lng": float(v["long"])}
 
 
@@ -353,7 +196,7 @@ def match_key_by_name(opp_name, name_to_key, overrides=None):
     if len(cands) == 1 or (len(cands) >= 2 and cands[0][0] != cands[1][0]):
         return cands[0][1]  # eindeutig bzw. klar bester Kandidat
     if len(cands) >= 2:
-        log("  ! D1: mehrdeutige Gegner-Zuordnung für '%s' -> %s (bitte in config 'd1FussballNameToKey' festlegen)"
+        log("  ! mehrdeutige Gegner-Zuordnung für '%s' -> %s (bitte im Liga-'nameToKey' der config festlegen)"
             % (opp_name, [c[1] for c in cands]))
     return None
 
@@ -388,7 +231,7 @@ def build_team_venue_map(cfg, matches):
     venue-losen Heimspiel auf)."""
     vmap = {}
     for m in matches:
-        hk = _d1_key(cfg, (m.get("homeTeam") or {}).get("clubSlug") or "")
+        hk = side_key(cfg, m.get("homeTeam"))
         if not hk or hk in vmap:  # erst als "erledigt", wenn wir wirklich ein Venue haben
             continue
         try:
@@ -401,18 +244,59 @@ def build_team_venue_map(cfg, matches):
     return vmap
 
 
-def generate_d1(cfg):
-    slug = cfg["d1CompetitionSlug"]
+def fetch_competition_meta(cfg, slug):
+    """fupa-Wettbewerbs-Metadaten (Name, Region) – für aus der Quelle abgeleitete Texte."""
+    try:
+        raw = http_get(cfg["apiBase"] + "/competitions/%s/seasons/current" % slug, cfg["userAgent"])
+        return json.loads(raw) or {}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def derive_labels(meta):
+    """Aus den fupa-Metadaten kicker + leagueLabel ableiten, damit sie nicht in die config müssen.
+    meta['name'] z.B. 'D-Juniorinnen Landesliga St. 1 Hinrunde', region z.B. 'Berlin'
+    -> leagueLabel 'Landesliga', kicker 'D-Juniorinnen · Landesliga Berlin · Staffel 1'."""
+    name = (meta.get("name") or "").strip()
+    region = (((meta.get("district") or {}).get("region") or {}).get("name") or "").strip()
+    m = re.match(r"^(.*?)\s+(\S*(?:liga|klasse))\s+St\.?\s*(\d+)", name, re.I)
+    if not m:
+        return {}
+    jug, liga, staffel = m.group(1).strip(), m.group(2).strip(), m.group(3)
+    return {"leagueLabel": liga,
+            "kicker": "%s · %s%s · Staffel %s"
+                      % (jug, liga, (" " + region) if region else "", staffel)}
+
+
+def generate_league(cfg, lg):
+    """Erzeugt EIN vollständiges Liga-Objekt (teams/venues/table/matches/results/
+    fixtures/logos/links) für den Template-Block AUTO:leagues. Alles Liga-Spezifische
+    kommt aus `lg` (config leagues[]-Eintrag), alles Gemeinsame aus `cfg`."""
+    key = lg["key"]
+    tag = key.upper()
+    slug = lg["competitionSlug"]
     empor = cfg["emporKey"]
+    # Anzeige-Texte möglichst aus fupa ableiten, damit die config minimal bleibt.
+    derived = derive_labels(fetch_competition_meta(cfg, slug))
+    league_label = lg.get("leagueLabel") or derived.get("leagueLabel")
+    kicker = lg.get("kicker") or derived.get("kicker")
+    title = lg.get("title") or ("SV Empor Berlin " + lg.get("switchLabel", tag))
+    if not league_label:
+        raise ValueError("leagueLabel weder in config noch aus fupa ableitbar")
+    log("· %s: %s · %s" % (tag, title, kicker or "(kein kicker)"))
+    # NUR die Hinrunde. Die fupa-"Rückrunde"-Competition ist früh in der Saison mit
+    # unbrauchbaren Daten gefüllt (Fremd-Teams + implausible "gespielte" Ergebnisse) und
+    # würde Tabelle/Prognose verfälschen. Rückrunde wird erst wieder gemergt, wenn die
+    # Daten dort verlässlich sind (Trenner/rueck-Logik in template.html bleibt dormant).
     url = cfg["apiBase"] + cfg["matchesPath"].format(slug=slug)
-    log("· D1: hole Spielplan: " + url)
+    log("· %s: hole Spielplan: %s" % (tag, url))
     matches = json.loads(http_get(url, cfg["userAgent"]))
-    log("  %d D1-Spiele geladen." % len(matches))
+    log("  %d %s-Spiele geladen." % (len(matches), tag))
 
     raw_teams = {}
     for m in matches:
         for side in ((m.get("homeTeam") or {}), (m.get("awayTeam") or {})):
-            k = _d1_key(cfg, side.get("clubSlug") or "")
+            k = side_key(cfg, side)
             if not side.get("clubSlug") or k in raw_teams:
                 continue
             nm = side.get("name") or {}
@@ -423,7 +307,7 @@ def generate_d1(cfg):
                             "logo_base": ((side.get("image") or {}).get("path") or "").rstrip("/"),
                             "link": link}
 
-    pal = cfg["d1Palette"]
+    pal = lg.get("palette") or cfg["palette"]
     tmeta, i = {}, 0
     for k in sorted(raw_teams):
         if k == empor:
@@ -432,26 +316,34 @@ def generate_d1(cfg):
             tmeta[k] = {"name": raw_teams[k]["name"], "short": raw_teams[k]["short"], "color": pal[i % len(pal)]}
             i += 1
 
-    played = []
+    today_iso = datetime.date.today().isoformat()
+    played, bogus = [], 0
     for m in matches:
         if m.get("section") != "POST" or m.get("homeGoal") is None or m.get("awayGoal") is None:
             continue
-        hk = _d1_key(cfg, (m.get("homeTeam") or {}).get("clubSlug") or "")
-        ak = _d1_key(cfg, (m.get("awayTeam") or {}).get("clubSlug") or "")
+        hk = side_key(cfg, m.get("homeTeam"))
+        ak = side_key(cfg, m.get("awayTeam"))
         if not hk or not ak:  # unbekannter/leerer clubSlug -> nicht in tmeta (sonst KeyError in build_table)
+            continue
+        kd = (m.get("kickoff") or "")[:10]
+        if kd and kd > today_iso:  # ein "gespieltes" Spiel in der Zukunft ist unmöglich -> Fehldaten
+            log("  ! %s: verwerfe angeblich gespieltes Zukunfts-Spiel %s (%s vs %s)" % (tag, kd, hk, ak))
+            bogus += 1
             continue
         played.append({"home": hk, "away": ak,
                        "hg": int(m["homeGoal"]), "ag": int(m["awayGoal"])})
+    if bogus:
+        log("  ! %s: %d unplausible 'gespielte' Spiele ignoriert." % (tag, bogus))
     table = build_table(played, tmeta)
     results = [{"home": g["home"], "away": g["away"], "hs": g["hg"], "as": g["ag"]}
                for g in played if empor not in (g["home"], g["away"])]
-    upcoming = parse_upcoming(matches, lambda s: _d1_key(cfg, s.get("clubSlug") or ""), empor)
+    upcoming = parse_upcoming(matches, lambda s: side_key(cfg, s), empor)
 
-    # fupa: Empors Ergebnisse + Termine je Gegner (fupa hat nur Spieltage 1–5)
+    # fupa: Empors Ergebnisse + Termine je Gegner-Leg
     fupa_score, fupa_date = {}, {}
     for m in matches:
-        hk = _d1_key(cfg, (m.get("homeTeam") or {}).get("clubSlug") or "")
-        ak = _d1_key(cfg, (m.get("awayTeam") or {}).get("clubSlug") or "")
+        hk = side_key(cfg, m.get("homeTeam"))
+        ak = side_key(cfg, m.get("awayTeam"))
         if empor not in (hk, ak):
             continue
         ok = ak if hk == empor else hk
@@ -463,26 +355,29 @@ def generate_d1(cfg):
             fupa_score[okey] = [eg, og]
 
     # Heimplatz je Team (Koordinaten aus fupa-Match-Detail)
-    log("· D1: ermittle Spielorte (fupa-Match-Detail) …")
+    log("· %s: ermittle Spielorte (fupa-Match-Detail) …" % tag)
     vmap = build_team_venue_map(cfg, matches)
     venues = {}
+
+    venue_overrides = cfg.get("venueNames") or {}
 
     def venue_key(team_key):
         v = vmap.get(team_key)
         if not v:
             return None
-        venues[v["slug"]] = {"name": v["name"], "address": v["address"], "lat": v["lat"], "lng": v["lng"]}
+        name = venue_overrides.get(v["name"], v["name"])  # config-Korrektur schlechter fupa-Namen
+        venues[v["slug"]] = {"name": name, "address": v["address"], "lat": v["lat"], "lng": v["lng"]}
         return v["slug"]
 
-    # Vollständiger Spielplan aus fussball.de (nur Landesliga); Gegner -> fupa-Key
+    # Vollständiger Spielplan aus fussball.de (nur die gewünschte Liga); Gegner -> fupa-Key
     name_to_key = {tmeta[k]["name"]: k for k in tmeta}
-    overrides = cfg.get("d1FussballNameToKey") or {}
-    fixtures = fetch_fussball_fixtures(cfg, cfg["d1FussballTeamId"], cfg["d1LeagueLabel"])
+    overrides = lg.get("nameToKey") or {}
+    fixtures = fetch_fussball_fixtures(cfg, lg["fussballTeamId"], league_label)
     by_opp = {}
     for fx in fixtures:
         ok = match_key_by_name(fx["opp"], name_to_key, overrides)
         if not ok:
-            log("  ! D1: Gegner nicht zugeordnet: " + fx["opp"])
+            log("  ! %s: Gegner nicht zugeordnet: %s" % (tag, fx["opp"]))
             continue
         okey = ok + ("|H" if fx["emp_home"] else "|A")  # Hin- und Rückspiel getrennt halten
         if okey not in by_opp or fupa_date.get(okey) == fx["date"]:  # Verlegung -> fupa-Termin bevorzugen
@@ -501,28 +396,27 @@ def generate_d1(cfg):
         emp_matches.append({"date": fx["date"], "time": fx["time"], "home": hk, "away": ak,
                             "venue": venue_key(hk), "score": sc, "st": None, "url": ""})
     emp_matches.sort(key=lambda x: x["date"])
-    # Cross-Source-Check: jedes von fupa bekannte Empor-Spiel muss im fussball.de-Plan stehen.
     missing = [k for k in fupa_date if k not in by_opp]
     for okey in missing:
         opp, side = okey.split("|")
-        log("  ! D1: fupa kennt Empor-Spiel (%s, %s) das im fussball.de-Plan fehlt"
-            % (opp, "Heim" if side == "H" else "Ausw."))
+        log("  ! %s: fupa kennt Empor-Spiel (%s, %s) das im fussball.de-Plan fehlt"
+            % (tag, opp, "Heim" if side == "H" else "Ausw."))
     no_venue = sum(1 for m in emp_matches if not m["venue"])
-    log("  D1: %d Landesliga-Spiele aus fussball.de (%d mit fupa-Ergebnis, %d ohne Karten-Ort%s)."
-        % (len(emp_matches), len(fupa_score), no_venue,
+    log("  %s: %d Spiele aus fussball.de (%d mit fupa-Ergebnis, %d ohne Ort%s)."
+        % (tag, len(emp_matches), len(fupa_score), no_venue,
            "; %d fupa-Spiel(e) fehlen im Plan" % len(missing) if missing else ""))
 
-    cfg2 = dict(cfg); cfg2["logoDir"] = os.path.join(cfg["logoDir"], "d1")
-    log("· D1: lade Vereinslogos …")
+    cfg2 = dict(cfg); cfg2["logoDir"] = os.path.join(cfg["logoDir"], key)
+    log("· %s: lade Vereinslogos …" % tag)
     logos = fetch_logos(cfg2, raw_teams)
     links = {k: raw_teams[k]["link"] for k in raw_teams if raw_teams[k].get("link")}
 
     league_url = "https://www.fupa.net/league/" + slug
-    return {"ready": True, "key": "d1", "switchLabel": "D I", "title": "SV Empor Berlin D I",
-            "kicker": "D-Juniorinnen · Landesliga Berlin · Staffel 1",
-            "meta": {"updated": datetime.date.today().isoformat(), "season": "2026/27",
+    return {"ready": True, "key": key, "switchLabel": lg["switchLabel"], "title": title,
+            "kicker": kicker or title,
+            "meta": {"updated": datetime.date.today().isoformat(), "season": cfg["season"],
                      "fupa": league_url},
-            "config": {"pseudoGames": 4, "iters": 80, "homeAdvFallback": 1.15, "maxGoals": 9},
+            "config": dict(cfg["modelConfig"]),
             "teams": tmeta, "venues": venues, "table": table,
             "matches": emp_matches, "results": results, "fixtures": upcoming,
             "logos": logos, "links": links}
@@ -531,70 +425,41 @@ def generate_d1(cfg):
 # ------------------------------------------------------------------- main ------
 def main():
     cfg = load_config()
-    matches = fetch_matches(cfg)
-    played, teams, unknown = parse_games(cfg, matches)
-    if unknown:
-        log("WARNUNG: unbekannte fupa-Vereine (nicht in clubSlugToKey):")
-        for u in unknown:
-            log("   - " + u)
-        die("Bitte config.json (clubSlugToKey) ergänzen und erneut laufen lassen.")
-
-    table = build_table(played, teams)
-    others, empor_scores = split_results(cfg, played)
-    log("· %d gespielte Spiele  (%d ohne Empor -> results[], %d mit Empor -> matches[])"
-        % (len(played), len(others), len(empor_scores)))
-
-    if not consistency_check(table, others, empor_scores, cfg):
-        die("Selbstcheck fehlgeschlagen – build.py NICHT verändert.")
-    log("· Selbstcheck OK (Torsummen je Team stimmig).")
-
-    log("· lade Vereinslogos …")
-    logos = fetch_logos(cfg, teams)
-
-    build_path = os.path.join(ROOT, cfg["buildFile"])
-    with open(build_path, encoding="utf-8") as f:
+    tpl_path = os.path.join(ROOT, cfg["templateFile"])
+    with open(tpl_path, encoding="utf-8") as f:
         text = f.read()
-    upcoming = parse_upcoming(matches, lambda s: team_key(cfg, s, set()), cfg["emporKey"])
-    log("· %d künftige Liga-Ansetzungen (ohne Empor) -> fixtures[]" % len(upcoming))
-    text = replace_block(text, "results", render_results(others))
-    text = replace_block(text, "fixtures", render_fixtures(upcoming))
-    text = replace_block(text, "table", render_table(table))
-    text = replace_block(text, "logos", render_logos(logos))
-    text = replace_block(text, "links", render_links(teams))
-    text, n_scores = patch_scores(text, cfg, empor_scores)
 
-    # D2-Meta: "Stand"-Datum auf heute setzen (D1 wird ohnehin komplett neu generiert).
-    # Trifft nur die JS-Objekt-Zeile updated:"YYYY-MM-DD" in LEAGUE_D2, nicht die
-    # JSON-Variante "updated": "…" im D1-Block.
-    today = datetime.date.today().isoformat()
-    text, n_upd = re.subn(r'updated:"\d{4}-\d{2}-\d{2}"', 'updated:"%s"' % today, text, count=1)
-    if not n_upd:
-        log("  ! D2-Meta: updated-Datum nicht gefunden (Format geändert?)")
-
-    # Zweite Mannschaft (D1) – komplett generiert; Fehler lassen D2 unangetastet.
-    d1_info = "übersprungen"
-    try:
-        d1 = generate_d1(cfg)
-        inner = json.dumps(d1, ensure_ascii=False, indent=1)[1:-1]
-        text = replace_block(text, "d1", inner + "\n")
-        d1_info = "%d Teams, %d Spiele, %d Orte" % (len(d1["teams"]), len(d1["matches"]), len(d1["venues"]))
-    except Exception as e:  # noqa: BLE001
-        log("  ! D1-Generierung fehlgeschlagen (%s) – D1 bleibt leer, D2 unverändert." % e)
-
-    # Regressions-Guard: der eingebettete D1-Block muss valides JSON sein (fängt eine
-    # etwaige Korruption durch die Block-Injektion ab, bevor eine kaputte Seite entsteht).
-    mm = re.search(r"// >>> AUTO:d1\n(.*?)\n\s*// <<< AUTO:d1", text, re.DOTALL)
-    if mm and '"ready"' in mm.group(1):  # nur den generierten JSON-Block prüfen (nicht den Default)
+    # Jede Liga aus config leagues[] vollständig neu erzeugen; ein Fehler überspringt
+    # nur die betroffene Liga (die anderen bleiben erhalten).
+    generated = []
+    for lg in cfg.get("leagues", []):
         try:
-            json.loads("{" + mm.group(1).strip().rstrip(",") + "}")
+            generated.append(generate_league(cfg, lg))
         except Exception as e:  # noqa: BLE001
-            die("D1-Block ist kein valides JSON (%s) – build.py NICHT geschrieben." % e)
+            log("  ! Liga '%s' fehlgeschlagen (%s) – übersprungen." % (lg.get("key"), e))
+    if not generated:
+        die("Keine Liga generiert – template.html NICHT verändert.")
 
-    with open(build_path, "w", encoding="utf-8") as f:
+    blob = json.dumps(generated, ensure_ascii=False, indent=1)
+    text = replace_block(text, "leagues", blob[1:-1] + "\n")  # ohne die äußeren [ ]
+
+    # Regressions-Guard: der eingebettete leagues[]-Block muss valides JSON sein
+    # (fängt eine Korruption durch die Block-Injektion ab, bevor eine kaputte Seite entsteht).
+    mm = re.search(r"// >>> AUTO:leagues\n(.*?)\n\s*// <<< AUTO:leagues", text, re.DOTALL)
+    if not (mm and '"ready"' in mm.group(1)):
+        die("leagues[]-Block nicht gefunden oder leer – template.html NICHT verändert.")
+    try:
+        json.loads("[" + mm.group(1).strip().rstrip(",") + "]")
+    except Exception as e:  # noqa: BLE001
+        die("leagues[]-Block ist kein valides JSON (%s) – template.html NICHT geschrieben." % e)
+
+    with open(tpl_path, "w", encoding="utf-8") as f:
         f.write(text)
 
-    log("· build.py gepatcht: results=%d, table=%d Zeilen, logos=%d, matches-scores=%d · D1: %s"
-        % (len(others), len(table), len(logos), n_scores, d1_info))
+    info = ", ".join("%s: %dT/%dSp/%dOrte"
+                     % (g["key"], len(g["teams"]), len(g["matches"]), len(g["venues"]))
+                     for g in generated)
+    log("· template.html gepatcht · generiert: %s" % info)
     log("Fertig. Jetzt:  docker compose run --rm build")
 
 

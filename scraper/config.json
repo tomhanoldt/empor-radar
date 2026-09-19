@@ -1,52 +1,60 @@
 {
   "_comment": "Konfiguration des fupa-Scrapers. Quelle: öffentliche fupa.net-API (privat genutzt).",
+
+  "_global_comment": "Für alle Ligen gemeinsam.",
   "apiBase": "https://api.fupa.net/v1",
-  "competitionSlug": "d-juniorinnen-bl-1-hinrunde",
   "matchesPath": "/competitions/{slug}/seasons/current/matches",
-  "metaPath": "/competitions/{slug}/seasons/current",
-  "logoHost": "https://image.fupa.net",
+  "matchPath": "/matches/{id}",
+  "fussballMatchplan": "https://www.fussball.de/ajax.team.matchplan/-/team-id/{id}/max/100/offset/0/datum-von/{von}/datum-bis/{bis}",
   "logoSize": "64x64",
   "logoDir": "public/logos",
-  "buildFile": "build.py",
-  "emporKey": "empor",
+  "templateFile": "template.html",
   "userAgent": "empor-d2-radar/1.0 (privater Vereins-Spielplan; Kontakt via GitHub)",
   "requestDelaySeconds": 0.4,
-  "_d1_comment": "Zweite Mannschaft (D1 / Landesliga) – vollständig generiert (Teams/Tabelle/Orte aus fupa).",
-  "d1CompetitionSlug": "d-juniorinnen-landesliga-staffel-1-hinrunde",
+  "emporKey": "empor",
   "emporClubSlug": "sv-empor-berlin",
-  "matchPath": "/matches/{id}",
-  "_fussball_comment": "fussball.de liefert den VOLLSTÄNDIGEN Spielplan (fupa nur die freigegebenen Spieltage). Empors Team-IDs für das Matchplan-Widget; Liga-Label filtert Pokal heraus.",
-  "fussballMatchplan": "https://www.fussball.de/ajax.team.matchplan/-/team-id/{id}/max/100/offset/0/datum-von/{von}/datum-bis/{bis}",
-  "d1FussballTeamId": "02M9GHQ7K4000000VS5489B1VV4JLPLE",
-  "d1LeagueLabel": "Landesliga",
-  "_d1names_comment": "Explizite Zuordnung fussball.de-Gegnername -> fupa-Key (Vorrang vor dem Fuzzy-Abgleich).",
-  "d1FussballNameToKey": {
-    "VfB Einheit zu Pankow": "vfb-einheit-zu-pankow-1893",
-    "BSC Rehberge": "bsc-rehberge-1945",
-    "SC Staaken 1919 U12": "sc-staaken",
-    "Viktoria Mitte": "sv-rot-weiss-viktoria-mitte-08",
-    "BSC Kickers": "bsc-kickers-1900",
-    "SC Siemensstadt": "sc-siemensstadt",
-    "Türkiyemspor Berlin 1978": "tuerkiyemspor-berlin",
-    "B.W. Hohen Neuendorf": "sv-bw-hohen-neuendorf",
-    "Borussia Pankow": "borussia-pankow-1960",
-    "FSV Hansa 07": "fsv-hansa-07"
-  },
+  "season": "2026/27",
   "seasonVon": "01.08.2026",
   "seasonBis": "30.06.2027",
-  "d1Palette": ["#2464c9", "#d0342c", "#1f8a4c", "#e0a100", "#1565c0", "#e5561d", "#0f9488", "#6d4c41", "#7c3aed", "#0891b2", "#be185d", "#4d7c0f"],
-  "_map_comment": "fupa club.slug -> Team-Key aus DATA.teams in build.py. Einmal pro Saison prüfen.",
-  "clubSlugToKey": {
-    "sv-empor-berlin": "empor",
-    "sv-bw-berolina-mitte-49": "berolina",
-    "wartenberger-sv-1974": "wartenberg",
-    "sg-rotation-prenzlauer-berg": "rotation",
-    "borussia-pankow-1960": "pankow",
-    "sv-blau-gelb-berlin": "blaugelb",
-    "fc-concordia-wilhelmsruh-1895": "concordia",
-    "pfeffersport": "pfeffer",
-    "berlin-pandas": "pandas",
-    "sv-buchholz": "buchholz",
-    "berliner-tsc": "tsc"
-  }
+  "modelConfig": {"pseudoGames": 4, "iters": 80, "homeAdvFallback": 1.15, "maxGoals": 9},
+  "palette": ["#2464c9", "#d0342c", "#1f8a4c", "#e0a100", "#1565c0", "#e5561d", "#0f9488", "#6d4c41", "#7c3aed", "#0891b2", "#be185d", "#4d7c0f"],
+
+  "_venueNames_comment": "Optionale Korrektur unschöner/abgeschnittener fupa-Spielortnamen (fupa-Name -> sauberer Name). Nur eintragen, was fupa schlecht liefert; alles andere bleibt automatisch.",
+  "venueNames": {
+    "Bero": "Sportplatz Kleine Hamburger Straße",
+    "Tesch - Sportplatz": "Tesch-Sportplatz",
+    "Stadion Rennbahnstrasse": "Stadion Rennbahnstraße"
+  },
+
+  "_leagues_comment": "Vollständig generierte Ligen. Neue Mannschaft = neuer Eintrag mit NUR: key, switchLabel, competitionSlug (fupa), fussballTeamId (fussball.de). title/kicker/leagueLabel werden aus den fupa-Metadaten abgeleitet (bei Bedarf hier überschreibbar). nameToKey nur für Gegner, die der Fuzzy-Abgleich nicht trifft (der Scraper meldet welche).",
+  "leagues": [
+    {
+      "key": "d1",
+      "switchLabel": "D I",
+      "competitionSlug": "d-juniorinnen-landesliga-staffel-1-hinrunde",
+      "fussballTeamId": "02M9GHQ7K4000000VS5489B1VV4JLPLE",
+      "nameToKey": {
+        "VfB Einheit zu Pankow": "vfb-einheit-zu-pankow-1893",
+        "BSC Rehberge": "bsc-rehberge-1945",
+        "SC Staaken 1919 U12": "sc-staaken",
+        "Viktoria Mitte": "sv-rot-weiss-viktoria-mitte-08",
+        "BSC Kickers": "bsc-kickers-1900",
+        "SC Siemensstadt": "sc-siemensstadt",
+        "Türkiyemspor Berlin 1978": "tuerkiyemspor-berlin",
+        "B.W. Hohen Neuendorf": "sv-bw-hohen-neuendorf",
+        "Borussia Pankow": "borussia-pankow-1960",
+        "FSV Hansa 07": "fsv-hansa-07"
+      }
+    },
+    {
+      "key": "d2",
+      "switchLabel": "D II",
+      "competitionSlug": "d-juniorinnen-bl-1-hinrunde",
+      "fussballTeamId": "031A75T708000000VS5489BRVVNAT1LG",
+      "nameToKey": {
+        "Berolina Mitte II": "sv-bw-berolina-mitte-49",
+        "Borussia Pankow II": "borussia-pankow-1960"
+      }
+    }
+  ]
 }

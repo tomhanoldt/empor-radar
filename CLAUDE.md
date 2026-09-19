@@ -1,114 +1,139 @@
-# SV Empor Berlin II · D-Juniorinnen – Spielplan-Artefakt
+# SV Empor Berlin · D-Juniorinnen – match schedule artifact
 
-Einseitige, teilbare Web-App (Spielplan, Karte, Tabelle, Prognosen) für die
-D-Juniorinnen von SV Empor Berlin II (Bezirksliga Berlin, Staffel 1, Saison 2026/27).
-Zielgruppe: Spielerinnen, Trainer, Eltern. Sprache der Oberfläche: Deutsch.
+Single-page shareable web app (schedule, self-drawn map, table, opponent-adjusted Poisson
+predictions) for the girls' D-youth teams of SV Empor Berlin. Holds **both** teams — **D I**
+(Landesliga St. 1) and **D II** (Bezirksliga St. 1), switchable in the title. Season 2026/27.
+Audience: players, coaches, parents. **UI language is German** (keep all user-facing strings German).
 
-Veröffentlicht als Claude-Artefakt:
-https://claude.ai/artifact/RPGqwngFbJAqTEdjqN5Qvc
+Published as a Claude artifact: https://claude.ai/artifact/RPGqwngFbJAqTEdjqN5Qvc
 
-## Dateien
-- `build.py`      – Build-Skript (nur Python-Standardbibliothek). Ersetzt `__DISTRICTS__`
-                    im HTML-Template durch `districts.json` und schreibt `index.html`.
-- `districts.json`– Vereinfachte Berlin-Bezirks-Polygone (für die selbstgezeichnete SVG-Karte).
-- `index.html`    – Fertiges, in sich geschlossenes Artefakt (Build-Ergebnis, nicht direkt editieren).
-- `bezirke.geojson` – Rohdaten der Bezirke (Quelle für districts.json; nur bei Neuaufbau nötig).
-- `Makefile`       – Tasks: `make update` (scrape+build), `make preview`, `make build`, `make help` …
-- `scraper/`       – fupa-Scraper (nur Python-stdlib): `scrape.py` (D2-Patch + D1-Generierung),
-                    `config.json` (Team-Mapping D2 + D1-Slug), `openapi.yaml` (genutzte fupa-Endpoints).
-- `public/logos/`  – Vereinswappen als PNG (aus fupa; auch als data:-URI in build.py eingebettet).
-                    `public/logos/d1/` = Wappen der Landesliga-Gegner.
+## Golden rules (do not violate)
+- **Docker-first. Only Python stdlib** in scraper/build. **Never install anything without asking.**
+- Pin images by **tag + digest**.
+- **`template.html` is the source** you edit. **Never hand-edit `index.html`** — it is generated.
+- The shipped **prediction runs client-side in vanilla JS** (strict CSP: no external scripts/images).
+  Any heavy math must be computed offline and only its results embedded.
+- **Do not commit** until explicitly asked. **No `Co-Authored-By` trailer.**
+- Publishing goes to the **same artifact URL** (keeps the team link stable).
 
-## Scrape + Build (Docker-first, kein Python lokal nötig)
-    make update      # = scrape + build   (wöchentliche Pflege)
-    make preview     # index.html lokal unter http://127.0.0.1:8137 ansehen
-    make help        # alle Tasks
-Darunter:
-    docker compose run --rm scrape    # fupa -> patcht build.py (D2: results/table/scores/logos/links; + kompletter D1-Block)
-    docker compose run --rm build     # erzeugt index.html aus build.py + districts.json
-Beide Images sind per Tag **und Digest** gepinnt; `build` läuft ohne Netz.
-(Alternativ, falls Python vorhanden: `python3 scraper/scrape.py` bzw. `python3 build.py`.)
+## Files
+- `template.html` – **editable source** (HTML + CSS + JS engine + data). Holds the marker
+  `// >>> AUTO:leagues` … `// <<< AUTO:leagues` (scraper injects all leagues as a JSON array)
+  and the `__DISTRICTS__` placeholder.
+- `build.py` – tiny stdlib build script: read `template.html`, replace `__DISTRICTS__` with
+  `districts.json`, write `index.html`. Nothing else.
+- `index.html` – build output (self-contained artifact). **Generated — do not edit.**
+- `districts.json` – simplified Berlin district polygons for the SVG map. `bezirke.geojson` = raw source.
+- `Makefile` – `make update` (scrape+build), `make preview`, `make build`, `make help`.
+- `scraper/` – `scrape.py` (generates ALL leagues), `config.json` (league list + globals),
+  `openapi.yaml` (fupa endpoints used).
+- `public/logos/<league-key>/` – club crests as PNG (from fupa; also embedded as data: URIs).
+- `TODO.md` – living plan/progress for data-validation & prediction-model work.
 
-## Zwei Mannschaften (Switcher im Titel)
-Das Artefakt enthält **beide** Empor-Teams: **D2** (Bezirksliga St.1) und **D1** (Landesliga St.1).
-Umschalten über die „D II / D I"-Kennung im Titel (Zustand in localStorage). In build.py:
-`LEAGUE_D2` (semi-handgepflegt) und `LEAGUE_D1` (komplett vom Scraper generiert, Marker `// >>> AUTO:d1`).
-`loadLeague(key)` setzt die aktive Liga (DATA/T/V/CFG/MATCHES/RAT) und rendert neu.
-D1-Spielorte/Koordinaten kommen aus dem fupa-Match-Detail (`/v1/matches/{id}` → `venue.lat/long/street…`),
-also **kein** Geocoding nötig. D1-Logos liegen unter `public/logos/d1/`.
+## Build & scrape (Docker-first)
+    make update      # = scrape + build (weekly maintenance)
+    make preview     # serve index.html at http://127.0.0.1:8137
+Under the hood:
+    docker compose run --rm scrape    # fupa/fussball.de -> patches template.html (AUTO:leagues)
+    docker compose run --rm build     # builds index.html from template.html + districts.json
+`build` runs with no network. (If Python is present locally: `python3 scraper/scrape.py` / `python3 build.py`.)
 
-## Veröffentlichen / Aktualisieren
-Das Live-Artefakt wird über die claude.ai-Oberfläche (Artifact-Tool) auf dieselbe
-URL neu veröffentlicht – das geht nicht aus Claude Code heraus. Workflow: hier
-`index.html` bauen, dann in einem claude.ai-Chat neu veröffentlichen lassen
-(gleiche URL beibehalten, damit der Team-Link stabil bleibt).
+## Leagues are config-driven (`scraper/config.json`)
+Every league is fully generated by the scraper and injected as one JSON array into the
+`AUTO:leagues` marker. `template.html` builds `LEAGUES` and the title switcher from it
+(`GENERATED_LEAGUES` → `LEAGUES_LIST` → `LEAGUES`). Switcher state and per-league map state
+live in localStorage (`empor-league`, `empor-map-<key>`).
 
-## Datenmodell (Block `DATA` in build.py)
-- `meta`    – season, updated (Stand-Datum, vom Scraper auf „heute" gesetzt), fupa (Header-Link).
-- `config`  – Modell-Stellschrauben: pseudoGames (Shrinkage), iters (Iterationen),
-              homeAdvFallback (Heimvorteil-Fallback), maxGoals.
-- `venues`  – Spielorte: name, address (exakt, für Google-Maps-Route), lat/lng (nur Marker).
-- `teams`   – je Team: name, short, color, `us:true` (nur Empor); optional
-              `logo:"data:image/...;base64,..."` (nur eingebettete data-URIs funktionieren
-              im veröffentlichten Artefakt – externe Bild-Links sind per CSP blockiert;
-              ohne logo -> farbiges Monogramm-Badge). Der Kurz-Text im Team-Fenster wird
-              dynamisch aus der Tabelle erzeugt (`teamNote()`), nicht hinterlegt.
-- `table`   – Tabelle. VOM SCRAPER berechnet aus allen fupa-Ergebnissen (zwischen den
-              Markern `// >>> AUTO:table` … `// <<< AUTO:table`). Dient der Tabellen-Ansicht
-              UND als Fallback fürs Modell.
-- `matches` – Empors eigene Spiele (Termin, Ort, url – handgepflegt). `score:[heim,gast]`
-              wird vom Scraper in-place gesetzt. Steuert Spielplan, Karte, Countdown.
-- `results` – Ergebnisse der ÜBRIGEN Liga-Spiele (ohne Empor): `{home,away,hs,as}`.
-              VOM SCRAPER generiert (Marker `// >>> AUTO:results` … `// <<< AUTO:results`).
-- `fixtures`– Künftige Ansetzungen der übrigen Teams (ohne Empor): `{home,away,date}`.
-              VOM SCRAPER generiert (fupa `section:"PRE"`, Marker `// >>> AUTO:fixtures` …).
-              Nur für die Team-Details (kommende Gegner im Popover); fließt NICHT ins Modell.
-- `SCRAPED_LOGOS` – Vereinswappen als data:-URI (vom Scraper), werden zur Laufzeit in
-              `DATA.teams[key].logo` gemischt (Marker `// >>> AUTO:logos` …).
-Quelle für results/table/scores/logos ist EINE: die fupa-API (Selbstcheck im Scraper stellt
-sicher, dass Torsummen je Team zur Tabelle passen). fussball.de-Ergebnisse dieser Staffel sind
-„vorläufig, noch nicht freigegeben" und wichen ab – daher fupa als Wahrheitsquelle.
+**Adding a team = one entry in `leagues[]`** with ONLY:
+    { "key": "d3", "switchLabel": "D III",
+      "competitionSlug": "…-hinrunde", "fussballTeamId": "…" }
+Everything else is derived:
+- `title` = "SV Empor Berlin " + switchLabel (override via `title`).
+- `kicker` and `leagueLabel` from fupa competition metadata (`derive_labels`).
+- `palette` global (override per league via `palette`).
+- `nameToKey` optional — only for fussball.de opponent names the fuzzy matcher misses; the
+  scraper logs which ones need it.
 
-## Prognosemodell (function computeRatings / predict)
-- Poisson-Modell mit GEGNER-ADJUSTIERTER Angriffs-/Abwehrstärke: aus allen bekannten
-  Einzelergebnissen (results[] + gespielte matches[]) wird iterativ gelöst, GEGEN WEN
-  die Tore fielen (Stärke des Spielplans).
-- Pro Team wird die adjustierte Stärke mit der reinen Tabellen-Stärke gemischt, je nach
-  "Coverage" (wie viele Einzelspiele des Teams bekannt sind). Shrinkage Richtung
-  Ligaschnitt (pseudoGames) hält frühe Schätzungen ruhig; schärft sich mit mehr Daten.
-- Heimvorteil wird aus den Daten geschätzt (Fallback homeAdvFallback).
-- Der frühere Jugend-Malus für Empor II wurde ENTFERNT (auf Wunsch).
+Global config keys: `apiBase`, `matchesPath`, `matchPath`, `fussballMatchplan`, `logoSize`,
+`logoDir`, `templateFile`, `userAgent`, `requestDelaySeconds`, `emporKey`, `emporClubSlug`,
+`season`, `seasonVon/Bis`, `modelConfig`, `palette`, `venueNames`.
 
-## Karte
-Selbstgezeichnetes Inline-SVG (Bezirks-Polygone + projizierte Marker). Grund: veröffentlichte
-Claude-Artefakte laufen unter einer CSP, die externe Bilder blockiert -> keine Leaflet/OSM-Tiles,
-keine Remote-Logos. Google-Maps-Routen laufen über die exakte `address` (Marker-lat/lng nur
-für die Platzierung). Marker-Größe/Farbe kodiert Zeitpunkt: nächstes Spiel (orange, groß),
-kommende (blau, je näher desto größer), gespielte (grau, klein).
+Team keys = fupa `clubSlug`s (our club → `emporKey` "empor"). There is **no** hand-maintained
+key map anymore (`clubSlugToKey` was removed).
+
+## Data sources (per league, from one consistent basis)
+- **fupa API**: schedule/results, table (computed), venues (`/matches/{id}` → `venue.lat/long/street…`,
+  no geocoding), crests, competition metadata. Goal counts here are **not** font-obfuscated
+  (unlike fussball.de match scores).
+- **fussball.de** (matchplan widget): the **complete** Empor schedule (dates/times), since fupa
+  only exposes released matchdays. Carries **no** venue data.
+Consistency: table/model build from all known results; Empor dates from fussball.de, results/venues
+from fupa (merged per opponent leg `|H`/`|A`).
+
+## Data integrity (why guards exist — real incident)
+The fupa "rueckrunde" competition once served **fake results** (bottom team Buchholz at 7:2/3:8)
+that briefly polluted the table and flipped a prediction 3:2 → 2:1. Current guards:
+- Fetch **only the configured (Hinrunde) competition** — the bad source is structurally excluded.
+- **Unknown teams** (foreign clubSlugs) are ignored.
+- **Reject "played" games dated in the future** (impossible → bad data).
+Still NOT guaranteed: a plausible-but-wrong fupa result would pass. A second-source cross-check is
+planned (see `TODO.md` WP1). fupa has **no standings endpoint** (all 404), so no official table to
+diff against automatically.
+
+## Rückrunde (second half) — DISABLED in the scraper
+The scraper deliberately loads **only the Hinrunde**. The fupa "rueckrunde" competition is
+currently filled with unusable data (foreign teams + implausible "played" results). Merging it
+corrupts table and predictions. The Hin/Rück leg logic (`|H`/`|A`) and the schedule divider
+"Rückrunde" (flag `rueck` on matches) **remain dormant** in `template.html`. Re-enable the merge
+in `generate_league` once fupa's Rückrunde data is trustworthy.
+
+## Data model (one league object per `leagues[]` entry, inside `AUTO:leagues`)
+- `meta`   – season, updated (= scrape date), fupa (header link).
+- `config` – model knobs (from global `modelConfig`): pseudoGames, iters, homeAdvFallback, maxGoals.
+- `teams`  – per team: name, short, color, `us:true` (Empor only), `logo` (data: URI). The short
+             blurb in the team sheet is generated from the table at runtime (`teamNote()`).
+- `venues` – name, address (for route), lat/lng (marker). From fupa match detail.
+- `table`  – standings, computed from all fupa results.
+- `matches`– Empor's games: date, time, home, away, venue, score. Dates from fussball.de,
+             results/venues from fupa. (`rueck` field only when Rückrunde is active.)
+- `results`– other leagues games (without Empor) `{home,away,hs,as}` – feeds the model.
+- `fixtures`– upcoming other-team games `{home,away,date}` (fupa `section:"PRE"`), only for the
+             team sheet's "upcoming opponents"; does NOT feed the model.
+- `logos` / `links` – crests as data: URIs / fupa team pages (merged into `teams` at runtime).
+
+## Prediction model (`computeRatings` / `predict`, vanilla JS)
+- Poisson model with **opponent-adjusted** attack/defense: from all known individual results
+  (`results[]` + played `matches[]`) it iteratively solves *against whom* goals were scored.
+- Per team, the adjusted strength is blended with pure table strength by "coverage" (how many
+  individual games are known). Shrinkage toward the league average (pseudoGames) keeps early
+  estimates calm and sharpens with more data.
+- Home advantage is estimated from data (fallback homeAdvFallback).
+- "Expected result" is shown in home:away order (matching the header and the played score).
+- **Validation & possible better models: see `TODO.md` (WP2/WP3).**
+
+## Map
+Self-drawn inline SVG (district polygons + projected markers) — published artifacts run under a
+CSP that blocks external images, so no Leaflet/OSM tiles or remote logos. Google Maps routes use
+the exact `address` (marker lat/lng only for placement). Zoom/pan persist per league; pinch-zoom
+on mobile. Marker size/color encodes timing: next game (orange, large), upcoming (blue, larger the
+closer), played (grey, small).
 
 ## Design
-Empor-Blau als Akzent. Header = blaues Banner mit eigenem SVG-Wappen (original, KEIN echtes
-Vereinslogo). Live-Countdown im Header erscheint automatisch < 24 h vor Anpfiff (Std/Min/Sek,
-Gegner, Ort + Route). Einfarbige SVG-Icons (currentColor). Hell/Dunkel-Umschalter.
-Fonts: Space Grotesk + Inter via Google Fonts (per CSP erlaubt).
+Empor blue accent. Header = blue banner with an original SVG crest (NOT a real club logo).
+Live countdown badge before kickoff (incl. "Live"/"Beendet" states). Single-color SVG icons
+(currentColor). Light/dark toggle. Fonts: Space Grotesk + Inter via Google Fonts (CSP-allowed).
+Schedule box: on desktop the same height as the map (next game centered, scrollable); on mobile
+full height. Table rows are fully clickable → team sheet.
 
-## Wöchentliche Pflege
-1. `docker compose run --rm scrape`  – zieht fupa, aktualisiert results/table/scores/logos.
-2. `docker compose run --rm build`   – baut `index.html` neu.
-3. Diff prüfen, dann auf dieselbe Artefakt-URL veröffentlichen (claude.ai-Oberfläche).
-Handpflege nur noch für neue Fixtures (Termin/Ort/url in `matches[]`) und einmal pro Saison
-das Team-Mapping in `scraper/config.json` (falls fupa-Vereins-Slugs sich ändern).
+## Weekly maintenance
+1. `docker compose run --rm scrape` – pulls fupa/fussball.de, regenerates all leagues.
+2. `docker compose run --rm build`  – rebuilds `index.html`.
+3. Check the diff, then publish to the same artifact URL.
+Hand-editing is normally unnecessary — only a `leagues[]` entry for a new team, a `venueNames`
+entry for an ugly fupa venue name, or a `nameToKey` entry for an unmatched opponent (watch the log).
 
-## Offene TODOs
-- Erledigt: `results[]`/`table[]`/Empor-Scores/Logos kommen automatisch aus fupa (`scraper/`).
-  Die früher genannte iste2-.NET-REST-API wird NICHT gebraucht – fupa liefert sauberes JSON
-  (die fussball.de-Obfuskation der Tore per Zufalls-Webfont entfällt damit ganz).
-- Optional/später: aus `scraper/openapi.yaml` einen typisierten Client generieren.
-- Beobachten: fupa-API ist inoffiziell/undokumentiert; bei Strukturänderung Scraper anpassen.
-
-## Coding-Präferenzen des Nutzers (bitte einhalten)
-- Docker/Docker-Compose-first; nichts global auf der Maschine installieren.
-- Nichts installieren ohne vorher zu fragen; Security-first entscheiden.
-- Versionen/Images so exakt wie möglich pinnen, wenn möglich mit Hash/Digest.
-- Nicht committen, bis ausdrücklich darum gebeten.
-- Keinen `Co-Authored-By`-Trailer setzen (Git-Default lassen).
+## Open items
+- **Rückrunde**: disabled in the scraper because fupa's data is currently unusable (see above).
+- **Data validation & model research**: tracked in `TODO.md` (cross-source check, backtest, better model).
+- Optional: generate a typed client from `scraper/openapi.yaml`.
+- Watch: the fupa API is unofficial/undocumented; adjust the scraper if its shape changes.
