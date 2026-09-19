@@ -21,7 +21,7 @@ import { buildTable, type PlayedGame } from "./models/index.ts";
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 /** kicker + leagueLabel aus den fupa-Metadaten ableiten (sonst config-Override). */
-function deriveLabels(meta: CompetitionMeta | null): { leagueLabel?: string; kicker?: string } {
+export function deriveLabels(meta: CompetitionMeta | null): { leagueLabel?: string; kicker?: string } {
   const name = meta?.name ?? "";
   const m = name.match(/^(.*?)\s+(\S*(?:liga|klasse))\s+St\.?\s*(\d+)/i);
   if (!m) return {};
@@ -33,7 +33,7 @@ function deriveLabels(meta: CompetitionMeta | null): { leagueLabel?: string; kic
 }
 
 /** fussball.de-Gegnername -> fupa-Key: Overrides, exakt, dann eindeutiger Teilstring. */
-function matchKeyByName(
+export function matchKeyByName(
   oppName: string,
   nameToKey: Record<string, string>,
   nameOf: Map<TeamKey, string>,
