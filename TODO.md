@@ -88,30 +88,31 @@ gegner-adjustiert) **messbar** besser ist. Nur übernehmen, was WP2 als besser b
   Poisson erwartet ≈1). Verteilung zweigipflig (viele knappe Spiele + Blowouts 10/11). → Poisson
   **unterschätzt die Streuung**; **Negative Binomial** ist begründet und JS-tauglich (nur andere
   PMF, Dispersion per Momentenmethode `r = μ²/(σ²−μ)`).
-- ☐ **3.2 Schriftlicher Vergleich** der Kandidaten:
-  - Aktuell: gegner-adj. Poisson + Shrinkage
-  - **Dixon-Coles** (Low-Score-Korrektur + **Zeitgewichtung**)
-  - **Bayes-hierarchisch** (Baio-Blangiardo) – bester Fit bei wenig Daten (Shrinkage prinzipiell)
-  - Bivariate Poisson (Tor-Korrelation)
-  - **Negative Binomial** (Überdispersion)
-  - Elo/Glicko (robust, aber schwächer für Score)
+- ◐ **3.2 Vergleich** der Kandidaten (☑ = als Adapter implementiert & gebacktestet):
+  - ☑ Aktuell: gegner-adj. Poisson + Shrinkage (`adj-poisson`, ausgeliefert)
+  - ☑ **Negative Binomial** (Überdispersion) – `adj-negbinom` → **bester Kandidat**
+  - ☑ **Dixon-Coles** Low-Score-Korrektur – `adj-poisson-dc` (festes ρ=−0.1) → **hilft nicht**
+  - ☑ **Zeitgewichtung** – `adj-poisson-tw` (90-Tage-Halbwertszeit) → **bei kurzer Saison neutral**
+  - ☐ Bivariate Poisson (Tor-Korrelation); Bayes-hierarchisch (Baio-Blangiardo, MCMC offline);
+    Elo/Glicko (robust, schwächer für Score) – noch offen
 - ☐ **3.3 Constraint-Entscheidung:** Prognose läuft **client-seitig in Vanilla-JS** (keine Libs).
   → schwere Fits (MCMC) **offline im Scraper** rechnen, nur fertige Ratings einbetten; im Browser
   bleibt die simple Formel. (Architektur-Entscheidung dokumentieren.)
-- ◐ **3.4 Prototyp:** **NegBinom im Backtest umgesetzt** (`scoreMatrix` + `nbPmf` + `estimateR`,
-  Dispersion walk-forward aus `known`, Lanczos-`lgamma` da JS/stdlib keins hat).
-  **Modelle als austauschbare Adapter** extrahiert (`scraper-ts/src/models/`): `PredictionModel`
-  (`key`/`label`/`fit`), Registry `MODELS`, Backtest läuft generisch darüber — neues Modell =
-  ein Adapter + Registry-Eintrag. Ausgeliefertes Modell per `SHIPPED_MODEL_KEY` markiert.
-  **Dixon-Coles/Zeitgewichtung** sind damit je ein weiterer Adapter (Erweiterungspunkt dokumentiert).
-- ◐ **3.5 Head-to-head** (TS-Port, Stand 19.09., n=5–7 je Liga — Signal, kein Beweis):
-  | Liga | Poisson RPS/LogLoss | **NegBinom** RPS/LogLoss |
-  |---|---|---|
-  | D1 | 0.291 / 1.011 | 0.291 / 1.011 (gleich – früh zu wenig Daten → Poisson-Fallback) |
-  | D2 | 0.327 / 1.036 | **0.267 / 0.862** (deutlich besser) |
-  | Gesamt | 0.306 / 1.021 | **0.281 / 0.949** |
-  → NegBinom verbessert die Kalibrierung dort, wo Überdispersion sichtbar ist. **Führender Kandidat**
-  (in beiden unabhängigen Ports — Python & TS — konsistent).
+- ☑ **3.4 Prototypen als Adapter:** `scraper-ts/src/models/` — `PredictionModel` (`key`/`label`/`fit`),
+  Registry `MODELS`, generischer Backtest (`make backtest [ARGS=key,…]`). Neues Modell = ein Adapter +
+  Registry-Eintrag; ausgeliefertes per `SHIPPED_MODEL_KEY`. Umgesetzt: NegBinom (`nbPmf`/`estimateR`,
+  Lanczos-`lgamma`), Dixon-Coles (`scoreMatrixDC`), Zeitgewichtung (`decayWeights`, gewichtetes
+  `computeRatings`). Alle mit Unit-Tests.
+- ◐ **3.5 Head-to-head** (Stand 19.09., n=18 gesamt — Signal, kein Beweis):
+  | Modell | RPS ↓ | LogLoss ↓ | Befund |
+  |---|---|---|---|
+  | **NegBinom** | **0.258** | **0.963** | **bester Kandidat** |
+  | Poisson (ausgeliefert) | 0.284 | 1.084 | Referenz |
+  | Poisson + Zeitgewichtung | 0.284 | 1.077 | neutral (Saison zu kurz, Gewichte ≈1) |
+  | Poisson + Dixon-Coles | 0.285 | 1.097 | hilft nicht (festes ρ; torreiche Liga) |
+  | Liga-Ø-Poisson (Baseline) | 0.287 | 1.034 | — |
+  → **NegBinom** verbessert die Kalibrierung (Überdispersion Var/Mittel≈2.9). DC bräuchte einen
+  gefitteten ρ; Zeitgewichtung wird erst über eine längere Saison relevant (dann neu messen).
 - ☐ **3.6 Ship-Entscheidung:** NegBinom in `template.html` (nur PMF tauschen, Dispersion aus der
   Tabelle/den Spielen schätzen) — **erst wenn über mehr Spiele bestätigt.**
 
