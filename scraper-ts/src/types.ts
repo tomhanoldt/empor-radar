@@ -144,11 +144,21 @@ export interface StructureAdapter {
   fetchVenue(matchId: string): Promise<Venue | null>;
 }
 
+/** Empor-Spiel wie fussball.de es liefert: Gegner als ROHER NAME (Key-Mapping erst im
+ *  generate-Schritt, da dafür die fupa-Teammenge nötig ist), Score font-dekodiert. */
+export interface RawScheduleGame {
+  date: string;                    // YYYY-MM-DD
+  time: string;                    // "HH:MM"
+  oppName: string;                 // fussball.de-Gegnername (roh)
+  empHome: boolean;
+  score: [number, number] | null;  // [heim, gast] oder null
+}
+
 /** Quelle für den vollständigen, aktuellen Empor-Spielplan – heute: fussball.de.
  *  Implementierungen: Matchplan-Widget (+Font-Decode) | Playwright | api-fussball.de. */
 export interface ScheduleAdapter {
-  /** Empors Spiele (Termine, evtl. Ergebnisse) für eine Liga. */
-  fetchSchedule(teamId: string, leagueLabel: string): Promise<RawGame[]>;
+  /** Empors Spiele (Termine + font-dekodierte Ergebnisse) für eine Liga. */
+  fetchSchedule(teamId: string, leagueLabel: string): Promise<RawScheduleGame[]>;
   /** Optional: offizielle Tabelle als unabhängiger Cross-Check (WP1). */
   fetchTable?(teamId: string): Promise<TableRow[] | null>;
 }
