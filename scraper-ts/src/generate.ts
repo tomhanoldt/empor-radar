@@ -32,6 +32,26 @@ export function deriveLabels(meta: CompetitionMeta | null): { leagueLabel?: stri
   return { leagueLabel: liga, kicker: `${jug} · ${liga}${region ? " " + region : ""} · Staffel ${staffel}` };
 }
 
+/** Ein Empor-Spiel mit aufgelöstem Gegner-Key (Zwischenform vor der Match-Konstruktion). */
+export interface KeyedGame {
+  date: string;
+  time: string;
+  oppKey: TeamKey;
+  empHome: boolean;
+  score: [number, number] | null;
+}
+
+/** Dedup je Leg (Gegner + Heim/Auswärts): bei Doppelung das Spiel MIT Ergebnis bevorzugen. */
+export function dedupLegs(games: KeyedGame[]): KeyedGame[] {
+  const byLeg = new Map<string, KeyedGame>();
+  for (const g of games) {
+    const leg = `${g.oppKey}|${g.empHome ? "H" : "A"}`;
+    const prev = byLeg.get(leg);
+    if (!prev || (g.score && !prev.score)) byLeg.set(leg, g);
+  }
+  return [...byLeg.values()];
+}
+
 /** fussball.de-Gegnername -> fupa-Key: Overrides, exakt, dann eindeutiger Teilstring. */
 export function matchKeyByName(
   oppName: string,
@@ -114,27 +134,20 @@ export async function generateLeague(
     if (logo) logos[t.key] = logo;
   }
 
-  // Empor-Spielplan aus fussball.de (frische Scores) -> Key-Mapping + Dedup je Leg (|H/|A).
+  // Empor-Spielplan aus fussball.de (frische Scores) -> Key-Mapping, dann Dedup je Leg (|H/|A).
   const schedule = await fussball.fetchSchedule(lg.fussballTeamId, leagueLabel);
-  const byLeg = new Map<
-    string,
-    { date: string; time: string; oppKey: TeamKey; empHome: boolean; score: [number, number] | null }
-  >();
+  const keyed: KeyedGame[] = [];
   for (const s of schedule) {
     const key = matchKeyByName(s.oppName, lg.nameToKey ?? {}, nameOf);
     if (!key) {
       console.warn(`  ! ${lg.key}: Gegner nicht zugeordnet: ${s.oppName}`);
       continue;
     }
-    const leg = `${key}|${s.empHome ? "H" : "A"}`;
-    const prev = byLeg.get(leg);
-    if (!prev || (s.score && !prev.score)) {
-      byLeg.set(leg, { date: s.date, time: s.time, oppKey: key, empHome: s.empHome, score: s.score });
-    }
+    keyed.push({ date: s.date, time: s.time, oppKey: key, empHome: s.empHome, score: s.score });
   }
 
   const matches: Match[] = [];
-  for (const g of byLeg.values()) {
+  for (const g of dedupLegs(keyed)) {
     const home = g.empHome ? empor : g.oppKey;
     const away = g.empHome ? g.oppKey : empor;
     matches.push({ date: g.date, time: g.time, home, away, venue: venueKeyFor(home), score: g.score, st: null, url: "" });

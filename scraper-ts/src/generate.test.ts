@@ -1,5 +1,5 @@
 import { test, expect, describe } from "bun:test";
-import { deriveLabels, matchKeyByName } from "./generate.ts";
+import { deriveLabels, matchKeyByName, dedupLegs, type KeyedGame } from "./generate.ts";
 import type { TeamKey } from "./types.ts";
 
 describe("deriveLabels", () => {
@@ -50,5 +50,34 @@ describe("matchKeyByName", () => {
   });
   test("ignores an override pointing at an unknown key", () => {
     expect(matchKeyByName("Empor", { Empor: "does-not-exist" }, nameOf)).toBe("empor");
+  });
+});
+
+describe("dedupLegs", () => {
+  const g = (oppKey: string, empHome: boolean, score: [number, number] | null, date = "d"): KeyedGame => ({
+    date,
+    time: "",
+    oppKey,
+    empHome,
+    score,
+  });
+
+  test("prefers the scored game over an unscored duplicate leg", () => {
+    const out = dedupLegs([g("x", true, null, "d1"), g("x", true, [2, 1], "d2")]);
+    expect(out.length).toBe(1);
+    expect(out[0]!.score).toEqual([2, 1]);
+  });
+  test("keeps home and away legs of the same opponent separate", () => {
+    const out = dedupLegs([g("x", true, [1, 0]), g("x", false, [0, 1])]);
+    expect(out.length).toBe(2);
+  });
+  test("keeps the first when neither duplicate is scored", () => {
+    const out = dedupLegs([g("x", true, null, "d1"), g("x", true, null, "d2")]);
+    expect(out.length).toBe(1);
+    expect(out[0]!.date).toBe("d1");
+  });
+  test("does not downgrade a scored leg to a later unscored one", () => {
+    const out = dedupLegs([g("x", true, [3, 0], "d1"), g("x", true, null, "d2")]);
+    expect(out[0]!.score).toEqual([3, 0]);
   });
 });
