@@ -6,11 +6,11 @@ import type {
   RawGame,
   RawTeam,
   CompetitionMeta,
-  Venue,
+  KeyedVenue,
   ScraperConfig,
   TeamKey,
 } from "../types.ts";
-import { getJson } from "../http.ts";
+import { getJson, getBytes, sleep } from "../http.ts";
 
 interface FupaSide {
   clubSlug?: string;
@@ -51,7 +51,7 @@ export class FupaAdapter implements StructureAdapter {
     return slug === this.cfg.emporClubSlug ? this.cfg.emporKey : slug;
   }
 
-  /** Ein Fetch pro Wettbewerb, geteilt zwischen fetchGames/fetchTeams. */
+  /** Ein Fetch pro Wettbewerb, geteilt zwischen fetchGames/fetchTeams/fetchVenueMap. */
   private matches(slug: string): Promise<FupaMatch[]> {
     let p = this.cache.get(slug);
     if (!p) {
@@ -117,7 +117,7 @@ export class FupaAdapter implements StructureAdapter {
     }
   }
 
-  async fetchVenue(matchId: string): Promise<Venue | null> {
+  private async fetchVenue(matchId: string): Promise<KeyedVenue | null> {
     const url = this.cfg.apiBase + this.cfg.matchPath.replace("{id}", matchId);
     const d = await getJson<{ venue?: FupaVenue }>(url, this.cfg.userAgent);
     const v = d.venue;
@@ -126,6 +126,36 @@ export class FupaAdapter implements StructureAdapter {
     // fupa-Namen sind teils unsauber (Quotes, doppelte/randständige Leerzeichen).
     const name =
       (v.name ?? "").trim().replace(/^"+|"+$/g, "").trim().replace(/\s+/g, " ") || "Sportplatz";
-    return { name, address, lat: Number(v.lat), lng: Number(v.long) };
+    return { slug: v.slug ?? name, name, address, lat: Number(v.lat), lng: Number(v.long) };
+  }
+
+  /** Ein Heimspiel-Venue je Team (sucht weiter, bis Koordinaten gefunden sind). */
+  async fetchVenueMap(slug: string): Promise<Map<TeamKey, KeyedVenue>> {
+    const ms = await this.matches(slug);
+    const out = new Map<TeamKey, KeyedVenue>();
+    for (const m of ms) {
+      const hk = this.keyOf(m.homeTeam);
+      if (!hk || out.has(hk) || !m.id) continue;
+      let v: KeyedVenue | null = null;
+      try {
+        v = await this.fetchVenue(m.id);
+      } catch {
+        v = null;
+      }
+      await sleep(this.cfg.requestDelaySeconds);
+      if (v) out.set(hk, v);
+    }
+    return out;
+  }
+
+  /** Vereinswappen als data:-URI (fupa-Bild). null bei Fehler/fehlendem Pfad. */
+  async fetchLogo(logoBase: string): Promise<string | null> {
+    if (!logoBase) return null;
+    try {
+      const bytes = await getBytes(`${logoBase}/${this.cfg.logoSize}.png`, this.cfg.userAgent);
+      return "data:image/png;base64," + Buffer.from(bytes).toString("base64");
+    } catch {
+      return null;
+    }
   }
 }

@@ -132,6 +132,9 @@ export interface CompetitionMeta {
   region: string;            // z.B. "Berlin"
 }
 
+/** Venue inkl. Slug (Key im venues-Dict). */
+export type KeyedVenue = Venue & { slug: string };
+
 /** Quelle für Struktur/Ergebnisse/Orte/Logos/Meta – heute: fupa. */
 export interface StructureAdapter {
   /** Alle Spiele (gespielt + angesetzt) eines Wettbewerbs. */
@@ -140,8 +143,10 @@ export interface StructureAdapter {
   fetchTeams(slug: string): Promise<RawTeam[]>;
   /** Wettbewerbs-Metadaten (für abgeleitete Texte). */
   fetchMeta(slug: string): Promise<CompetitionMeta | null>;
-  /** Heim-Spielort je Team (Koordinaten). */
-  fetchVenue(matchId: string): Promise<Venue | null>;
+  /** Heim-Spielort je Team (Koordinaten aus dem Match-Detail). */
+  fetchVenueMap(slug: string): Promise<Map<TeamKey, KeyedVenue>>;
+  /** Vereinswappen als data:-URI. */
+  fetchLogo(logoBase: string): Promise<string | null>;
 }
 
 /** Empor-Spiel wie fussball.de es liefert: Gegner als ROHER NAME (Key-Mapping erst im
