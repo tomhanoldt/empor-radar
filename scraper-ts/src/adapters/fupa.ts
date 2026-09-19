@@ -41,14 +41,31 @@ interface FupaVenue {
   long?: number | string;
 }
 
+// -------------------------------------------------- reine Helfer (testbar) -------
+
+/** fupa-Vereinsslug -> interner Key; unser Verein -> emporKey. */
+export function resolveTeamKey(clubSlug: string | undefined, emporClubSlug: string, emporKey: string): TeamKey {
+  const slug = clubSlug ?? "";
+  return slug === emporClubSlug ? emporKey : slug;
+}
+
+/** fupa-Spielort-Name säubern (Quotes, Mehrfach-/Randleerzeichen); Fallback "Sportplatz". */
+export function cleanVenueName(raw: string | undefined): string {
+  return (raw ?? "").trim().replace(/^"+|"+$/g, "").trim().replace(/\s+/g, " ") || "Sportplatz";
+}
+
+/** Adresse aus Straße/PLZ/Stadt zusammensetzen (leere Teile weglassen). */
+export function joinAddress(parts: { street?: string; postcode?: string; city?: string }): string {
+  return [parts.street, parts.postcode, parts.city].filter(Boolean).join(" ").trim();
+}
+
 export class FupaAdapter implements StructureAdapter {
   private cache = new Map<string, Promise<FupaMatch[]>>();
 
   constructor(private readonly cfg: ScraperConfig) {}
 
   private keyOf(side: FupaSide | undefined): TeamKey {
-    const slug = side?.clubSlug ?? "";
-    return slug === this.cfg.emporClubSlug ? this.cfg.emporKey : slug;
+    return resolveTeamKey(side?.clubSlug, this.cfg.emporClubSlug, this.cfg.emporKey);
   }
 
   /** Ein Fetch pro Wettbewerb, geteilt zwischen fetchGames/fetchTeams/fetchVenueMap. */
@@ -122,11 +139,8 @@ export class FupaAdapter implements StructureAdapter {
     const d = await getJson<{ venue?: FupaVenue }>(url, this.cfg.userAgent);
     const v = d.venue;
     if (!v || v.lat == null || v.long == null) return null;
-    const address = [v.street, v.postcode, v.city].filter(Boolean).join(" ").trim();
-    // fupa-Namen sind teils unsauber (Quotes, doppelte/randständige Leerzeichen).
-    const name =
-      (v.name ?? "").trim().replace(/^"+|"+$/g, "").trim().replace(/\s+/g, " ") || "Sportplatz";
-    return { slug: v.slug ?? name, name, address, lat: Number(v.lat), lng: Number(v.long) };
+    const name = cleanVenueName(v.name);
+    return { slug: v.slug ?? name, name, address: joinAddress(v), lat: Number(v.lat), lng: Number(v.long) };
   }
 
   /** Ein Heimspiel-Venue je Team (sucht weiter, bis Koordinaten gefunden sind). */
