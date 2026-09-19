@@ -16,7 +16,7 @@ import type {
 } from "./types.ts";
 import type { FupaAdapter } from "./adapters/fupa.ts";
 import type { FussballAdapter } from "./adapters/fussball.ts";
-import { buildTable, type PlayedGame } from "./model.ts";
+import { buildTable, type PlayedGame } from "./models/index.ts";
 
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 

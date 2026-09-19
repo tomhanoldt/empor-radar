@@ -98,9 +98,12 @@ gegner-adjustiert) **messbar** besser ist. Nur übernehmen, was WP2 als besser b
 - ☐ **3.3 Constraint-Entscheidung:** Prognose läuft **client-seitig in Vanilla-JS** (keine Libs).
   → schwere Fits (MCMC) **offline im Scraper** rechnen, nur fertige Ratings einbetten; im Browser
   bleibt die simple Formel. (Architektur-Entscheidung dokumentieren.)
-- ◐ **3.4 Prototyp:** **NegBinom im Backtest umgesetzt** (`predictDist` + `nbPmf` + `estimateR`,
-  Dispersion walk-forward aus `known`) — nun **auch im TS-Backtest** (`model.ts`, Lanczos-`lgamma`,
-  da JS/stdlib kein `lgamma` hat). Zeitgewichtung/hierarchischer Fit noch offen.
+- ◐ **3.4 Prototyp:** **NegBinom im Backtest umgesetzt** (`scoreMatrix` + `nbPmf` + `estimateR`,
+  Dispersion walk-forward aus `known`, Lanczos-`lgamma` da JS/stdlib keins hat).
+  **Modelle als austauschbare Adapter** extrahiert (`scraper-ts/src/models/`): `PredictionModel`
+  (`key`/`label`/`fit`), Registry `MODELS`, Backtest läuft generisch darüber — neues Modell =
+  ein Adapter + Registry-Eintrag. Ausgeliefertes Modell per `SHIPPED_MODEL_KEY` markiert.
+  **Dixon-Coles/Zeitgewichtung** sind damit je ein weiterer Adapter (Erweiterungspunkt dokumentiert).
 - ◐ **3.5 Head-to-head** (TS-Port, Stand 19.09., n=5–7 je Liga — Signal, kein Beweis):
   | Liga | Poisson RPS/LogLoss | **NegBinom** RPS/LogLoss |
   |---|---|---|

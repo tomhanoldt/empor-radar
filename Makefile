@@ -47,9 +47,9 @@ build:
 typecheck:
 	docker run --rm -v "$(TOPDIR)/scraper-ts":/app -w /app $(BUN_IMAGE) bunx tsc --noEmit
 
-# Backtest des Prognosemodells (TS)
+# Backtest der Prognosemodelle (TS). Alle Modelle, oder eine Auswahl: make backtest ARGS=adj-negbinom
 backtest:
-	docker run --rm -v "$(TOPDIR)":/repo -w /repo/scraper-ts $(BUN_IMAGE) bun run src/backtest.ts
+	docker run --rm -v "$(TOPDIR)":/repo -w /repo/scraper-ts $(BUN_IMAGE) bun run src/backtest.ts $(ARGS)
 
 # Wöchentliche Pflege: scrapen (TS) und danach bauen
 update: scrape-ts build

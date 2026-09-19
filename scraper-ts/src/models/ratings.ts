@@ -1,14 +1,9 @@
-// Prognosemodell (Port von template.html computeRatings/predict) + Verteilungen + Metriken.
-// Wird vom Backtest (WP2/WP3) genutzt und liefert build_table auch an generate.ts.
+// Gemeinsame Bausteine der Modelle: Tabelle bauen + Stärken schätzen.
+// Diese Ratings sind verteilungs-UNABHÄNGIG: Poisson- und NegBinom-Adapter teilen sie sich,
+// nur die ScoreDist (dists.ts) unterscheidet sich.
 
-import type { ModelConfig, TableRow, TeamKey } from "./types.ts";
-
-export interface PlayedGame {
-  home: TeamKey;
-  away: TeamKey;
-  hg: number;
-  ag: number;
-}
+import type { ModelConfig, TableRow, TeamKey } from "../types.ts";
+import type { PlayedGame, Ratings } from "./types.ts";
 
 export function buildTable(games: PlayedGame[], teamKeys: TeamKey[]): TableRow[] {
   const rows = new Map<TeamKey, TableRow>();
@@ -35,7 +30,7 @@ export function buildTable(games: PlayedGame[], teamKeys: TeamKey[]): TableRow[]
   });
 }
 
-function leagueAvg(table: Map<TeamKey, TableRow>): number {
+export function leagueAvg(table: Map<TeamKey, TableRow>): number {
   let g = 0;
   let goals = 0;
   for (const r of table.values()) {
@@ -45,14 +40,18 @@ function leagueAvg(table: Map<TeamKey, TableRow>): number {
   return g > 0 ? goals / g : 3;
 }
 
-export interface Ratings {
-  att: Map<TeamKey, number>;
-  def: Map<TeamKey, number>;
-  H: number;
-  mu: number;
+/** Flache Stärken (att=def=1) auf Basis des Ligaschnitts – für die Liga-Ø-Baseline. */
+export function flatRatings(cm: ModelConfig, teamKeys: TeamKey[], tableRows: TableRow[]): Ratings {
+  const mu = leagueAvg(new Map(tableRows.map((r) => [r.team, r] as const)));
+  return {
+    att: new Map(teamKeys.map((t) => [t, 1])),
+    def: new Map(teamKeys.map((t) => [t, 1])),
+    H: cm.homeAdvFallback,
+    mu,
+  };
 }
 
-/** Gegner-adjustierte Angriffs-/Abwehrstärke, gemischt mit Tabellen-Stärke (Port). */
+/** Gegner-adjustierte Angriffs-/Abwehrstärke, gemischt mit Tabellen-Stärke (Port aus template.html). */
 export function computeRatings(
   cm: ModelConfig,
   games: PlayedGame[],
@@ -128,99 +127,4 @@ export function computeRatings(
     def.set(t, c * adjD + (1 - c) * rawD);
   }
   return { att, def, H, mu: L };
-}
-
-// -------------------------------------------------- Verteilungen -----------------
-function factorial(n: number): number {
-  let f = 1;
-  for (let i = 2; i <= n; i++) f *= i;
-  return f;
-}
-export const poisPmf = (k: number, lam: number): number => (Math.exp(-lam) * lam ** k) / factorial(k);
-
-/** Negative-Binomial-PMF (Mittel lam, Dispersion r; r->inf ~ Poisson). */
-export function nbPmf(k: number, lam: number, r: number): number {
-  const p = r / (r + lam);
-  const lg = lgamma(k + r) - lgamma(r) - lgamma(k + 1);
-  return Math.exp(lg + r * Math.log(p) + k * Math.log(1 - p));
-}
-
-/** Dispersion r aus Toren je Team/Spiel (Momentenmethode); null wenn nicht überdispersed. */
-export function estimateR(games: PlayedGame[]): number | null {
-  const goals: number[] = [];
-  for (const g of games) goals.push(g.hg, g.ag);
-  if (goals.length < 6) return null;
-  const m = goals.reduce((s, x) => s + x, 0) / goals.length;
-  const v = goals.reduce((s, x) => s + (x - m) ** 2, 0) / goals.length;
-  if (m <= 0 || v <= m) return null;
-  return (m * m) / (v - m);
-}
-
-export interface Outcome1x2 {
-  lh: number;
-  la: number;
-  pH: number;
-  pD: number;
-  pA: number;
-}
-
-export function predictDist(
-  cm: ModelConfig,
-  R: Ratings,
-  home: TeamKey,
-  away: TeamKey,
-  pmf: (k: number, lam: number) => number,
-): Outcome1x2 {
-  const L = R.mu;
-  const lh = Math.max(0.12, L * (R.att.get(home) ?? 1) * (R.def.get(away) ?? 1) * R.H);
-  const la = Math.max(0.12, (L * (R.att.get(away) ?? 1) * (R.def.get(home) ?? 1)) / R.H);
-  const M = cm.maxGoals;
-  let pH = 0;
-  let pD = 0;
-  let pA = 0;
-  for (let i = 0; i <= M; i++) {
-    const pi = pmf(i, lh);
-    for (let j = 0; j <= M; j++) {
-      const p = pi * pmf(j, la);
-      if (i > j) pH += p;
-      else if (i === j) pD += p;
-      else pA += p;
-    }
-  }
-  const s = pH + pD + pA;
-  return { lh, la, pH: pH / s, pD: pD / s, pA: pA / s };
-}
-
-export const predict = (cm: ModelConfig, R: Ratings, home: TeamKey, away: TeamKey): Outcome1x2 =>
-  predictDist(cm, R, home, away, poisPmf);
-
-// -------------------------------------------------- Metriken ---------------------
-export const outcome = (hg: number, ag: number): 0 | 1 | 2 => (hg > ag ? 0 : hg === ag ? 1 : 2);
-
-export function rps(p: [number, number, number], y: number): number {
-  const c1p = p[0];
-  const c2p = p[0] + p[1];
-  const c1y = y === 0 ? 1 : 0;
-  const c2y = y === 0 || y === 1 ? 1 : 0;
-  return 0.5 * ((c1p - c1y) ** 2 + (c2p - c2y) ** 2);
-}
-export const brier = (p: [number, number, number], y: number): number =>
-  p.reduce((s, pi, i) => s + (pi - (i === y ? 1 : 0)) ** 2, 0);
-export const logloss = (p: [number, number, number], y: number): number =>
-  -Math.log(Math.max(1e-12, p[y] ?? 1e-12));
-
-// stdlib hat kein lgamma -> Lanczos-Approximation
-function lgamma(x: number): number {
-  const g = 7;
-  const c = [
-    0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,
-    -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6,
-    1.5056327351493116e-7,
-  ];
-  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lgamma(1 - x);
-  x -= 1;
-  let a = c[0]!;
-  const t = x + g + 0.5;
-  for (let i = 1; i < g + 2; i++) a += c[i]! / (x + i);
-  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
 }
