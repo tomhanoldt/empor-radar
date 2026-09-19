@@ -60,7 +60,7 @@ export function decayWeights(games: PlayedGame[], asOf: string, halfLifeDays: nu
   return games.map((g) => {
     if (!g.date || !Number.isFinite(t0)) return 1;
     const days = Math.max(0, (t0 - Date.parse(g.date)) / 86_400_000);
-    return Math.pow(0.5, days / halfLifeDays);
+    return 0.5 ** (days / halfLifeDays);
   });
 }
 

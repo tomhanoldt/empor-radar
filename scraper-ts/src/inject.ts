@@ -8,7 +8,7 @@ export function injectLeagues(template: string, leagues: LeagueData[]): string {
   const re = leaguesBlockRe();
   if (!re.test(template)) throw new Error("Marker AUTO:leagues nicht in template.html gefunden.");
   const blob = JSON.stringify(leagues, null, 1);
-  const inner = blob.slice(1, -1) + "\n"; // ohne die äußeren [ ]
+  const inner = `${blob.slice(1, -1)}\n`; // ohne die äußeren [ ]
   return template.replace(re, () => `${LEAGUES_MARKER.start}\n${inner}    ${LEAGUES_MARKER.end}`);
 }
 
@@ -20,7 +20,7 @@ export function assertInjectedValid(patched: string): void {
   const m = patched.match(leaguesInnerRe());
   if (!m || !m[1] || !m[1].includes('"ready"')) throw new Error("leagues-Block fehlt oder ist leer");
   try {
-    JSON.parse("[" + m[1].trim().replace(/,\s*$/, "") + "]");
+    JSON.parse(`[${m[1].trim().replace(/,\s*$/, "")}]`);
   } catch (e) {
     throw new Error(`leagues-Block ist kein valides JSON: ${(e as Error).message}`);
   }

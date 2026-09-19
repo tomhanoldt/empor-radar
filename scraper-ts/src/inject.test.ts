@@ -21,7 +21,7 @@ const lg = (key: string): LeagueData => ({
   links: {},
 });
 
-const tpl = `head\n// >>> AUTO:leagues\nOLD CONTENT\n    // <<< AUTO:leagues\ntail`;
+const tpl = "head\n// >>> AUTO:leagues\nOLD CONTENT\n    // <<< AUTO:leagues\ntail";
 
 describe("injectLeagues", () => {
   test("replaces the marker block and drops old content", () => {
@@ -43,7 +43,7 @@ describe("injectLeagues", () => {
     const out = injectLeagues(tpl, [lg("d1"), lg("d2")]);
     const m = out.match(/\/\/ >>> AUTO:leagues\n([\s\S]*?)\n\s*\/\/ <<< AUTO:leagues/);
     expect(m).not.toBeNull();
-    const arr = JSON.parse("[" + m![1]!.trim().replace(/,\s*$/, "") + "]") as LeagueData[];
+    const arr = JSON.parse(`[${m![1]!.trim().replace(/,\s*$/, "")}]`) as LeagueData[];
     expect(arr.length).toBe(2);
     expect(arr[0]!.key).toBe("d1");
     expect(arr[1]!.key).toBe("d2");

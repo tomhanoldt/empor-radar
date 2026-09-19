@@ -55,7 +55,7 @@ export function validateConfig(cfg: unknown): ScraperConfig {
     });
   }
 
-  if (errors.length) throw new Error("Ungültige config.json:\n- " + errors.join("\n- "));
+  if (errors.length) throw new Error(`Ungültige config.json:\n- ${errors.join("\n- ")}`);
   return cfg as ScraperConfig;
 }
 

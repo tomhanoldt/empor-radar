@@ -34,7 +34,7 @@ describe("validateConfig", () => {
   });
   test("reports a missing required string", () => {
     const c = valid() as unknown as Record<string, unknown>;
-    delete c["apiBase"];
+    c.apiBase = undefined;
     expect(() => validateConfig(c)).toThrow(/apiBase/);
   });
   test("reports an empty leagues array", () => {

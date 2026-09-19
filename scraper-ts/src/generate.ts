@@ -28,7 +28,7 @@ export function deriveLabels(meta: CompetitionMeta | null): { leagueLabel?: stri
   const liga = (m[2] ?? "").trim();
   const staffel = m[3] ?? "";
   const region = meta?.region ?? "";
-  return { leagueLabel: liga, kicker: `${jug} · ${liga}${region ? " " + region : ""} · Staffel ${staffel}` };
+  return { leagueLabel: liga, kicker: `${jug} · ${liga}${region ? ` ${region}` : ""} · Staffel ${staffel}` };
 }
 
 /** Ein Empor-Spiel mit aufgelöstem Gegner-Key (Zwischenform vor der Match-Konstruktion). */

@@ -18,8 +18,8 @@ const DIGIT: Record<string, string> = {
  */
 export function applyDigitMap(map: Map<number, string>, htmlFragment: string): string {
   const decoded = htmlFragment
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)));
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(Number.parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number.parseInt(d, 10)));
   let out = "";
   for (const ch of decoded) {
     const cp = ch.codePointAt(0)!;

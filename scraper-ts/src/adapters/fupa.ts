@@ -123,7 +123,7 @@ export class FupaAdapter implements StructureAdapter {
         const key = this.keyOf(side);
         if (!side?.clubSlug || seen.has(key)) continue;
         let link = side.linkUrl ?? "";
-        if (link && !link.startsWith("http")) link = "https://www.fupa.net" + link;
+        if (link && !link.startsWith("http")) link = `https://www.fupa.net${link}`;
         seen.set(key, {
           key,
           name: side.name?.full ?? key,
@@ -181,7 +181,7 @@ export class FupaAdapter implements StructureAdapter {
     if (!logoBase) return null;
     try {
       const bytes = await getBytes(`${logoBase}/${this.cfg.logoSize}.png`, this.cfg.userAgent);
-      return "data:image/png;base64," + Buffer.from(bytes).toString("base64");
+      return `data:image/png;base64,${Buffer.from(bytes).toString("base64")}`;
     } catch {
       return null;
     }
