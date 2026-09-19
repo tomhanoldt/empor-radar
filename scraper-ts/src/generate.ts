@@ -6,7 +6,6 @@ import type {
   LeagueConfig,
   LeagueData,
   Team,
-  TableRow,
   ResultGame,
   Fixture,
   Match,
