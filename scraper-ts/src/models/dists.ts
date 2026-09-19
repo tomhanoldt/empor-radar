@@ -64,6 +64,47 @@ export function scoreMatrix(
   return { lh, la, pH: pH / s, pD: pD / s, pA: pA / s };
 }
 
+/**
+ * Score-Matrix mit Dixon-Coles Low-Score-Korrektur: der τ-Faktor koppelt die vier 0/1-Tor-Zellen
+ * (dämpft/verstärkt 0:0, 1:0, 0:1, 1:1 je nach ρ). ρ<0 ~ mehr enge Ergebnisse. Zellen werden
+ * bei ≥0 gekappt und am Ende renormiert. ρ=0 ist identisch zu scoreMatrix.
+ */
+export function scoreMatrixDC(
+  cm: ModelConfig,
+  R: Ratings,
+  home: TeamKey,
+  away: TeamKey,
+  pmf: ScoreDist,
+  rho: number,
+): Outcome1x2 {
+  const [lh, la] = lambdas(R, home, away);
+  const tau = (i: number, j: number): number =>
+    i === 0 && j === 0
+      ? 1 - lh * la * rho
+      : i === 0 && j === 1
+        ? 1 + lh * rho
+        : i === 1 && j === 0
+          ? 1 + la * rho
+          : i === 1 && j === 1
+            ? 1 - rho
+            : 1;
+  const M = cm.maxGoals;
+  let pH = 0;
+  let pD = 0;
+  let pA = 0;
+  for (let i = 0; i <= M; i++) {
+    const pi = pmf(i, lh);
+    for (let j = 0; j <= M; j++) {
+      const p = Math.max(0, pi * pmf(j, la) * tau(i, j));
+      if (i > j) pH += p;
+      else if (i === j) pD += p;
+      else pA += p;
+    }
+  }
+  const s = pH + pD + pA;
+  return { lh, la, pH: pH / s, pD: pD / s, pA: pA / s };
+}
+
 // stdlib hat kein lgamma -> Lanczos-Approximation (für NegBinom-PMF)
 export function lgamma(x: number): number {
   const g = 7;

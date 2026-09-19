@@ -51,13 +51,28 @@ export function flatRatings(cm: ModelConfig, teamKeys: TeamKey[], tableRows: Tab
   };
 }
 
+/**
+ * Exponentielle Zeitgewichtung (Dixon-Coles): ein Spiel `d` Tage vor dem Stichtag zählt
+ * 0.5^(d/halfLifeDays). Ohne Datum/gültigen Stichtag = Gewicht 1 (ungewichtet).
+ */
+export function decayWeights(games: PlayedGame[], asOf: string, halfLifeDays: number): number[] {
+  const t0 = Date.parse(asOf);
+  return games.map((g) => {
+    if (!g.date || !Number.isFinite(t0)) return 1;
+    const days = Math.max(0, (t0 - Date.parse(g.date)) / 86_400_000);
+    return Math.pow(0.5, days / halfLifeDays);
+  });
+}
+
 /** Gegner-adjustierte Angriffs-/Abwehrstärke, gemischt mit Tabellen-Stärke (Port aus template.html). */
 export function computeRatings(
   cm: ModelConfig,
   games: PlayedGame[],
   teamKeys: TeamKey[],
   tableRows: TableRow[],
+  weights?: readonly number[],
 ): Ratings {
+  const wt = (i: number): number => weights?.[i] ?? 1;
   const table = new Map(tableRows.map((r) => [r.team, r] as const));
   const tRow = (t: TeamKey): TableRow => table.get(t) ?? { team: t, sp: 0, g: 0, u: 0, v: 0, gf: 0, ga: 0 };
   const L = leagueAvg(table);
@@ -71,40 +86,46 @@ export function computeRatings(
 
   let hg = 0;
   let ag = 0;
-  for (const x of games) {
-    hg += x.hg;
-    ag += x.ag;
-  }
+  let W = 0;
+  games.forEach((x, i) => {
+    const w = wt(i);
+    hg += w * x.hg;
+    ag += w * x.ag;
+    W += w;
+  });
   let H = games.length >= 6 && ag > 0 ? Math.sqrt(hg / Math.max(ag, 0.1)) : cm.homeAdvFallback;
   H = Math.min(1.5, Math.max(1.0, H));
   if (!Number.isFinite(H)) H = cm.homeAdvFallback;
-  const mu = games.length ? games.reduce((s, x) => s + x.hg + x.ag, 0) / (2 * games.length) : L;
+  const mu = W > 0 ? (hg + ag) / (2 * W) : L;
 
   const a = new Map<TeamKey, number>(teamKeys.map((t) => [t, 1]));
   const d = new Map<TeamKey, number>(teamKeys.map((t) => [t, 1]));
   const mg = new Map<TeamKey, number>(teamKeys.map((t) => [t, 0]));
-  for (const x of games) {
-    mg.set(x.home, (mg.get(x.home) ?? 0) + 1);
-    mg.set(x.away, (mg.get(x.away) ?? 0) + 1);
-  }
+  games.forEach((x, i) => {
+    const w = wt(i);
+    mg.set(x.home, (mg.get(x.home) ?? 0) + w);
+    mg.set(x.away, (mg.get(x.away) ?? 0) + w);
+  });
   for (let it = 0; it < cm.iters; it++) {
     const an = new Map<TeamKey, number>(teamKeys.map((t) => [t, 0]));
     const ad = new Map<TeamKey, number>(teamKeys.map((t) => [t, 0]));
-    for (const x of games) {
-      an.set(x.home, (an.get(x.home) ?? 0) + x.hg);
-      ad.set(x.home, (ad.get(x.home) ?? 0) + mu * (d.get(x.away) ?? 1) * H);
-      an.set(x.away, (an.get(x.away) ?? 0) + x.ag);
-      ad.set(x.away, (ad.get(x.away) ?? 0) + (mu * (d.get(x.home) ?? 1)) / H);
-    }
+    games.forEach((x, i) => {
+      const w = wt(i);
+      an.set(x.home, (an.get(x.home) ?? 0) + w * x.hg);
+      ad.set(x.home, (ad.get(x.home) ?? 0) + w * mu * (d.get(x.away) ?? 1) * H);
+      an.set(x.away, (an.get(x.away) ?? 0) + w * x.ag);
+      ad.set(x.away, (ad.get(x.away) ?? 0) + (w * mu * (d.get(x.home) ?? 1)) / H);
+    });
     for (const t of teamKeys) if ((ad.get(t) ?? 0) > 0) a.set(t, (an.get(t) ?? 0) / (ad.get(t) ?? 1));
     const cn = new Map<TeamKey, number>(teamKeys.map((t) => [t, 0]));
     const cd = new Map<TeamKey, number>(teamKeys.map((t) => [t, 0]));
-    for (const x of games) {
-      cn.set(x.home, (cn.get(x.home) ?? 0) + x.ag);
-      cd.set(x.home, (cd.get(x.home) ?? 0) + (mu * (a.get(x.away) ?? 1)) / H);
-      cn.set(x.away, (cn.get(x.away) ?? 0) + x.hg);
-      cd.set(x.away, (cd.get(x.away) ?? 0) + mu * (a.get(x.home) ?? 1) * H);
-    }
+    games.forEach((x, i) => {
+      const w = wt(i);
+      cn.set(x.home, (cn.get(x.home) ?? 0) + w * x.ag);
+      cd.set(x.home, (cd.get(x.home) ?? 0) + (w * mu * (a.get(x.away) ?? 1)) / H);
+      cn.set(x.away, (cn.get(x.away) ?? 0) + w * x.hg);
+      cd.set(x.away, (cd.get(x.away) ?? 0) + w * mu * (a.get(x.home) ?? 1) * H);
+    });
     for (const t of teamKeys) if ((cd.get(t) ?? 0) > 0) d.set(t, (cn.get(t) ?? 0) / (cd.get(t) ?? 1));
     norm(a);
     norm(d);

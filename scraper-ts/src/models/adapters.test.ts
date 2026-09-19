@@ -1,5 +1,5 @@
 import { test, expect, describe } from "bun:test";
-import { MODELS, modelByKey, SHIPPED_MODEL_KEY, adjPoisson, homeAlways } from "./adapters.ts";
+import { MODELS, modelByKey, SHIPPED_MODEL_KEY, adjPoisson, adjPoissonTW, homeAlways } from "./adapters.ts";
 import { buildTable } from "./ratings.ts";
 import type { FitContext, PlayedGame } from "./types.ts";
 import type { ModelConfig } from "../types.ts";
@@ -24,9 +24,11 @@ describe("registry", () => {
   test("modelByKey is consistent with MODELS", () => {
     for (const m of MODELS) expect(modelByKey.get(m.key)).toBe(m);
   });
-  test("four models, two baselines", () => {
-    expect(MODELS.length).toBe(4);
+  test("real models plus two baselines", () => {
     expect(MODELS.filter((m) => m.baseline).length).toBe(2);
+    expect(MODELS.filter((m) => !m.baseline).length).toBeGreaterThanOrEqual(4);
+    expect(modelByKey.has("adj-poisson-dc")).toBe(true);
+    expect(modelByKey.has("adj-poisson-tw")).toBe(true);
   });
 });
 
@@ -50,5 +52,13 @@ describe("predictions", () => {
     expect(o.pH).toBe(1);
     expect(o.pD).toBe(0);
     expect(o.pA).toBe(0);
+  });
+  test("time-weighting with all games dated at asOf equals unweighted", () => {
+    const dated = games.map((g) => ({ ...g, date: "2026-09-19" }));
+    const ctxT = { cm, games: dated, teamKeys: keys, table: buildTable(dated, keys), asOf: "2026-09-19" };
+    const tw = adjPoissonTW.fit(ctxT).predict("a", "b");
+    const base = adjPoisson.fit(ctxT).predict("a", "b");
+    expect(tw.pH).toBeCloseTo(base.pH, 10);
+    expect(tw.pA).toBeCloseTo(base.pA, 10);
   });
 });

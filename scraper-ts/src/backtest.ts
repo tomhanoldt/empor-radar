@@ -60,7 +60,13 @@ async function backtestLeague(
   for (const g of played) {
     const known = played.filter((x) => x.date < g.date); // nur frühere Spieltage
     if (known.length === 0) continue;
-    const ctx: FitContext = { cm: cfg.modelConfig, games: known, teamKeys, table: buildTable(known, teamKeys) };
+    const ctx: FitContext = {
+      cm: cfg.modelConfig,
+      games: known,
+      teamKeys,
+      table: buildTable(known, teamKeys),
+      asOf: g.date, // Stichtag für die Zeitgewichtung
+    };
     const y = outcome(g.hg, g.ag);
     for (const m of models) {
       const pr = m.fit(ctx).predict(g.home, g.away);

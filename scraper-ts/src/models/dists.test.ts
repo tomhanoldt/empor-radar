@@ -1,5 +1,5 @@
 import { test, expect, describe } from "bun:test";
-import { poisPmf, nbPmf, estimateR, lambdas, scoreMatrix, lgamma } from "./dists.ts";
+import { poisPmf, nbPmf, estimateR, lambdas, scoreMatrix, scoreMatrixDC, lgamma } from "./dists.ts";
 import type { PlayedGame, Ratings } from "./types.ts";
 import type { ModelConfig } from "../types.ts";
 
@@ -104,5 +104,27 @@ describe("scoreMatrix", () => {
   test("stronger home team favoured", () => {
     const o = scoreMatrix(cm, R, "h", "a", poisPmf);
     expect(o.pH).toBeGreaterThan(o.pA);
+  });
+});
+
+describe("scoreMatrixDC (Dixon-Coles)", () => {
+  const cm: ModelConfig = { pseudoGames: 4, iters: 40, homeAdvFallback: 1.15, maxGoals: 8 };
+  const R: Ratings = {
+    att: new Map([["h", 1.2], ["a", 0.9]]),
+    def: new Map([["h", 1.0], ["a", 1.1]]),
+    H: 1.15,
+    mu: 3,
+  };
+  test("rho = 0 is identical to plain scoreMatrix", () => {
+    const dc = scoreMatrixDC(cm, R, "h", "a", poisPmf, 0);
+    const base = scoreMatrix(cm, R, "h", "a", poisPmf);
+    expect(dc.pH).toBeCloseTo(base.pH, 10);
+    expect(dc.pD).toBeCloseTo(base.pD, 10);
+    expect(dc.pA).toBeCloseTo(base.pA, 10);
+  });
+  test("probabilities stay normalized for negative rho", () => {
+    const dc = scoreMatrixDC(cm, R, "h", "a", poisPmf, -0.1);
+    expect(dc.pH + dc.pD + dc.pA).toBeCloseTo(1, 10);
+    for (const p of [dc.pH, dc.pD, dc.pA]) expect(p).toBeGreaterThanOrEqual(0);
   });
 });

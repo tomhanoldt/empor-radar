@@ -8,8 +8,13 @@
 // die restliche Pipeline bleibt unverändert.
 
 import type { PredictionModel } from "./types.ts";
-import { computeRatings, flatRatings } from "./ratings.ts";
-import { estimateR, nbPmf, poisPmf, scoreMatrix } from "./dists.ts";
+import { computeRatings, decayWeights, flatRatings } from "./ratings.ts";
+import { estimateR, nbPmf, poisPmf, scoreMatrix, scoreMatrixDC } from "./dists.ts";
+
+/** Dixon-Coles Low-Score-Kopplung ρ – Literatur-Default, noch nicht auf unsere Daten gefittet. */
+export const DC_RHO = -0.1;
+/** Zeitgewichtung: Halbwertszeit alter Spiele in Tagen. */
+export const HALF_LIFE_DAYS = 90;
 
 /** Gegner-adjustierte Ratings + Poisson-Verteilung – das aktuell ausgelieferte Modell. */
 export const adjPoisson: PredictionModel = {
@@ -30,6 +35,27 @@ export const adjNegBinom: PredictionModel = {
     const r = estimateR(ctx.games);
     const pmf = r != null ? (k: number, l: number) => nbPmf(k, l, r) : poisPmf;
     return { predict: (h, a) => scoreMatrix(ctx.cm, R, h, a, pmf) };
+  },
+};
+
+/** Wie adjPoisson, plus Dixon-Coles Low-Score-Korrektur (koppelt 0/1-Tor-Ergebnisse). */
+export const adjPoissonDC: PredictionModel = {
+  key: "adj-poisson-dc",
+  label: "Gegner-adj. Poisson + Dixon-Coles",
+  fit(ctx) {
+    const R = computeRatings(ctx.cm, ctx.games, ctx.teamKeys, ctx.table);
+    return { predict: (h, a) => scoreMatrixDC(ctx.cm, R, h, a, poisPmf, DC_RHO) };
+  },
+};
+
+/** Wie adjPoisson, aber jüngere Spiele zählen mehr (exponentielle Zeitgewichtung). */
+export const adjPoissonTW: PredictionModel = {
+  key: "adj-poisson-tw",
+  label: "Gegner-adj. Poisson + Zeitgewichtung",
+  fit(ctx) {
+    const w = ctx.asOf ? decayWeights(ctx.games, ctx.asOf, HALF_LIFE_DAYS) : undefined;
+    const R = computeRatings(ctx.cm, ctx.games, ctx.teamKeys, ctx.table, w);
+    return { predict: (h, a) => scoreMatrix(ctx.cm, R, h, a, poisPmf) };
   },
 };
 
@@ -55,7 +81,14 @@ export const homeAlways: PredictionModel = {
 };
 
 /** Alle bekannten Modelle (echte zuerst, dann Baselines). */
-export const MODELS: PredictionModel[] = [adjPoisson, adjNegBinom, avgPoisson, homeAlways];
+export const MODELS: PredictionModel[] = [
+  adjPoisson,
+  adjNegBinom,
+  adjPoissonDC,
+  adjPoissonTW,
+  avgPoisson,
+  homeAlways,
+];
 
 export const modelByKey = new Map<string, PredictionModel>(MODELS.map((m) => [m.key, m]));
 

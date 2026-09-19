@@ -5,12 +5,14 @@
 
 import type { ModelConfig, TableRow, TeamKey } from "../types.ts";
 
-/** Ein gespieltes Spiel (Tore bekannt) – Trainingsinput fürs Modell. */
+/** Ein gespieltes Spiel (Tore bekannt) – Trainingsinput fürs Modell.
+ *  `date` optional, nur für die Zeitgewichtung nötig. */
 export interface PlayedGame {
   home: TeamKey;
   away: TeamKey;
   hg: number;
   ag: number;
+  date?: string; // YYYY-MM-DD
 }
 
 /** Gegner-adjustierte Stärken + Heimvorteil + Ligaschnitt (λ-Basis). */
@@ -39,6 +41,7 @@ export interface FitContext {
   games: PlayedGame[]; // bekannte Spiele (Backtest: nur frühere Spieltage)
   teamKeys: TeamKey[];
   table: TableRow[]; // Tabelle aus genau diesen Spielen
+  asOf?: string; // Stichtag (YYYY-MM-DD) für die Zeitgewichtung; sonst ungewichtet
 }
 
 /** Auf konkrete Daten trainiertes Modell → sagt einzelne Paarungen vorher. */

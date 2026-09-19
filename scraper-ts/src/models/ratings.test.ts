@@ -1,5 +1,5 @@
 import { test, expect, describe } from "bun:test";
-import { buildTable, leagueAvg, flatRatings, computeRatings } from "./ratings.ts";
+import { buildTable, leagueAvg, flatRatings, computeRatings, decayWeights } from "./ratings.ts";
 import type { PlayedGame } from "./types.ts";
 import type { ModelConfig } from "../types.ts";
 
@@ -54,7 +54,32 @@ describe("flatRatings", () => {
   });
 });
 
+describe("decayWeights", () => {
+  const dated: PlayedGame[] = [
+    { home: "a", away: "b", hg: 1, ag: 0, date: "2026-09-19" }, // = asOf
+    { home: "a", away: "b", hg: 1, ag: 0, date: "2026-08-20" }, // 30 days earlier
+  ];
+  test("weight 1 at asOf, exactly 0.5 one half-life earlier", () => {
+    const w = decayWeights(dated, "2026-09-19", 30);
+    expect(w[0]!).toBeCloseTo(1, 10);
+    expect(w[1]!).toBeCloseTo(0.5, 5);
+  });
+  test("older games weigh strictly less", () => {
+    const w = decayWeights(dated, "2026-09-19", 30);
+    expect(w[0]!).toBeGreaterThan(w[1]!);
+  });
+  test("weight 1 without date or with an invalid asOf", () => {
+    expect(decayWeights([{ home: "a", away: "b", hg: 0, ag: 0 }], "2026-09-19", 30)[0]).toBe(1);
+    expect(decayWeights(dated, "not-a-date", 30).every((w) => w === 1)).toBe(true);
+  });
+});
+
 describe("computeRatings", () => {
+  test("uniform weights equal the unweighted ratings", () => {
+    const base = computeRatings(cm, games, keys, buildTable(games, keys));
+    const wt = computeRatings(cm, games, keys, buildTable(games, keys), [1, 1, 1]);
+    for (const k of keys) expect(wt.att.get(k)!).toBeCloseTo(base.att.get(k)!, 12);
+  });
   test("dominant team has higher attack than weak team", () => {
     const R = computeRatings(cm, games, keys, buildTable(games, keys));
     expect(R.att.get("a")!).toBeGreaterThan(R.att.get("b")!);
