@@ -47,9 +47,10 @@ build:
 typecheck:
 	docker run --rm -v "$(TOPDIR)/scraper-ts":/app -w /app $(BUN_IMAGE) bunx tsc --noEmit
 
-# Unit-Tests (eingebauter bun-Test-Runner, keine Dependency, kein Netz)
+# Unit-Tests (eingebauter bun-Test-Runner, keine Dependency, kein Netz).
+# Repo-Root gemountet, damit der Parity-Test template.html lesen kann.
 test:
-	docker run --rm -v "$(TOPDIR)/scraper-ts":/app -w /app $(BUN_IMAGE) bun test
+	docker run --rm -v "$(TOPDIR)":/repo -w /repo/scraper-ts $(BUN_IMAGE) bun test
 
 # Voll-Check vor dem Veröffentlichen: Typen + Tests + Build
 check: typecheck test build
