@@ -124,6 +124,18 @@ gegner-adjustiert) **messbar** besser ist. Nur übernehmen, was WP2 als besser b
 2. **WP3 – bessere Modelle suchen** – baut auf WP2 auf, direkt danach.
 3. **WP1 – Cross-Source-Check** – zuletzt (soft, bricht nichts).
 
+## Code-Qualität & Tests (Stand 19.09.)  ☑ laufend
+- ☑ **Unit-Tests** mit dem eingebauten `bun test` (keine Dependency, netzfrei): Modell (Ratings,
+  Verteilungen, Metriken, Adapter-Registry), Injektion/Marker, Font-Decode, fussball-Parser,
+  generate-Helfer. `make test` / `make check` (typecheck+test+build).
+- ☑ **Reine Funktionen extrahiert** (testbar ohne Netz): `applyDigitMap` (fontdecode),
+  `parseMatchplan`/`parseScore` (fussball), `deriveLabels`/`matchKeyByName` (generate),
+  Marker-Regexe (`markers.ts`).
+- ☑ **DRY**: AUTO:leagues-Marker zentral (`markers.ts`), gemeinsame `request()` in `http.ts`,
+  eine `venueLink()`-Methode im Frontend für alle Orts-Links.
+- ☐ **Offen**: Dixon-Coles/Zeitgewichtung als weitere Modell-Adapter (WP3.2/3.4); mehr
+  Integrationstests; ggf. `fupa.ts`-Parser-Helfer extrahieren.
+
 ## Tooling-Entscheidung (offline-Analyse vs. ausgeliefertes Modell)
 **Ist-Zustand:**
 - Die **ausgelieferte Prognose** (`computeRatings`/`predict`) läuft **client-seitig in Vanilla-JS**
