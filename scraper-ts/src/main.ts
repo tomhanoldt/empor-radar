@@ -5,8 +5,7 @@ import { loadConfig } from "./config.ts";
 import { FupaAdapter } from "./adapters/fupa.ts";
 import { FussballAdapter } from "./adapters/fussball.ts";
 import { generateLeague } from "./generate.ts";
-import { injectLeagues } from "./inject.ts";
-import { leaguesInnerRe } from "./markers.ts";
+import { injectLeagues, assertInjectedValid } from "./inject.ts";
 import type { LeagueData } from "./types.ts";
 
 const configPath = Bun.argv[2] ?? "../scraper/config.json";
@@ -38,16 +37,11 @@ if (generated.length === 0) {
 const tpl = await Bun.file(templatePath).text();
 const patched = injectLeagues(tpl, generated);
 
-// Regressions-Guard: der injizierte Block muss valides JSON sein.
-const m = patched.match(leaguesInnerRe());
-if (!m || !m[1] || !m[1].includes('"ready"')) {
-  console.error("leagues-Block fehlt/leer – template.html NICHT geschrieben.");
-  process.exit(1);
-}
+// Regressions-Guard: der injizierte Block muss ein valides JSON-Array sein.
 try {
-  JSON.parse("[" + m[1].trim().replace(/,\s*$/, "") + "]");
+  assertInjectedValid(patched);
 } catch (e) {
-  console.error(`leagues-Block kein valides JSON (${(e as Error).message}) – NICHT geschrieben.`);
+  console.error(`${(e as Error).message} – template.html NICHT geschrieben.`);
   process.exit(1);
 }
 

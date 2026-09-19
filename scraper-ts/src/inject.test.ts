@@ -1,5 +1,5 @@
 import { test, expect, describe } from "bun:test";
-import { injectLeagues } from "./inject.ts";
+import { injectLeagues, assertInjectedValid } from "./inject.ts";
 import type { LeagueData } from "./types.ts";
 
 const lg = (key: string): LeagueData => ({
@@ -47,5 +47,19 @@ describe("injectLeagues", () => {
     expect(arr.length).toBe(2);
     expect(arr[0]!.key).toBe("d1");
     expect(arr[1]!.key).toBe("d2");
+  });
+});
+
+describe("assertInjectedValid", () => {
+  test("passes for a freshly injected template", () => {
+    const out = injectLeagues(tpl, [lg("d1")]);
+    expect(() => assertInjectedValid(out)).not.toThrow();
+  });
+  test("throws when the block is missing", () => {
+    expect(() => assertInjectedValid("no markers, no leagues")).toThrow(/fehlt oder ist leer/);
+  });
+  test("throws when the block is not valid JSON", () => {
+    const broken = `x\n// >>> AUTO:leagues\n {"ready":true, oops }\n    // <<< AUTO:leagues\ny`;
+    expect(() => assertInjectedValid(broken)).toThrow(/kein valides JSON/);
   });
 });
