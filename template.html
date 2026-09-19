@@ -231,6 +231,9 @@ svg.map.draggable:active{cursor:grabbing}
 table.tab{width:100%;border-collapse:collapse;font-size:13.5px}
 table.tab th,table.tab td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
 table.tab th{font:600 11.5px Inter;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0;background:var(--surface)}
+table.tab th.sortable{cursor:pointer;user-select:none;-webkit-user-select:none}
+table.tab th.sortable:hover{color:var(--ink)}
+table.tab th.sorted{color:var(--brand)}
 table.tab td.name,table.tab th.name{text-align:left;position:sticky;left:0;background:var(--surface);z-index:1}
 table.tab th.name{z-index:2}
 table.tab tr.us td.name{background:var(--brand-soft)}
@@ -1916,15 +1919,29 @@ function formPills(key){
   if(!f.length) return '<span class="tform-empty">–</span>';
   return `<span class="tform">${f.map(x=>`<i class="${x.r}" title="${x.txt}">${x.r}</i>`).join("")}</span>`;
 }
+let tableSort={key:"pts",dir:-1}; // Standard: Punkte absteigend (= Tabellenstand)
+const SORT_VAL={pts:t=>t.pts, gd:t=>t.gd, gf:t=>t.gf, sp:t=>t.sp, g:t=>t.g, u:t=>t.u, v:t=>t.v, name:t=>T[t.team].name.toLowerCase()};
+function sortRows(rows){
+  const f=SORT_VAL[tableSort.key]||SORT_VAL.pts, d=tableSort.dir;
+  return rows.sort((a,b)=>{
+    const av=f(a), bv=f(b);
+    if(typeof av==="string") return d*av.localeCompare(bv);
+    return d*(av-bv) || (b.pts-a.pts) || (b.gd-a.gd) || (b.gf-a.gf); // Gleichstand: Tabellenreihenfolge
+  });
+}
 function renderTable(){
-  const rows=DATA.table.map(t=>({...t,gd:t.gf-t.ga,pts:t.g*3+t.u}))
-    .sort((a,b)=> b.pts-a.pts || b.gd-a.gd || b.gf-a.gf);
+  const base=DATA.table.map(t=>({...t,gd:t.gf-t.ga,pts:t.g*3+t.u}));
+  // Echter Tabellenrang (immer nach Punkten) – die #-Spalte zeigt IHN, egal wie sortiert wird.
+  const rank=new Map([...base].sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf).map((t,i)=>[t.team,i+1]));
+  const rows=sortRows(base);
+  const arrow=k=>tableSort.key===k?(tableSort.dir<0?" ▾":" ▴"):"";
+  const th=(label,key,cls)=>`<th class="${cls||""}${key?" sortable":""}${tableSort.key===key?" sorted":""}"${key?` data-sort="${key}"`:""}>${label}${key?arrow(key):""}</th>`;
   // Wichtigste Spalten (Sp · Diff · Pkt) direkt nach dem Namen – vorne sichtbar auf dem Handy.
-  let html=`<thead><tr><th class="pos">#</th><th class="name">Mannschaft</th><th>Sp</th><th>Diff</th><th>Pkt</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th class="col-form">Form</th></tr></thead><tbody>`;
-  rows.forEach((t,i)=>{
+  let html=`<thead><tr>${th("#","","pos")}${th("Mannschaft","name","name")}${th("Sp","sp")}${th("Diff","gd")}${th("Pkt","pts")}${th("S","g")}${th("U","u")}${th("N","v")}${th("Tore","gf")}${th("Form","","col-form")}</tr></thead><tbody>`;
+  rows.forEach(t=>{
     const us=t.team==="empor"?"us":"";
     html+=`<tr class="${us}" data-team="${t.team}">
-      <td class="pos">${i+1}</td>
+      <td class="pos">${rank.get(t.team)}</td>
       <td class="name"><span class="tname">${logoBadge(t.team,26)}<span class="tnm">${T[t.team].name}</span></span></td>
       <td class="mono-num">${t.sp}</td>
       <td class="mono-num">${t.gd>0?"+":""}${t.gd}</td>
@@ -1936,6 +1953,12 @@ function renderTable(){
   });
   html+="</tbody>";
   $("#tab").innerHTML=html;
+  $("#tab").querySelector("thead").addEventListener("click",e=>{
+    const h=e.target.closest("th[data-sort]"); if(!h) return;
+    const k=h.dataset.sort;
+    if(tableSort.key===k) tableSort.dir*=-1; else tableSort={key:k, dir:k==="name"?1:-1};
+    renderTable();
+  });
   $("#tab").querySelectorAll("tbody tr[data-team]").forEach(r=>r.addEventListener("click",()=>openTeam(r.dataset.team)));
 }
 

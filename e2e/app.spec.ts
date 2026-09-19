@@ -24,6 +24,18 @@ test("a table row opens the team sheet with Heimspielort + a Google-Maps link", 
   await expect(sheet.locator("a.venuelink").first()).toHaveAttribute("href", /google\.com\/maps/);
 });
 
+test("sorting the table by goals reorders rows (rank column stays the standings rank)", async ({ page }) => {
+  const tore = page.locator("#tab thead th[data-sort='gf']");
+  await tore.click();
+  await expect(page.locator("#tab thead th.sorted")).toHaveAttribute("data-sort", "gf");
+  const topDesc = await page.locator("#tab tbody tr").first().locator("td.mono-num").last().innerText();
+  await tore.click(); // toggle to ascending
+  const topAsc = await page.locator("#tab tbody tr").first().locator("td.mono-num").last().innerText();
+  expect(topDesc).not.toBe(topAsc); // most vs fewest goals on top
+  // the # cell still shows a real rank, not the sorted row index
+  await expect(page.locator("#tab tbody tr").first().locator("td.pos")).not.toHaveText("1");
+});
+
 test("the league switcher swaps the active team", async ({ page }) => {
   const btns = page.locator(".lseg-btn");
   await expect(btns).toHaveCount(2);
