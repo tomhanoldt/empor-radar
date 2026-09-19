@@ -2,8 +2,9 @@
 SHELL=/bin/bash
 TOPDIR=$(PWD)
 
-# Gepinntes Image (Tag + Digest) – deckungsgleich mit docker-compose.yml.
+# Gepinnte Images (Tag + Digest) – deckungsgleich mit docker-compose.yml.
 PY_IMAGE := python:3.12.7-slim-bookworm@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d
+BUN_IMAGE := oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
 ARTIFACT := https://claude.ai/artifact/RPGqwngFbJAqTEdjqN5Qvc
 PREVIEW_PORT ?= 8137
 
@@ -30,16 +31,28 @@ help:
 
 ##@ Daten & Build (alles containerisiert – kein lokales Python nötig)
 
-# fupa scrapen -> results/table/scores/logos + D1-Block in build.py patchen
+# TS/Bun-Scraper: fussball.de (frische Ergebnisse) + fupa -> template.html patchen
+scrape-ts:
+	docker compose run --rm scrape-ts
+
+# Alter Python-Scraper (Fallback/Referenz)
 scrape:
 	docker compose run --rm scrape
 
-# index.html aus build.py + districts.json bauen (ohne Netz)
+# index.html aus template.html + districts.json bauen (ohne Netz)
 build:
 	docker compose run --rm build
 
-# Wöchentliche Pflege: scrapen und danach bauen
-update: scrape build
+# TypeScript typechecken
+typecheck:
+	docker run --rm -v "$(TOPDIR)/scraper-ts":/app -w /app $(BUN_IMAGE) bunx tsc --noEmit
+
+# Backtest des Prognosemodells (TS)
+backtest:
+	docker run --rm -v "$(TOPDIR)":/repo -w /repo/scraper-ts $(BUN_IMAGE) bun run src/backtest.ts
+
+# Wöchentliche Pflege: scrapen (TS) und danach bauen
+update: scrape-ts build
 
 ##@ Vorschau & Veröffentlichen
 
@@ -55,9 +68,10 @@ publish:
 
 ##@ Wartung
 
-# Gepinntes Python-Image vorab ziehen
+# Gepinnte Images vorab ziehen
 pull:
 	docker pull $(PY_IMAGE)
+	docker pull $(BUN_IMAGE)
 
 # Laufenden Vorschau-Container stoppen (falls vorhanden)
 clean:

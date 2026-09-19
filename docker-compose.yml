@@ -1,10 +1,11 @@
-# Docker-first, kein lokales Python nötig.
+# Docker-first, kein lokales Python/Node nötig.
 #
-#   docker compose run --rm scrape    # zieht fupa -> patcht build.py (results/table/scores/logos)
-#   docker compose run --rm build     # erzeugt index.html aus build.py + districts.json
+#   docker compose run --rm scrape-ts   # fussball.de + fupa -> patcht template.html (AUTO:leagues)
+#   docker compose run --rm build       # erzeugt index.html aus template.html + districts.json
+#   docker compose run --rm scrape      # (alt) Python-Scraper – Fallback/Referenz
 #
 # Images exakt gepinnt (Tag + Digest) für Reproduzierbarkeit.
-# 'build' läuft ohne Netz (reine lokale Transformation), 'scrape' braucht Netz (fupa.net).
+# 'build' läuft ohne Netz (reine lokale Transformation); die Scraper brauchen Netz.
 services:
   build:
     image: python:3.12.7-slim-bookworm@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d
@@ -14,6 +15,16 @@ services:
       - ./:/app
     command: ["python3", "build.py"]
 
+  # Neuer, typsicherer Scraper (TypeScript/Bun): fussball.de primär (frische, font-dekodierte
+  # Ergebnisse) + fupa für Struktur/Orte/Logos/Meta. Patcht template.html (AUTO:leagues).
+  scrape-ts:
+    image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
+    working_dir: /repo/scraper-ts
+    volumes:
+      - ./:/repo
+    command: ["bun", "run", "src/main.ts"]
+
+  # Alter Python-Scraper (fupa-primär). Bleibt als Referenz/Fallback erhalten.
   scrape:
     image: python:3.12.7-slim-bookworm@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d
     working_dir: /app

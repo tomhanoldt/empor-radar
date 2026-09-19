@@ -16,6 +16,7 @@ import type {
 } from "./types.ts";
 import type { FupaAdapter } from "./adapters/fupa.ts";
 import type { FussballAdapter } from "./adapters/fussball.ts";
+import { buildTable, type PlayedGame } from "./model.ts";
 
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -52,38 +53,6 @@ function matchKeyByName(
   const c1 = cands[1];
   if (c0 && (cands.length === 1 || (c1 && c0[0] !== c1[0]))) return c0[1];
   return null;
-}
-
-interface PlayedGame {
-  home: TeamKey;
-  away: TeamKey;
-  hg: number;
-  ag: number;
-}
-
-function buildTable(games: PlayedGame[], teamKeys: TeamKey[]): TableRow[] {
-  const rows = new Map<TeamKey, TableRow>();
-  for (const t of teamKeys) rows.set(t, { team: t, sp: 0, g: 0, u: 0, v: 0, gf: 0, ga: 0 });
-  for (const gm of games) {
-    for (const [k, gf, ga] of [
-      [gm.home, gm.hg, gm.ag],
-      [gm.away, gm.ag, gm.hg],
-    ] as const) {
-      const r = rows.get(k);
-      if (!r) continue;
-      r.sp++;
-      r.gf += gf;
-      r.ga += ga;
-      if (gf > ga) r.g++;
-      else if (gf === ga) r.u++;
-      else r.v++;
-    }
-  }
-  return [...rows.values()].sort((a, b) => {
-    const pa = a.g * 3 + a.u;
-    const pb = b.g * 3 + b.u;
-    return pb - pa || b.gf - b.ga - (a.gf - a.ga) || b.gf - a.gf || a.team.localeCompare(b.team);
-  });
 }
 
 export async function generateLeague(
