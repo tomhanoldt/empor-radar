@@ -7,6 +7,8 @@ import { extractFn, loadTemplate } from "./frontend-extract.ts";
 const html = await loadTemplate();
 const difficulty = new Function(`${extractFn(html, "difficulty")}\nreturn difficulty;`)() as (w: number) => number;
 const confLabel = new Function(`${extractFn(html, "confLabel")}\nreturn confLabel;`)() as (g: number) => string;
+type M = { home: string; away: string; score: [number, number] | null };
+const resultClass = new Function(`${extractFn(html, "resultClass")}\nreturn resultClass;`)() as (m: M) => string;
 
 describe("difficulty (shipped)", () => {
   test("maps win probability to 1 (easy) .. 5 (hard)", () => {
@@ -61,5 +63,20 @@ describe("venueLabel / venueDir (shipped)", () => {
   });
   test("dir is empty for an unknown venue", () => {
     expect(venueDir("nope")).toBe("");
+  });
+});
+
+describe("resultClass (shipped, Empor perspective)", () => {
+  test("home games: win / draw / loss", () => {
+    expect(resultClass({ home: "empor", away: "x", score: [2, 1] })).toBe("win");
+    expect(resultClass({ home: "empor", away: "x", score: [1, 1] })).toBe("draw");
+    expect(resultClass({ home: "empor", away: "x", score: [0, 2] })).toBe("loss");
+  });
+  test("away games read the score from Empor's side", () => {
+    expect(resultClass({ home: "x", away: "empor", score: [2, 1] })).toBe("loss"); // Empor scored 1
+    expect(resultClass({ home: "x", away: "empor", score: [1, 3] })).toBe("win"); // Empor scored 3
+  });
+  test("no score -> empty class", () => {
+    expect(resultClass({ home: "empor", away: "x", score: null })).toBe("");
   });
 });
