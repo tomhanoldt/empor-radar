@@ -124,6 +124,10 @@ in `generateLeague` (`scraper-ts/src/generate.ts`) once fupa's Rückrunde data i
   `scraper-ts/src/models/` (`PredictionModel` = `key`/`label`/`fit`, registry `MODELS`) and are
   compared by `make backtest` (walk-forward, RPS/Brier/LogLoss vs baselines). Port a winner into
   `template.html` only once the backtest confirms it over more matches.
+- A **parity test** (`scraper-ts/src/frontend-parity.test.ts`) extracts the shipped `computeRatings`/
+  `predict` from `template.html` and asserts they match the TS `adj-poisson` adapter numerically —
+  so "analysed" and "shipped" can't silently drift. When you deliberately change the shipped model,
+  update that test to compare against the new model.
 - **Validation & possible better models: see `TODO.md` (WP2/WP3).**
 
 ## Map

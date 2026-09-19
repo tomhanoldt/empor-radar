@@ -127,8 +127,10 @@ gegner-adjustiert) **messbar** besser ist. Nur übernehmen, was WP2 als besser b
 
 ## Code-Qualität & Tests (Stand 19.09.)  ☑ laufend
 - ☑ **Unit-Tests** mit dem eingebauten `bun test` (keine Dependency, netzfrei): Modell (Ratings,
-  Verteilungen, Metriken, Adapter-Registry), Injektion/Marker, Font-Decode, fussball-Parser,
-  generate-Helfer. `make test` / `make check` (typecheck+test+build).
+  Verteilungen, Metriken, Adapter-Registry), Injektion/Marker + JSON-Guard, Font-Decode,
+  fussball-Parser, fupa-Helfer, generate-Helfer, Config-Validierung. `make test` / `make check`.
+- ☑ **Parity-Test**: ausgeliefertes Vanilla-JS-Modell (aus `template.html` extrahiert) == TS
+  `adj-poisson` (schützt WP3.6-Portierung vor stiller Divergenz).
 - ☑ **Reine Funktionen extrahiert** (testbar ohne Netz): `applyDigitMap` (fontdecode),
   `parseMatchplan`/`parseScore` (fussball), `deriveLabels`/`matchKeyByName` (generate),
   Marker-Regexe (`markers.ts`).
