@@ -38,3 +38,28 @@ describe("confLabel (shipped)", () => {
     expect(confLabel(9)).toBe("hoch");
   });
 });
+
+describe("venueLabel / venueDir (shipped)", () => {
+  const V = {
+    fljs: { name: "Friedrich-Ludwig-Jahn-Sportpark (Nebenplatz)", address: "Cantianstraße 24 10437 Berlin" },
+    bare: { name: "Stadion Rehberge", address: "Windhuker Str. 10 13351 Berlin" },
+  };
+  const venueLabel = new Function("V", `${extractFn(html, "venueLabel")}\nreturn venueLabel;`)(V) as (k: string) => string;
+  const venueDir = new Function("V", `${extractFn(html, "venueDir")}\nreturn venueDir;`)(V) as (k: string) => string;
+
+  test("label strips a parenthetical suffix", () => {
+    expect(venueLabel("fljs")).toBe("Friedrich-Ludwig-Jahn-Sportpark");
+  });
+  test("label leaves a clean name and falls back for unknown", () => {
+    expect(venueLabel("bare")).toBe("Stadion Rehberge");
+    expect(venueLabel("nope")).toBe("Ort noch offen");
+  });
+  test("dir builds an encoded Google-Maps route", () => {
+    const url = venueDir("bare");
+    expect(url).toContain("https://www.google.com/maps/dir/?api=1&destination=");
+    expect(url).toContain(encodeURIComponent("Windhuker Str. 10 13351 Berlin"));
+  });
+  test("dir is empty for an unknown venue", () => {
+    expect(venueDir("nope")).toBe("");
+  });
+});
