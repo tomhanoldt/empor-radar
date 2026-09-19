@@ -13,6 +13,7 @@ test("core views render (header, schedule, map, table)", async ({ page }) => {
   await expect(page.locator("#mlist .mrow").first()).toBeVisible();
   await expect(page.locator("svg.map")).toBeVisible();
   await expect(page.locator("#tab tbody tr").first()).toBeVisible();
+  await expect(page.locator("#tab .col-form .tform").first()).toBeVisible(); // Formspalte
 });
 
 test("a table row opens the team sheet with Heimspielort + a Google-Maps link", async ({ page }) => {

@@ -266,6 +266,12 @@ table.tab td.pts{font:700 14px "Space Grotesk";color:var(--brand)}
 .form{display:flex;gap:5px;margin:2px 0 14px}
 .form b{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff;font:700 12px "Space Grotesk"}
 .form b.S{background:var(--win)} .form b.U{background:var(--draw)} .form b.N{background:var(--loss)} .form b.x{background:var(--line);color:var(--muted)}
+/* kompakte Form-Pills in der Tabelle (letzte Ergebnisse) */
+.tform{display:inline-flex;gap:3px}
+.tform i{width:16px;height:16px;border-radius:5px;color:#fff;font:700 9.5px "Space Grotesk",sans-serif;display:grid;place-items:center}
+.tform i.S{background:var(--win)} .tform i.U{background:var(--draw)} .tform i.N{background:var(--loss)}
+.tform-empty{color:var(--muted)}
+@media (max-width:600px){ table.tab .col-form{display:none} }
 .section-t{font:600 11px Inter;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:18px 0 9px}
 .note{background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:10px;padding:11px 13px;font-size:13.5px;color:var(--ink)}
 .oddsbig{display:flex;gap:2px;height:26px;border-radius:8px;overflow:hidden;margin:13px 0 7px;font:700 12px Inter}
@@ -1905,11 +1911,16 @@ function selectVenue(key,fromUser){
 }
 
 /* ============================ Tabelle ============================ */
+function formPills(key){
+  const f=teamForm(key).slice(-4); // letzte 4 Ergebnisse, jüngste rechts
+  if(!f.length) return '<span class="tform-empty">–</span>';
+  return `<span class="tform">${f.map(x=>`<i class="${x.r}" title="${x.txt}">${x.r}</i>`).join("")}</span>`;
+}
 function renderTable(){
   const rows=DATA.table.map(t=>({...t,gd:t.gf-t.ga,pts:t.g*3+t.u}))
     .sort((a,b)=> b.pts-a.pts || b.gd-a.gd || b.gf-a.gf);
   // Wichtigste Spalten (Sp · Diff · Pkt) direkt nach dem Namen – vorne sichtbar auf dem Handy.
-  let html=`<thead><tr><th class="pos">#</th><th class="name">Mannschaft</th><th>Sp</th><th>Diff</th><th>Pkt</th><th>S</th><th>U</th><th>N</th><th>Tore</th></tr></thead><tbody>`;
+  let html=`<thead><tr><th class="pos">#</th><th class="name">Mannschaft</th><th>Sp</th><th>Diff</th><th>Pkt</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th class="col-form">Form</th></tr></thead><tbody>`;
   rows.forEach((t,i)=>{
     const us=t.team==="empor"?"us":"";
     html+=`<tr class="${us}" data-team="${t.team}">
@@ -1920,6 +1931,7 @@ function renderTable(){
       <td class="pts">${t.pts}</td>
       <td class="mono-num">${t.g}</td><td class="mono-num">${t.u}</td><td class="mono-num">${t.v}</td>
       <td class="mono-num">${t.gf}:${t.ga}</td>
+      <td class="col-form">${formPills(t.team)}</td>
     </tr>`;
   });
   html+="</tbody>";
