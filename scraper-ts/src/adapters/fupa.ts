@@ -59,6 +59,32 @@ export function joinAddress(parts: { street?: string; postcode?: string; city?: 
   return [parts.street, parts.postcode, parts.city].filter(Boolean).join(" ").trim();
 }
 
+/**
+ * fupa-Spielfelder -> RawGame. `played` = section "POST" mit beiden Toren gesetzt; Datum/Zeit aus
+ * dem ISO-kickoff. null, wenn ein Team-Key fehlt. Rein – ohne API testbar.
+ */
+export function toRawGame(
+  home: TeamKey,
+  away: TeamKey,
+  section: string | undefined,
+  homeGoal: number | null | undefined,
+  awayGoal: number | null | undefined,
+  kickoff: string | undefined,
+): RawGame | null {
+  if (!home || !away) return null;
+  const played = section === "POST" && homeGoal != null && awayGoal != null;
+  const k = kickoff ?? "";
+  return {
+    date: k.slice(0, 10),
+    time: k.slice(11, 16),
+    home,
+    away,
+    homeGoals: played ? Number(homeGoal) : null,
+    awayGoals: played ? Number(awayGoal) : null,
+    played,
+  };
+}
+
 export class FupaAdapter implements StructureAdapter {
   private cache = new Map<string, Promise<FupaMatch[]>>();
 
@@ -83,20 +109,8 @@ export class FupaAdapter implements StructureAdapter {
     const ms = await this.matches(slug);
     const out: RawGame[] = [];
     for (const m of ms) {
-      const home = this.keyOf(m.homeTeam);
-      const away = this.keyOf(m.awayTeam);
-      if (!home || !away) continue;
-      const played = m.section === "POST" && m.homeGoal != null && m.awayGoal != null;
-      const kickoff = m.kickoff ?? "";
-      out.push({
-        date: kickoff.slice(0, 10),
-        time: kickoff.slice(11, 16),
-        home,
-        away,
-        homeGoals: played ? Number(m.homeGoal) : null,
-        awayGoals: played ? Number(m.awayGoal) : null,
-        played,
-      });
+      const g = toRawGame(this.keyOf(m.homeTeam), this.keyOf(m.awayTeam), m.section, m.homeGoal, m.awayGoal, m.kickoff);
+      if (g) out.push(g);
     }
     return out;
   }
