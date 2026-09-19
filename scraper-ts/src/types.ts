@@ -1,0 +1,154 @@
+// Domain- und Config-Typen für den (neuen) TypeScript-Scraper.
+// Runtime-unabhängig (Bun oder Node) – reine Typen, keine I/O.
+// Spiegelt das Datenmodell aus CLAUDE.md / template.html (AUTO:leagues).
+
+// ---------------------------------------------------------------- Config -------
+export interface ModelConfig {
+  pseudoGames: number;
+  iters: number;
+  homeAdvFallback: number;
+  maxGoals: number;
+}
+
+/** Ein Liga-Eintrag in config.leagues[] – minimal für den Menschen. */
+export interface LeagueConfig {
+  key: string;              // interner Key, z.B. "d1"
+  switchLabel: string;      // Titel-Umschalter, z.B. "D I"
+  competitionSlug: string;  // fupa-Wettbewerb (Hinrunde)
+  fussballTeamId: string;   // fussball.de-Team-ID
+  // optionale Overrides (sonst aus fupa abgeleitet):
+  title?: string;
+  kicker?: string;
+  leagueLabel?: string;
+  palette?: string[];
+  nameToKey?: Record<string, string>; // fussball.de-Gegnername -> fupa-clubSlug
+}
+
+export interface ScraperConfig {
+  apiBase: string;
+  matchesPath: string;      // "/competitions/{slug}/seasons/current/matches"
+  matchPath: string;        // "/matches/{id}"
+  fussballMatchplan: string;
+  logoSize: string;
+  logoDir: string;
+  templateFile: string;
+  userAgent: string;
+  requestDelaySeconds: number;
+  emporKey: string;
+  emporClubSlug: string;
+  season: string;
+  seasonVon: string;
+  seasonBis: string;
+  modelConfig: ModelConfig;
+  palette: string[];
+  venueNames: Record<string, string>;
+  leagues: LeagueConfig[];
+}
+
+// ---------------------------------------------------------------- Domain -------
+export type TeamKey = string; // = fupa clubSlug, unser Verein -> emporKey ("empor")
+
+export interface Team {
+  name: string;
+  short: string;
+  color: string;
+  us?: boolean;      // nur unser Verein
+  logo?: string;     // data:-URI (zur Laufzeit gemischt)
+  link?: string;     // fupa-Team-Seite
+}
+
+export interface Venue {
+  name: string;
+  address: string;   // exakt, für Google-Maps-Route
+  lat: number;
+  lng: number;
+}
+
+/** Empors eigenes Spiel. score/venue können fehlen (noch nicht bekannt). */
+export interface Match {
+  date: string;                 // YYYY-MM-DD
+  time: string;                 // "HH:MM" oder ""
+  home: TeamKey;
+  away: TeamKey;
+  venue: string | null;         // Venue-Slug
+  score: [number, number] | null; // [heim, gast]
+  st: number | null;            // Spieltag (optional)
+  url: string;
+  rueck?: boolean;              // Rückrunde (dormant)
+}
+
+export interface TableRow {
+  team: TeamKey;
+  sp: number; g: number; u: number; v: number; gf: number; ga: number;
+}
+
+/** Ergebnis eines übrigen Liga-Spiels (ohne Empor) – fürs Modell. */
+export interface ResultGame { home: TeamKey; away: TeamKey; hs: number; as: number; }
+
+/** Künftige Ansetzung der übrigen Teams – nur fürs Popover. */
+export interface Fixture { home: TeamKey; away: TeamKey; date: string; }
+
+/** Ein fertiges Liga-Objekt (landet als Element in AUTO:leagues). */
+export interface LeagueData {
+  ready: true;
+  key: string;
+  switchLabel: string;
+  title: string;
+  kicker: string;
+  meta: { updated: string; season: string; fupa: string };
+  config: ModelConfig;
+  teams: Record<TeamKey, Team>;
+  venues: Record<string, Venue>;
+  table: TableRow[];
+  matches: Match[];
+  results: ResultGame[];
+  fixtures: Fixture[];
+  logos: Record<TeamKey, string>;
+  links: Record<TeamKey, string>;
+}
+
+// ---------------------------------------------------------------- Adapters -----
+// Ein "rohes" gespieltes/angesetztes Liga-Spiel, quelle-neutral.
+export interface RawGame {
+  date: string;              // YYYY-MM-DD ("" wenn unbekannt)
+  time: string;              // "HH:MM" ("" wenn unbekannt)
+  home: TeamKey;
+  away: TeamKey;
+  homeGoals: number | null;  // null = noch nicht gespielt
+  awayGoals: number | null;
+  played: boolean;           // fupa "POST" bzw. Ergebnis vorhanden
+}
+
+export interface RawTeam {
+  key: TeamKey;
+  name: string;
+  short: string;
+  logoBase: string;          // fupa-Bildpfad ohne Größe
+  link: string;
+}
+
+export interface CompetitionMeta {
+  name: string;              // z.B. "D-Juniorinnen Landesliga St. 1 Hinrunde"
+  region: string;            // z.B. "Berlin"
+}
+
+/** Quelle für Struktur/Ergebnisse/Orte/Logos/Meta – heute: fupa. */
+export interface StructureAdapter {
+  /** Alle Spiele (gespielt + angesetzt) eines Wettbewerbs. */
+  fetchGames(slug: string): Promise<RawGame[]>;
+  /** Teams (Name/Kürzel/Logo/Link) eines Wettbewerbs. */
+  fetchTeams(slug: string): Promise<RawTeam[]>;
+  /** Wettbewerbs-Metadaten (für abgeleitete Texte). */
+  fetchMeta(slug: string): Promise<CompetitionMeta | null>;
+  /** Heim-Spielort je Team (Koordinaten). */
+  fetchVenue(matchId: string): Promise<Venue | null>;
+}
+
+/** Quelle für den vollständigen, aktuellen Empor-Spielplan – heute: fussball.de.
+ *  Implementierungen: Matchplan-Widget (+Font-Decode) | Playwright | api-fussball.de. */
+export interface ScheduleAdapter {
+  /** Empors Spiele (Termine, evtl. Ergebnisse) für eine Liga. */
+  fetchSchedule(teamId: string, leagueLabel: string): Promise<RawGame[]>;
+  /** Optional: offizielle Tabelle als unabhängiger Cross-Check (WP1). */
+  fetchTable?(teamId: string): Promise<TableRow[] | null>;
+}

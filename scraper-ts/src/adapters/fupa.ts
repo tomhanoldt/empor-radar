@@ -1,0 +1,131 @@
+// fupa-Adapter: Struktur (Teams), Ergebnisse/Ansetzungen, Spielorte, Logos, Metadaten.
+// Quelle: öffentliche fupa.net-API (sauberes JSON, Tore NICHT font-verschleiert).
+
+import type {
+  StructureAdapter,
+  RawGame,
+  RawTeam,
+  CompetitionMeta,
+  Venue,
+  ScraperConfig,
+  TeamKey,
+} from "../types.ts";
+import { getJson } from "../http.ts";
+
+interface FupaSide {
+  clubSlug?: string;
+  name?: { full?: string; short?: string };
+  image?: { path?: string };
+  linkUrl?: string;
+}
+interface FupaMatch {
+  id?: string;
+  homeTeam?: FupaSide;
+  awayTeam?: FupaSide;
+  section?: string; // "POST" = gespielt, "PRE" = angesetzt
+  homeGoal?: number | null;
+  awayGoal?: number | null;
+  kickoff?: string; // ISO
+}
+interface FupaMeta {
+  name?: string;
+  district?: { region?: { name?: string } };
+}
+interface FupaVenue {
+  slug?: string;
+  name?: string;
+  street?: string;
+  postcode?: string;
+  city?: string;
+  lat?: number | string;
+  long?: number | string;
+}
+
+export class FupaAdapter implements StructureAdapter {
+  private cache = new Map<string, Promise<FupaMatch[]>>();
+
+  constructor(private readonly cfg: ScraperConfig) {}
+
+  private keyOf(side: FupaSide | undefined): TeamKey {
+    const slug = side?.clubSlug ?? "";
+    return slug === this.cfg.emporClubSlug ? this.cfg.emporKey : slug;
+  }
+
+  /** Ein Fetch pro Wettbewerb, geteilt zwischen fetchGames/fetchTeams. */
+  private matches(slug: string): Promise<FupaMatch[]> {
+    let p = this.cache.get(slug);
+    if (!p) {
+      const url = this.cfg.apiBase + this.cfg.matchesPath.replace("{slug}", slug);
+      p = getJson<FupaMatch[]>(url, this.cfg.userAgent);
+      this.cache.set(slug, p);
+    }
+    return p;
+  }
+
+  async fetchGames(slug: string): Promise<RawGame[]> {
+    const ms = await this.matches(slug);
+    const out: RawGame[] = [];
+    for (const m of ms) {
+      const home = this.keyOf(m.homeTeam);
+      const away = this.keyOf(m.awayTeam);
+      if (!home || !away) continue;
+      const played = m.section === "POST" && m.homeGoal != null && m.awayGoal != null;
+      const kickoff = m.kickoff ?? "";
+      out.push({
+        date: kickoff.slice(0, 10),
+        time: kickoff.slice(11, 16),
+        home,
+        away,
+        homeGoals: played ? Number(m.homeGoal) : null,
+        awayGoals: played ? Number(m.awayGoal) : null,
+        played,
+      });
+    }
+    return out;
+  }
+
+  async fetchTeams(slug: string): Promise<RawTeam[]> {
+    const ms = await this.matches(slug);
+    const seen = new Map<TeamKey, RawTeam>();
+    for (const m of ms) {
+      for (const side of [m.homeTeam, m.awayTeam]) {
+        const key = this.keyOf(side);
+        if (!side?.clubSlug || seen.has(key)) continue;
+        let link = side.linkUrl ?? "";
+        if (link && !link.startsWith("http")) link = "https://www.fupa.net" + link;
+        seen.set(key, {
+          key,
+          name: side.name?.full ?? key,
+          short: (side.name?.short ?? key.slice(0, 3)).toUpperCase(),
+          logoBase: (side.image?.path ?? "").replace(/\/+$/, ""),
+          link,
+        });
+      }
+    }
+    return [...seen.values()];
+  }
+
+  async fetchMeta(slug: string): Promise<CompetitionMeta | null> {
+    try {
+      const d = await getJson<FupaMeta>(
+        `${this.cfg.apiBase}/competitions/${slug}/seasons/current`,
+        this.cfg.userAgent,
+      );
+      return { name: (d.name ?? "").trim(), region: (d.district?.region?.name ?? "").trim() };
+    } catch {
+      return null;
+    }
+  }
+
+  async fetchVenue(matchId: string): Promise<Venue | null> {
+    const url = this.cfg.apiBase + this.cfg.matchPath.replace("{id}", matchId);
+    const d = await getJson<{ venue?: FupaVenue }>(url, this.cfg.userAgent);
+    const v = d.venue;
+    if (!v || v.lat == null || v.long == null) return null;
+    const address = [v.street, v.postcode, v.city].filter(Boolean).join(" ").trim();
+    // fupa-Namen sind teils unsauber (Quotes, doppelte/randständige Leerzeichen).
+    const name =
+      (v.name ?? "").trim().replace(/^"+|"+$/g, "").trim().replace(/\s+/g, " ") || "Sportplatz";
+    return { name, address, lat: Number(v.lat), lng: Number(v.long) };
+  }
+}
