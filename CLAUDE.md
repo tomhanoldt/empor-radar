@@ -35,16 +35,23 @@ Published as a Claude artifact: https://claude.ai/artifact/RPGqwngFbJAqTEdjqN5Qv
   `openapi.yaml` (fupa endpoints used), and `scrape.py`/`backtest.py` (the **old Python scraper**,
   kept as fallback/reference — the TS scraper is what `make update` runs).
 - `public/logos/<league-key>/` – club crests as PNG (from fupa; also embedded as data: URIs).
+- `e2e/` + `playwright.config.ts` + `package.json` – Playwright browser E2E (`make e2e`).
+- `biome.json` – Biome linter config (`make lint`).
 - `TODO.md` – living plan/progress for data-validation & prediction-model work.
 
 ## Build & scrape (Docker-first)
     make update      # = scrape-ts + build (weekly maintenance)
     make preview     # serve index.html at http://127.0.0.1:8137
-    make check       # typecheck + test + build (run before publishing)
+    make check       # lint + typecheck + test + build (run before publishing)
+    make e2e         # Playwright browser tests against the built index.html
 Under the hood:
     docker compose run --rm scrape-ts # fussball.de + fupa -> patches template.html (AUTO:leagues)
     docker compose run --rm build     # builds index.html from template.html + districts.json
-`build` runs with no network. Tests: `make test` (built-in `bun test`, no deps, no network).
+`build` runs with no network. Quality gates, all docker-first (nothing installed on the host):
+- `make lint` — Biome, ephemeral pinned `bunx @biomejs/biome` in the Bun image (no committed dep).
+- `make test` — built-in `bun test` (no deps, no network); includes the frontend↔TS parity test.
+- `make e2e` — Playwright in the official digest-pinned image (browsers in the container); tests the
+  built `index.html` via `file://` (core views, team sheet, league switcher, venue popover).
 The old Python scraper stays available as a fallback: `docker compose run --rm scrape`.
 
 ## Leagues are config-driven (`scraper/config.json`)
