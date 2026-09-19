@@ -6,6 +6,7 @@ import { FupaAdapter } from "./adapters/fupa.ts";
 import { FussballAdapter } from "./adapters/fussball.ts";
 import { generateLeague } from "./generate.ts";
 import { injectLeagues } from "./inject.ts";
+import { leaguesInnerRe } from "./markers.ts";
 import type { LeagueData } from "./types.ts";
 
 const configPath = Bun.argv[2] ?? "../scraper/config.json";
@@ -38,7 +39,7 @@ const tpl = await Bun.file(templatePath).text();
 const patched = injectLeagues(tpl, generated);
 
 // Regressions-Guard: der injizierte Block muss valides JSON sein.
-const m = patched.match(/\/\/ >>> AUTO:leagues\n([\s\S]*?)\n\s*\/\/ <<< AUTO:leagues/);
+const m = patched.match(leaguesInnerRe());
 if (!m || !m[1] || !m[1].includes('"ready"')) {
   console.error("leagues-Block fehlt/leer – template.html NICHT geschrieben.");
   process.exit(1);
