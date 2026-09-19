@@ -24,6 +24,15 @@ services:
       - ./:/repo
     command: ["bun", "run", "src/main.ts"]
 
+  # Unit-Tests (bun:test, netzfrei) – schneller Regressionsschutz fürs Modell.
+  test:
+    image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
+    working_dir: /app
+    network_mode: "none"
+    volumes:
+      - ./scraper-ts:/app
+    command: ["bun", "test"]
+
   # Alter Python-Scraper (fupa-primär). Bleibt als Referenz/Fallback erhalten.
   scrape:
     image: python:3.12.7-slim-bookworm@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d

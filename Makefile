@@ -47,6 +47,13 @@ build:
 typecheck:
 	docker run --rm -v "$(TOPDIR)/scraper-ts":/app -w /app $(BUN_IMAGE) bunx tsc --noEmit
 
+# Unit-Tests (eingebauter bun-Test-Runner, keine Dependency, kein Netz)
+test:
+	docker run --rm -v "$(TOPDIR)/scraper-ts":/app -w /app $(BUN_IMAGE) bun test
+
+# Voll-Check vor dem Veröffentlichen: Typen + Tests + Build
+check: typecheck test build
+
 # Backtest der Prognosemodelle (TS). Alle Modelle, oder eine Auswahl: make backtest ARGS=adj-negbinom
 backtest:
 	docker run --rm -v "$(TOPDIR)":/repo -w /repo/scraper-ts $(BUN_IMAGE) bun run src/backtest.ts $(ARGS)
