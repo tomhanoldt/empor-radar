@@ -113,10 +113,15 @@ gegner-adjustiert) **messbar** besser ist. Nur übernehmen, was WP2 als besser b
   | Liga-Ø-Poisson (Baseline) | 0.287 | 1.034 | — |
   → **NegBinom** verbessert die Kalibrierung (Überdispersion Var/Mittel≈2.9). DC bräuchte einen
   gefitteten ρ; Zeitgewichtung wird erst über eine längere Saison relevant (dann neu messen).
-- ☐ **3.6 Ship-Entscheidung:** NegBinom in `template.html` (nur PMF tauschen, Dispersion aus der
-  Tabelle/den Spielen schätzen) — **erst wenn über mehr Spiele bestätigt.**
+- ☑ **3.6 Ausgeliefert:** **NegBinom in `template.html` eingebaut** (`nbin`/`lgammaf`/`estimateDisp`,
+  Dispersion `r` aus den bekannten Toren; ohne Überdispersion Fallback Poisson). `SHIPPED_MODEL_KEY`
+  = `adj-negbinom`; der **Parity-Test** prüft Frontend == TS-`adj-negbinom` (mit überdispersem
+  Datensatz, damit der NegBinom-Pfad wirklich getestet wird). **Lokal verifiziert, noch NICHT
+  veröffentlicht** (wartet auf Publish nach dem Review).
 
-**Deliverable:** begründete Modell-Empfehlung, durch Backtest gestützt. (Vorläufig: **NegBinom**.)
+**Deliverable:** ✓ NegBinom als bestes Modell begründet, gebacktestet und ausgeliefert (unpubliziert).
+Nächste Kandidaten (Dixon-Coles mit gefittetem ρ, Zeitgewichtung über längere Saison) bleiben als
+Adapter erhalten und werden neu gemessen, sobald mehr Spiele vorliegen.
 
 ---
 

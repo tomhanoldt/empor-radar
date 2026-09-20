@@ -119,15 +119,19 @@ in `generateLeague` (`scraper-ts/src/generate.ts`) once fupa's Rückrunde data i
 - `logos` / `links` – crests as data: URIs / fupa team pages (merged into `teams` at runtime).
 
 ## Prediction model (`computeRatings` / `predict`, vanilla JS)
-- Poisson model with **opponent-adjusted** attack/defense: from all known individual results
-  (`results[]` + played `matches[]`) it iteratively solves *against whom* goals were scored.
+- **Negative-Binomial** score model with **opponent-adjusted** attack/defense: from all known
+  individual results (`results[]` + played `matches[]`) it iteratively solves *against whom* goals
+  were scored. Goals are overdispersed (Var/Mean ≈ 2.9 — many close games *and* blowouts); NegBinom
+  models that better than Poisson (backtest: RPS 0.258 vs 0.284, LogLoss 0.963 vs 1.084 at n=18).
+  The dispersion `r` is estimated from the known goals (method of moments); with no overdispersion
+  it falls back to Poisson. Mirrors the `adj-negbinom` adapter (guarded by the parity test).
 - Per team, the adjusted strength is blended with pure table strength by "coverage" (how many
   individual games are known). Shrinkage toward the league average (pseudoGames) keeps early
   estimates calm and sharpens with more data.
 - Home advantage is estimated from data (fallback homeAdvFallback).
 - "Expected result" is shown in home:away order (matching the header and the played score).
-- The shipped model (vanilla JS in `template.html`) mirrors the `adj-poisson` adapter. Alternatives
-  (NegBinom, baselines; Dixon-Coles/time-weighting to come) live as **switchable adapters** in
+- The shipped model (vanilla JS in `template.html`) mirrors the `adj-negbinom` adapter. Alternatives
+  (plain Poisson, Dixon-Coles, time-weighting, baselines) live as **switchable adapters** in
   `scraper-ts/src/models/` (`PredictionModel` = `key`/`label`/`fit`, registry `MODELS`) and are
   compared by `make backtest` (walk-forward, RPS/Brier/LogLoss vs baselines). Port a winner into
   `template.html` only once the backtest confirms it over more matches.

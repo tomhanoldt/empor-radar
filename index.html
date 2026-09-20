@@ -1460,6 +1460,26 @@ const pad2 = n => String(n).padStart(2,"0");
 /* --- Poisson-Prognose mit gegner-adjustierter Stärke --- */
 function fact(n){let f=1;for(let i=2;i<=n;i++)f*=i;return f;}
 function pois(k,l){return Math.exp(-l)*Math.pow(l,k)/fact(k);}
+/* Negative Binomial (fängt die Überdispersion torreicher Jugend-Spiele). Dispersion r aus den
+   bekannten Toren geschätzt (Momentenmethode); ohne Überdispersion -> Fallback Poisson.
+   Spiegelt scraper-ts/src/models (nbPmf/estimateR), abgesichert durch den Parity-Test. */
+function lgammaf(x){
+  const g=7, c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,
+    -176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(x<0.5) return Math.log(Math.PI/Math.sin(Math.PI*x))-lgammaf(1-x);
+  const z=x-1; let a=c[0]; const t=z+g+0.5;
+  for(let i=1;i<g+2;i++) a+=c[i]/(z+i);
+  return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(a);
+}
+function nbin(k,lam,r){ const p=r/(r+lam); return Math.exp(lgammaf(k+r)-lgammaf(r)-lgammaf(k+1)+r*Math.log(p)+k*Math.log(1-p)); }
+function estimateDisp(G){
+  const goals=[]; G.forEach(g=>{goals.push(g.hs,g.as);});
+  if(goals.length<6) return null;
+  const m=goals.reduce((s,x)=>s+x,0)/goals.length;
+  const v=goals.reduce((s,x)=>s+(x-m)*(x-m),0)/goals.length;
+  if(m<=0||v<=m) return null;
+  return m*m/(v-m);
+}
 function tableRow(key){return DATA.table.find(x=>x.team===key)||{sp:0,g:0,u:0,v:0,gf:0,ga:0};}
 function leagueAvg(){let g=0,goals=0;DATA.table.forEach(t=>{g+=t.sp;goals+=t.gf;});return g>0?goals/g:3;}
 
@@ -1514,7 +1534,7 @@ function computeRatings(){
     att[t]=c*adjA+(1-c)*rawA;
     def[t]=c*adjD+(1-c)*rawD;
   });
-  return {att,def,H,mu:L,mg,cover,ngames:G.length};
+  return {att,def,H,mu:L,mg,cover,ngames:G.length,r:estimateDisp(G)};
 }
 function strengthOf(key){ const r=RAT||computeRatings(); return {att:r.att[key]??1, def:r.def[key]??1, games:tableRow(key).sp, mg:r.mg[key]||0, cover:r.cover[key]||0, L:r.mu}; }
 function predict(homeKey,awayKey){
@@ -1523,7 +1543,8 @@ function predict(homeKey,awayKey){
   let la=L*(R.att[awayKey]??1)*(R.def[homeKey]??1)/R.H;
   lh=Math.max(.12,lh); la=Math.max(.12,la);
   const M=CFG.maxGoals; let pH=0,pD=0,pA=0;
-  for(let i=0;i<=M;i++)for(let j=0;j<=M;j++){const p=pois(i,lh)*pois(j,la); if(i>j)pH+=p; else if(i===j)pD+=p; else pA+=p;}
+  const pm = R.r ? (k,l)=>nbin(k,l,R.r) : (k,l)=>pois(k,l);
+  for(let i=0;i<=M;i++)for(let j=0;j<=M;j++){const p=pm(i,lh)*pm(j,la); if(i>j)pH+=p; else if(i===j)pD+=p; else pA+=p;}
   const s=pH+pD+pA; pH/=s;pD/=s;pA/=s;
   const games=Math.min(tableRow(homeKey).sp,tableRow(awayKey).sp);
   return {lh,la,pH,pD,pA,games,exp:[Math.round(lh),Math.round(la)]};

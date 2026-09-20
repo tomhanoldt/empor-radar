@@ -8,32 +8,36 @@
 // portiert), dann ist der Vergleich hier auf das neue Modell umzustellen – nicht wegwerfen.
 
 import { test, expect, describe } from "bun:test";
-import { adjPoisson } from "./models/adapters.ts";
+import { modelByKey, SHIPPED_MODEL_KEY } from "./models/adapters.ts";
 import { buildTable } from "./models/ratings.ts";
 import { buildFrontendModel, loadTemplate } from "./frontend-extract.ts";
 import type { FitContext, PlayedGame } from "./models/types.ts";
 import type { ModelConfig } from "./types.ts";
 
 const html = await loadTemplate();
+// Immer gegen das AKTUELL ausgelieferte Modell vergleichen (SHIPPED_MODEL_KEY).
+const shipped = modelByKey.get(SHIPPED_MODEL_KEY)!;
 
+// Bewusst ÜBERDISPERS (Blowouts + viele 0:0), damit der NegBinom-Pfad (Dispersion r gültig)
+// wirklich getestet wird – nicht der Poisson-Fallback.
 const games: PlayedGame[] = [
-  { home: "a", away: "b", hg: 3, ag: 0 },
-  { home: "b", away: "c", hg: 1, ag: 1 },
-  { home: "c", away: "a", hg: 0, ag: 2 },
-  { home: "a", away: "d", hg: 2, ag: 2 },
-  { home: "d", away: "b", hg: 4, ag: 1 },
-  { home: "c", away: "d", hg: 0, ag: 3 },
+  { home: "a", away: "b", hg: 6, ag: 0 },
+  { home: "b", away: "c", hg: 0, ag: 0 },
+  { home: "c", away: "a", hg: 1, ag: 5 },
+  { home: "a", away: "d", hg: 0, ag: 0 },
+  { home: "d", away: "b", hg: 7, ag: 1 },
+  { home: "c", away: "d", hg: 0, ag: 2 },
 ];
 const keys = ["a", "b", "c", "d"];
 const cm: ModelConfig = { pseudoGames: 4, iters: 40, homeAdvFallback: 1.15, maxGoals: 8 };
 
-describe("frontend ⇄ TS model parity (adj-poisson)", () => {
+describe(`frontend ⇄ TS model parity (${SHIPPED_MODEL_KEY})`, () => {
   const ctx: FitContext = { cm, games, teamKeys: keys, table: buildTable(games, keys) };
   const fe = buildFrontendModel(html, games, keys, cm);
 
-  test("1X2 matches the TS adj-poisson adapter for several pairings", () => {
+  test(`1X2 matches the TS ${SHIPPED_MODEL_KEY} adapter for several pairings`, () => {
     for (const [h, a] of [["a", "b"], ["c", "d"], ["b", "a"], ["d", "c"]] as const) {
-      const ts = adjPoisson.fit(ctx).predict(h, a);
+      const ts = shipped.fit(ctx).predict(h, a);
       const p = fe.predict(h, a);
       expect(p.pH).toBeCloseTo(ts.pH, 8);
       expect(p.pD).toBeCloseTo(ts.pD, 8);

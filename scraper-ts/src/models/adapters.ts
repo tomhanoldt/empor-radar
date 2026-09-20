@@ -93,4 +93,4 @@ export const MODELS: PredictionModel[] = [
 export const modelByKey = new Map<string, PredictionModel>(MODELS.map((m) => [m.key, m]));
 
 /** Im Artefakt (template.html, Vanilla-JS) aktuell ausgelieferte Variante. */
-export const SHIPPED_MODEL_KEY = "adj-poisson";
+export const SHIPPED_MODEL_KEY = "adj-negbinom";

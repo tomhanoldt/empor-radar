@@ -51,7 +51,19 @@ export interface FrontendModel {
   emporView(m: { home: string; away: string; score?: [number, number] | null }): EmporView;
 }
 
-const MODEL_FNS = ["fact", "pois", "tableRow", "leagueAvg", "allGames", "computeRatings", "predict", "emporView"];
+const MODEL_FNS = [
+  "fact",
+  "pois",
+  "lgammaf",
+  "nbin",
+  "estimateDisp",
+  "tableRow",
+  "leagueAvg",
+  "allGames",
+  "computeRatings",
+  "predict",
+  "emporView",
+];
 
 /** Baut ein lauffähiges Frontend-Modell aus den extrahierten Funktionen und synthetischen Daten. */
 export function buildFrontendModel(
