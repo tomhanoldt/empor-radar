@@ -1,15 +1,14 @@
-// fussball.de-Adapter: vollständiger Empor-Spielplan + frische, font-dekodierte Ergebnisse.
-// Quelle: Matchplan-Widget (ajax.team.matchplan). Scores sind per response-eigener WOFF
-// verschleiert -> FontDecoder. Gegner kommen als ROHER NAME (Key-Mapping erst im generate).
-//
-// Aufgeteilt: parseMatchplan() ist REIN (HTML -> Empor-Zeilen, Score noch obfuskiert),
-// fetchSchedule() ergänzt nur Netz-Fetch + async Font-Decode. So ist das Parsing testbar.
+// fussball.de-Adapter: vollständiger Empor-Spielplan + frische, font-dekodierte Ergebnisse +
+// der SPIELORT PRO SPIEL (DFB-offiziell, aus der Spiel-Detailseite – NICHT das Heimstadion).
+// Quelle: Matchplan-Widget (ajax.team.matchplan) + je Spiel die Detailseite (/spiel/{id}).
+// Reine Parser (parseMatchplan/parseScore/parseLocation) sind ohne Netz testbar.
 
-import type { ScheduleAdapter, RawScheduleGame, ScraperConfig } from "../types.ts";
-import { getText } from "../http.ts";
+import type { ScheduleAdapter, RawScheduleGame, MatchVenue, ScraperConfig } from "../types.ts";
+import { getText, sleep } from "../http.ts";
 import { FontDecoder } from "../fontdecode.ts";
 
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const detailUrl = (spielId: string): string => `https://www.fussball.de/spiel/-/spiel/${spielId}`;
 
 /** Eine geparste Matchplan-Zeile; `scoreCell` ist noch font-obfuskiert (Tags entfernt). */
 export interface ParsedRow {
@@ -18,6 +17,7 @@ export interface ParsedRow {
   oppName: string;
   empHome: boolean;
   scoreCell: string;
+  spielId: string; // fussball.de-Spiel-ID (für die Detailseite = Spielort)
 }
 
 /**
@@ -47,8 +47,9 @@ export function parseMatchplan(html: string, leagueLabel: string): { font: strin
     if (!empHome && !norm(names[1]!).includes("empor")) continue; // kein Empor-Spiel
     const oppName = empHome ? names[1]! : names[0]!;
     const scoreCell = (tr.match(/<td class="column-score">([\s\S]*?)<\/td>/)?.[1] ?? "").replace(/<[^>]+>/g, "");
+    const spielId = tr.match(/\/-\/spiel\/([0-9A-Z]+)/)?.[1] ?? "";
 
-    rows.push({ date: head.date, time: head.time, oppName, empHome, scoreCell });
+    rows.push({ date: head.date, time: head.time, oppName, empHome, scoreCell, spielId });
   }
   return { font, rows };
 }
@@ -59,11 +60,51 @@ export function parseScore(decoded: string): [number, number] | null {
   return sm ? [Number(sm[1]), Number(sm[2])] : null;
 }
 
+/**
+ * Rein: säubert den fussball.de-Ortsnamen zu einem aussagekräftigen Anzeigenamen. fussball.de
+ * liefert "<Platztyp>, <Ort> <Platz-Code>" (z.B. "Kunstrasenplatz, Rennbahnstraße KR1"). Der
+ * Platztyp ("Kunstrasenplatz") ist für alle Plätze gleich – wir zeigen den ORT ("Rennbahnstraße").
+ */
+export function cleanVenueName(raw: string): string {
+  const segs = raw.split(/,\s*/).map((s) => s.trim()).filter(Boolean);
+  const pitch = /platz$|^rasen$|^kunstrasen$/i; // führender Platztyp: Kunstrasenplatz, Rasenplatz, …
+  const parts = segs.length > 1 && pitch.test(segs[0]!) ? segs.slice(1) : segs;
+  const name = parts.join(", ").replace(/\s+[A-Z]{1,3}\d+$/, "").trim(); // Platz-Code "KR1" entfernen
+  return name || raw;
+}
+
+/**
+ * Rein: liest den Spielort aus einer fussball.de-Spiel-Detailseite. Der Ort steht in
+ * `<a class="location" href="…maps?q=ADRESSE"> NAME, ADRESSE </a>`. Name = Text vor der Adresse.
+ */
+export function parseLocation(detailHtml: string): MatchVenue | null {
+  const a = detailHtml.match(/<a\b([^>]*\bclass="location"[^>]*)>([\s\S]*?)<\/a>/);
+  if (!a) return null;
+  const href = a[1]!.match(/href="([^"]*)"/)?.[1] ?? "";
+  const text = a[2]!.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+  if (!text) return null;
+  const address = decodeURIComponent((href.match(/[?&]q=([^&]+)/)?.[1] ?? "").replace(/\+/g, " ")).trim();
+  let name = text;
+  if (address && text.endsWith(address)) name = text.slice(0, text.length - address.length).replace(/,\s*$/, "").trim();
+  name = cleanVenueName(name || address || text);
+  return { name, address: address || text };
+}
+
 export class FussballAdapter implements ScheduleAdapter {
   private readonly dec: FontDecoder;
 
   constructor(private readonly cfg: ScraperConfig) {
     this.dec = new FontDecoder(cfg.userAgent);
+  }
+
+  private async fetchVenue(spielId: string): Promise<MatchVenue | null> {
+    if (!spielId) return null;
+    try {
+      const html = await getText(detailUrl(spielId), this.cfg.userAgent);
+      return parseLocation(html);
+    } catch {
+      return null;
+    }
   }
 
   async fetchSchedule(teamId: string, leagueLabel: string): Promise<RawScheduleGame[]> {
@@ -77,7 +118,16 @@ export class FussballAdapter implements ScheduleAdapter {
     const out: RawScheduleGame[] = [];
     for (const r of rows) {
       const decoded = await this.dec.decode(font, r.scoreCell);
-      out.push({ date: r.date, time: r.time, oppName: r.oppName, empHome: r.empHome, score: parseScore(decoded) });
+      const venue = await this.fetchVenue(r.spielId); // DFB-offizieller Spielort
+      await sleep(this.cfg.requestDelaySeconds);
+      out.push({
+        date: r.date,
+        time: r.time,
+        oppName: r.oppName,
+        empHome: r.empHome,
+        score: parseScore(decoded),
+        venue,
+      });
     }
     return out;
   }

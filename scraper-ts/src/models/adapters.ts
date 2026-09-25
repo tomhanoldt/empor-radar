@@ -20,6 +20,7 @@ export const HALF_LIFE_DAYS = 90;
 export const adjPoisson: PredictionModel = {
   key: "adj-poisson",
   label: "Gegner-adj. Poisson",
+  blurb: "Grundlage ist ein <b>Poisson-Modell</b>, wie es auch bei Sport- und Wettanalysen genutzt wird.",
   fit(ctx) {
     const R = computeRatings(ctx.cm, ctx.games, ctx.teamKeys, ctx.table);
     return { predict: (h, a) => scoreMatrix(ctx.cm, R, h, a, poisPmf) };
@@ -30,6 +31,10 @@ export const adjPoisson: PredictionModel = {
 export const adjNegBinom: PredictionModel = {
   key: "adj-negbinom",
   label: "Gegner-adj. NegBinom",
+  blurb:
+    "Grundlage ist ein <b>Negative-Binomial-Modell</b> – eine robustere Variante des Poisson-Modells, " +
+    "die die starke Tor-Streuung dieser Liga (viele knappe Spiele und einzelne Kantersiege) berücksichtigt " +
+    "und dadurch weniger überheblich schätzt.",
   fit(ctx) {
     const R = computeRatings(ctx.cm, ctx.games, ctx.teamKeys, ctx.table);
     const r = estimateR(ctx.games);
@@ -42,6 +47,7 @@ export const adjNegBinom: PredictionModel = {
 export const adjPoissonDC: PredictionModel = {
   key: "adj-poisson-dc",
   label: "Gegner-adj. Poisson + Dixon-Coles",
+  blurb: "Grundlage ist ein <b>Poisson-Modell mit Dixon-Coles-Korrektur</b> für knappe Ergebnisse.",
   fit(ctx) {
     const R = computeRatings(ctx.cm, ctx.games, ctx.teamKeys, ctx.table);
     return { predict: (h, a) => scoreMatrixDC(ctx.cm, R, h, a, poisPmf, DC_RHO) };
@@ -52,6 +58,7 @@ export const adjPoissonDC: PredictionModel = {
 export const adjPoissonTW: PredictionModel = {
   key: "adj-poisson-tw",
   label: "Gegner-adj. Poisson + Zeitgewichtung",
+  blurb: "Grundlage ist ein <b>zeitgewichtetes Poisson-Modell</b> – jüngere Spiele zählen mehr.",
   fit(ctx) {
     const w = ctx.asOf ? decayWeights(ctx.games, ctx.asOf, HALF_LIFE_DAYS) : undefined;
     const R = computeRatings(ctx.cm, ctx.games, ctx.teamKeys, ctx.table, w);
@@ -64,6 +71,7 @@ export const avgPoisson: PredictionModel = {
   key: "avg-poisson",
   label: "Liga-Ø-Poisson",
   baseline: true,
+  blurb: "Baseline: Liga-Durchschnitt (Poisson), ohne Gegner-Adjustierung.",
   fit(ctx) {
     const R = flatRatings(ctx.cm, ctx.teamKeys, ctx.table);
     return { predict: (h, a) => scoreMatrix(ctx.cm, R, h, a, poisPmf) };
@@ -75,6 +83,7 @@ export const homeAlways: PredictionModel = {
   key: "home",
   label: "Heim-immer",
   baseline: true,
+  blurb: "Baseline: die Heimmannschaft gewinnt immer.",
   fit() {
     return { predict: () => ({ lh: 0, la: 0, pH: 1, pD: 0, pA: 0 }) };
   },

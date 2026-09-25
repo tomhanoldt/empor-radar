@@ -54,5 +54,8 @@ export interface PredictionModel {
   key: string; // stabile ID, z.B. "adj-negbinom"
   label: string; // menschenlesbar, z.B. "Gegner-adj. NegBinom"
   baseline?: boolean; // true = triviale Messlatte, kein echtes Modell
+  /** Ein-Satz-Beschreibung fürs UI ("Wie wird die Gewinnchance berechnet?"). Quelle der Wahrheit:
+   *  das ausgelieferte Modell liefert den Text; ein Test erzwingt, dass template.html ihn trägt. */
+  blurb: string;
   fit(ctx: FitContext): FittedModel;
 }

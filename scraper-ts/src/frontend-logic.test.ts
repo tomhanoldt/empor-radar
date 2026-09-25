@@ -3,12 +3,21 @@
 
 import { test, expect, describe } from "bun:test";
 import { extractFn, loadTemplate } from "./frontend-extract.ts";
+import { modelByKey, SHIPPED_MODEL_KEY } from "./models/adapters.ts";
 
 const html = await loadTemplate();
 const difficulty = new Function(`${extractFn(html, "difficulty")}\nreturn difficulty;`)() as (w: number) => number;
 const confLabel = new Function(`${extractFn(html, "confLabel")}\nreturn confLabel;`)() as (g: number) => string;
 type M = { home: string; away: string; score: [number, number] | null };
 const resultClass = new Function(`${extractFn(html, "resultClass")}\nreturn resultClass;`)() as (m: M) => string;
+
+describe("model description in sync with the shipped model", () => {
+  test("template.html carries the shipped model's blurb (adapter is the source of truth)", () => {
+    const shipped = modelByKey.get(SHIPPED_MODEL_KEY);
+    expect(shipped).toBeDefined();
+    expect(html).toContain(shipped!.blurb);
+  });
+});
 
 describe("difficulty (shipped)", () => {
   test("maps win probability to 1 (easy) .. 5 (hard)", () => {

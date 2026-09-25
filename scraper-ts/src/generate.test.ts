@@ -60,6 +60,7 @@ describe("dedupLegs", () => {
     oppKey,
     empHome,
     score,
+    venue: null,
   });
 
   test("prefers the scored game over an unscored duplicate leg", () => {

@@ -158,6 +158,15 @@ export interface RawScheduleGame {
   oppName: string;                 // fussball.de-Gegnername (roh)
   empHome: boolean;
   score: [number, number] | null;  // [heim, gast] oder null
+  // Spielort PRO SPIEL aus der fussball.de-Detailseite (DFB-offiziell, nicht das Heimstadion):
+  venue: MatchVenue | null;
+}
+
+/** Spielort eines einzelnen Spiels (fussball.de-Detailseite). Koordinaten kommen erst
+ *  beim Geocoding (generate-Schritt) dazu – hier nur Name + Adresse. */
+export interface MatchVenue {
+  name: string;    // z.B. "Kunstrasenplatz, Rennbahnstraße KR1"
+  address: string; // z.B. "Rennbahnstr. 45, 13086 Berlin" (für Route + Geocoding)
 }
 
 /** Quelle für den vollständigen, aktuellen Empor-Spielplan – heute: fussball.de.

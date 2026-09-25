@@ -10,14 +10,17 @@ import type {
   Fixture,
   Match,
   Venue,
+  MatchVenue,
   TeamKey,
   CompetitionMeta,
 } from "./types.ts";
 import type { FupaAdapter } from "./adapters/fupa.ts";
 import type { FussballAdapter } from "./adapters/fussball.ts";
 import { buildTable, type PlayedGame } from "./models/index.ts";
+import { Geocoder } from "./geocode.ts";
 
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const GEOCODER_UA = "empor-d2-radar-scraper/1.0";
 
 /** kicker + leagueLabel aus den fupa-Metadaten ableiten (sonst config-Override). */
 export function deriveLabels(meta: CompetitionMeta | null): { leagueLabel?: string; kicker?: string } {
@@ -38,6 +41,7 @@ export interface KeyedGame {
   oppKey: TeamKey;
   empHome: boolean;
   score: [number, number] | null;
+  venue: MatchVenue | null; // DFB-offizieller Spielort (fussball.de), pro Spiel
 }
 
 /** Dedup je Leg (Gegner + Heim/Auswärts): bei Doppelung das Spiel MIT Ergebnis bevorzugen. */
@@ -142,14 +146,33 @@ export async function generateLeague(
       console.warn(`  ! ${lg.key}: Gegner nicht zugeordnet: ${s.oppName}`);
       continue;
     }
-    keyed.push({ date: s.date, time: s.time, oppKey: key, empHome: s.empHome, score: s.score });
+    keyed.push({ date: s.date, time: s.time, oppKey: key, empHome: s.empHome, score: s.score, venue: s.venue });
   }
+
+  // Spielort PRO SPIEL: fussball.de (Name+Adresse) + Koordinaten via Geocoding. Fällt auf das
+  // fupa-Heimstadion zurück, wenn fussball keinen Ort liefert oder das Geocoding leer bleibt.
+  const geo = new Geocoder(GEOCODER_UA, cfg.requestDelaySeconds);
+  const matchVenueSlug = async (g: KeyedGame, homeKey: TeamKey): Promise<string | null> => {
+    if (!g.venue || !g.venue.address) return venueKeyFor(homeKey);
+    // Slug adress-basiert, "str."/"straße" vereinheitlicht, damit derselbe Platz nicht doppelt landet.
+    const canon = g.venue.address.replace(/stra(ße|sse)|str\.?/gi, "strasse");
+    const slug = `fb-${norm(canon).slice(0, 48)}`;
+    if (!venues[slug]) {
+      const geoc = await geo.geocode(g.venue.address);
+      const fupaHome = vmap.get(homeKey);
+      const c = geoc ?? (fupaHome ? { lat: fupaHome.lat, lng: fupaHome.lng } : null);
+      if (!c) return venueKeyFor(homeKey); // gar keine Koordinaten -> alte Logik
+      venues[slug] = { name: cfg.venueNames[g.venue.name] ?? g.venue.name, address: g.venue.address, lat: c.lat, lng: c.lng };
+    }
+    return slug;
+  };
 
   const matches: Match[] = [];
   for (const g of dedupLegs(keyed)) {
     const home = g.empHome ? empor : g.oppKey;
     const away = g.empHome ? g.oppKey : empor;
-    matches.push({ date: g.date, time: g.time, home, away, venue: venueKeyFor(home), score: g.score, st: null, url: "" });
+    const venue = await matchVenueSlug(g, home);
+    matches.push({ date: g.date, time: g.time, home, away, venue, score: g.score, st: null, url: "" });
   }
   matches.sort((a, b) => a.date.localeCompare(b.date));
 
