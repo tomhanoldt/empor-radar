@@ -208,7 +208,9 @@ export async function generateLeague(
     const sig = `${g.date}|${g.home}|${g.away}`;
     if (fixSeen.has(sig)) continue;
     fixSeen.add(sig);
-    fixtures.push({ home: g.home, away: g.away, date: g.date });
+    const fx: Fixture = { home: g.home, away: g.away, date: g.date };
+    if (g.time) fx.time = g.time;
+    fixtures.push(fx);
   }
   fixtures.sort((a, b) => a.date.localeCompare(b.date) || a.home.localeCompare(b.home));
 

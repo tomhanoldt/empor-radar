@@ -86,7 +86,7 @@ export interface TableRow {
 export interface ResultGame { home: TeamKey; away: TeamKey; hs: number; as: number; date: string }
 
 /** Künftige Ansetzung der übrigen Teams – nur fürs Popover. */
-export interface Fixture { home: TeamKey; away: TeamKey; date: string; }
+export interface Fixture { home: TeamKey; away: TeamKey; date: string; time?: string; }
 
 /** Ein fertiges Liga-Objekt (landet als Element in AUTO:leagues). */
 export interface LeagueData {

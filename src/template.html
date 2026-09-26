@@ -871,37 +871,44 @@ const GENERATED_LEAGUES = [
    {
     "home": "fsv-hansa-07",
     "away": "sc-staaken",
-    "date": "2026-09-27"
+    "date": "2026-09-27",
+    "time": "09:45"
    },
    {
     "home": "bsc-rehberge-1945",
     "away": "sc-staaken",
-    "date": "2026-10-04"
+    "date": "2026-10-04",
+    "time": "10:30"
    },
    {
     "home": "bsc-kickers-1900",
     "away": "sc-staaken",
-    "date": "2026-10-10"
+    "date": "2026-10-10",
+    "time": "09:00"
    },
    {
     "home": "sc-siemensstadt",
     "away": "bsc-rehberge-1945",
-    "date": "2026-10-10"
+    "date": "2026-10-10",
+    "time": "10:00"
    },
    {
     "home": "sv-bw-hohen-neuendorf",
     "away": "borussia-pankow-1960",
-    "date": "2026-10-10"
+    "date": "2026-10-10",
+    "time": "09:30"
    },
    {
     "home": "tuerkiyemspor-berlin",
     "away": "vfb-einheit-zu-pankow-1893",
-    "date": "2026-10-10"
+    "date": "2026-10-10",
+    "time": "10:15"
    },
    {
     "home": "fsv-hansa-07",
     "away": "sv-rot-weiss-viktoria-mitte-08",
-    "date": "2026-10-11"
+    "date": "2026-10-11",
+    "time": "09:45"
    }
   ],
   "links": {
@@ -1321,32 +1328,38 @@ const GENERATED_LEAGUES = [
    {
     "home": "berlin-pandas",
     "away": "sv-bw-berolina-mitte-49",
-    "date": "2026-09-26"
+    "date": "2026-09-26",
+    "time": "12:00"
    },
    {
     "home": "borussia-pankow-1960",
     "away": "pfeffersport",
-    "date": "2026-09-27"
+    "date": "2026-09-27",
+    "time": "09:00"
    },
    {
     "home": "berlin-pandas",
     "away": "sv-buchholz",
-    "date": "2026-10-10"
+    "date": "2026-10-10",
+    "time": "13:00"
    },
    {
     "home": "sg-rotation-prenzlauer-berg",
     "away": "fc-concordia-wilhelmsruh-1895",
-    "date": "2026-10-10"
+    "date": "2026-10-10",
+    "time": "10:20"
    },
    {
     "home": "berliner-tsc",
     "away": "wartenberger-sv-1974",
-    "date": "2026-10-11"
+    "date": "2026-10-11",
+    "time": "09:15"
    },
    {
     "home": "borussia-pankow-1960",
     "away": "sv-bw-berolina-mitte-49",
-    "date": "2026-10-11"
+    "date": "2026-10-11",
+    "time": "09:00"
    }
   ],
   "links": {
@@ -1979,7 +1992,7 @@ function leagueGamesList(){
   (DATA.results||[]).forEach(r=>{ if(r&&r.hs!=null&&r.as!=null&&T[r.home]&&T[r.away]){ out.push({home:r.home,away:r.away,score:[+r.hs,+r.as],date:r.date,played:true}); played.add(r.home+"|"+r.away); } });
   // fupa-Ansetzungen (PRE) sind oft veraltet: schon gespielte Spiele stehen dort noch als „kommend“.
   // Ein Fixture nur zeigen, wenn für die Paarung noch KEIN Ergebnis vorliegt – sonst Dublette.
-  (DATA.fixtures||[]).forEach(f=>{ if(f&&T[f.home]&&T[f.away]&&!played.has(f.home+"|"+f.away)) out.push({home:f.home,away:f.away,score:null,date:f.date,played:false}); });
+  (DATA.fixtures||[]).forEach(f=>{ if(f&&T[f.home]&&T[f.away]&&!played.has(f.home+"|"+f.away)) out.push({home:f.home,away:f.away,score:null,date:f.date,time:f.time,played:false}); });
   // „Erledigt“ je Spiel bestimmen und danach sortieren: erst alle erledigten, dann alle kommenden –
   // jeweils chronologisch. So trennt der eine „Jetzt“-Marker sauber (an einem Tag können beide vorkommen).
   const now = Date.now();
@@ -1992,7 +2005,9 @@ const MATCH_DURATION_MIN = 80;
 // Nur Datum bekannt: erledigt, sobald der Spieltag vorbei ist.
 function lgDone(g,now){
   if(g.played) return true;
-  if(g.dt instanceof Date) return g.dt.getTime()+MATCH_DURATION_MIN*60000 < now;
+  // Anpfiff: Empor-Spiele haben dt; Liga-Spiele Datum+Uhrzeit (fupa). Sonst nur Datum.
+  const kick = (g.dt instanceof Date) ? g.dt : (g.date && g.time ? parseDT(g) : null);
+  if(kick) return kick.getTime()+MATCH_DURATION_MIN*60000 < now;
   return g.date ? parseDate(g.date).getTime()+864e5 <= now : false;
 }
 // Dieselben Dreieck-Pfeile wie beim „Nächstes“-Marker – nur als Übergangsmarke, ohne Text.
