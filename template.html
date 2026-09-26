@@ -323,6 +323,32 @@ details.explain .ex b{color:var(--ink)}
 .gm.next{background:var(--next-soft);box-shadow:inset 3px 0 0 var(--next)}
 .gm.next .gm-opp{color:var(--next-ink)}
 .venue-popover .gm.next:hover{background:var(--next-soft)}
+/* Ligaspiele-Liste */
+.lgfilter{display:flex;gap:6px;margin:2px 0 12px;flex-wrap:wrap}
+.lgfilter button{font:600 12px Inter,sans-serif;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.lgfilter button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.lg-day{font:700 11.5px "Space Grotesk",sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin:14px 4px 6px}
+.lg-day:first-child{margin-top:0}
+.lg-row{display:grid;grid-template-columns:1fr 16px 1fr 100px;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;cursor:pointer}
+.lg-row:hover{background:var(--surface-2)}
+.lg-row.emp,.lg-row.emp:hover{background:var(--brand-soft)}
+.lg-h,.lg-a{display:flex;align-items:center;gap:7px;min-width:0}
+.lg-a{justify-content:flex-end}
+.lg-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
+.lg-vs{color:var(--muted);text-align:center}
+.lg-right{display:flex;justify-content:flex-end;align-items:center}
+.lg-score{font:700 15px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.lg-fore{display:flex;align-items:center;gap:9px}
+.lg-fore .bar{width:60px;height:6px;border-radius:99px;overflow:hidden;display:flex;background:var(--line);flex:0 0 auto}
+.lg-fore .bar i{height:100%}
+.lg-fore .bar .w{background:var(--win)} .lg-fore .bar .d{background:var(--draw)} .lg-fore .bar .l{background:var(--loss)}
+.lg-exp{font:600 12.5px "Space Grotesk",sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;min-width:26px;text-align:right}
+.lg-empty{color:var(--muted);padding:12px}
+@media (max-width:560px){
+  .lg-row{grid-template-columns:1fr 14px 1fr 84px;gap:5px;padding:7px 6px}
+  .lg-nm{font-size:12.5px}
+  .lg-fore{gap:6px} .lg-fore .bar{width:44px}
+}
 
 @media (max-width:820px){
   .grid{grid-template-columns:1fr}
@@ -373,6 +399,7 @@ details.explain .ex b{color:var(--ink)}
     <button data-go="spiele" class="on">Spiele</button>
     <button data-go="karte">Karte</button>
     <button data-go="tabelle">Tabelle</button>
+    <button data-go="ligaspiele">Ligaspiele</button>
   </nav>
 
   <div class="grid">
@@ -402,6 +429,18 @@ details.explain .ex b{color:var(--ink)}
       <div class="tbl-scroll">
         <table class="tab" id="tab"></table>
       </div>
+    </div>
+  </section>
+
+  <section data-sec="ligaspiele" class="tablewrap">
+    <div class="panel">
+      <div class="ph"><h2>Ligaspiele</h2><span class="hint">Alle Spiele der Liga · Prognosen</span></div>
+      <div class="lgfilter" id="lgFilter">
+        <button data-f="all" class="on">Alle</button>
+        <button data-f="upcoming">Kommend</button>
+        <button data-f="played">Gespielt</button>
+      </div>
+      <div id="lgMount"></div>
     </div>
   </section>
 
@@ -601,107 +640,6 @@ const GENERATED_LEAGUES = [
    "tuerkiyemspor-berlin": "willi-kressmann-stadion--17038",
    "vfb-einheit-zu-pankow-1893": "paul-zobel-sportplatz-12253"
   },
-  "table": [
-   {
-    "team": "empor",
-    "sp": 4,
-    "g": 4,
-    "u": 0,
-    "v": 0,
-    "gf": 34,
-    "ga": 3
-   },
-   {
-    "team": "sv-bw-hohen-neuendorf",
-    "sp": 3,
-    "g": 3,
-    "u": 0,
-    "v": 0,
-    "gf": 9,
-    "ga": 3
-   },
-   {
-    "team": "borussia-pankow-1960",
-    "sp": 3,
-    "g": 2,
-    "u": 1,
-    "v": 0,
-    "gf": 13,
-    "ga": 5
-   },
-   {
-    "team": "sc-siemensstadt",
-    "sp": 4,
-    "g": 2,
-    "u": 1,
-    "v": 1,
-    "gf": 11,
-    "ga": 9
-   },
-   {
-    "team": "bsc-kickers-1900",
-    "sp": 4,
-    "g": 2,
-    "u": 0,
-    "v": 2,
-    "gf": 9,
-    "ga": 12
-   },
-   {
-    "team": "vfb-einheit-zu-pankow-1893",
-    "sp": 3,
-    "g": 1,
-    "u": 0,
-    "v": 2,
-    "gf": 8,
-    "ga": 10
-   },
-   {
-    "team": "fsv-hansa-07",
-    "sp": 3,
-    "g": 1,
-    "u": 0,
-    "v": 2,
-    "gf": 7,
-    "ga": 9
-   },
-   {
-    "team": "tuerkiyemspor-berlin",
-    "sp": 4,
-    "g": 1,
-    "u": 0,
-    "v": 3,
-    "gf": 7,
-    "ga": 9
-   },
-   {
-    "team": "sv-rot-weiss-viktoria-mitte-08",
-    "sp": 4,
-    "g": 1,
-    "u": 0,
-    "v": 3,
-    "gf": 6,
-    "ga": 25
-   },
-   {
-    "team": "bsc-rehberge-1945",
-    "sp": 2,
-    "g": 0,
-    "u": 0,
-    "v": 2,
-    "gf": 3,
-    "ga": 11
-   },
-   {
-    "team": "sc-staaken",
-    "sp": 2,
-    "g": 0,
-    "u": 0,
-    "v": 2,
-    "gf": 1,
-    "ga": 12
-   }
-  ],
   "matches": [
    {
     "date": "2026-09-06",
@@ -821,85 +759,99 @@ const GENERATED_LEAGUES = [
     "home": "fsv-hansa-07",
     "away": "vfb-einheit-zu-pankow-1893",
     "hs": 3,
-    "as": 5
+    "as": 5,
+    "date": "2026-09-13"
    },
    {
     "home": "bsc-kickers-1900",
     "away": "vfb-einheit-zu-pankow-1893",
     "hs": 4,
-    "as": 2
+    "as": 2,
+    "date": "2026-09-26"
    },
    {
     "home": "bsc-rehberge-1945",
     "away": "fsv-hansa-07",
     "hs": 1,
-    "as": 4
+    "as": 4,
+    "date": "2026-09-19"
    },
    {
     "home": "sc-staaken",
     "away": "sv-rot-weiss-viktoria-mitte-08",
     "hs": 1,
-    "as": 2
+    "as": 2,
+    "date": "2026-09-12"
    },
    {
     "home": "sv-rot-weiss-viktoria-mitte-08",
     "away": "sc-siemensstadt",
     "hs": 3,
-    "as": 5
+    "as": 5,
+    "date": "2026-09-06"
    },
    {
     "home": "sv-rot-weiss-viktoria-mitte-08",
     "away": "tuerkiyemspor-berlin",
     "hs": 1,
-    "as": 5
+    "as": 5,
+    "date": "2026-09-20"
    },
    {
     "home": "tuerkiyemspor-berlin",
     "away": "bsc-kickers-1900",
     "hs": 1,
-    "as": 2
+    "as": 2,
+    "date": "2026-09-05"
    },
    {
     "home": "bsc-kickers-1900",
     "away": "sv-bw-hohen-neuendorf",
     "hs": 1,
-    "as": 2
+    "as": 2,
+    "date": "2026-09-12"
    },
    {
     "home": "borussia-pankow-1960",
     "away": "bsc-kickers-1900",
     "hs": 7,
-    "as": 2
+    "as": 2,
+    "date": "2026-09-19"
    },
    {
     "home": "sc-siemensstadt",
     "away": "tuerkiyemspor-berlin",
     "hs": 2,
-    "as": 0
+    "as": 0,
+    "date": "2026-09-13"
    },
    {
     "home": "sv-bw-hohen-neuendorf",
     "away": "sc-siemensstadt",
     "hs": 3,
-    "as": 1
+    "as": 1,
+    "date": "2026-09-19"
    },
    {
     "home": "sc-siemensstadt",
     "away": "borussia-pankow-1960",
     "hs": 3,
-    "as": 3
+    "as": 3,
+    "date": "2026-09-26"
    },
    {
     "home": "tuerkiyemspor-berlin",
     "away": "sv-bw-hohen-neuendorf",
     "hs": 1,
-    "as": 4
+    "as": 4,
+    "date": "2026-09-26"
    },
    {
     "home": "borussia-pankow-1960",
     "away": "fsv-hansa-07",
     "hs": 3,
-    "as": 0
+    "as": 0,
+    "date": "2026-09-05"
    }
   ],
   "fixtures": [
@@ -1117,8 +1069,8 @@ const GENERATED_LEAGUES = [
    "fb-kleinehamburgerstrasse610117berlin": {
     "name": "Auguststraße",
     "address": "Kleine Hamburger Straße 6, 10117 Berlin",
-    "lat": 52.5271179,
-    "lng": 13.3969123
+    "lat": 52.5272016,
+    "lng": 13.3967298
    },
    "fb-rennbahnstrasse4513086berlin": {
     "name": "Rennbahnstraße",
@@ -1129,8 +1081,8 @@ const GENERATED_LEAGUES = [
    "fb-dunckerstrasse596010439berlin": {
     "name": "Tesch-Sportplatz",
     "address": "Dunckerstr. 59-60, 10439 Berlin",
-    "lat": 52.5469589,
-    "lng": 13.4247843
+    "lat": 52.5492134,
+    "lng": 13.4268222
    },
    "fb-hohenschnhauserstrasse7610369berlin": {
     "name": "Hohenschönhauser Straße",
@@ -1151,107 +1103,6 @@ const GENERATED_LEAGUES = [
    "sv-bw-berolina-mitte-49": "bero-11759",
    "wartenberger-sv-1974": "stadion-wartenberg--16348"
   },
-  "table": [
-   {
-    "team": "wartenberger-sv-1974",
-    "sp": 4,
-    "g": 4,
-    "u": 0,
-    "v": 0,
-    "gf": 31,
-    "ga": 3
-   },
-   {
-    "team": "sv-bw-berolina-mitte-49",
-    "sp": 3,
-    "g": 3,
-    "u": 0,
-    "v": 0,
-    "gf": 18,
-    "ga": 1
-   },
-   {
-    "team": "fc-concordia-wilhelmsruh-1895",
-    "sp": 4,
-    "g": 3,
-    "u": 0,
-    "v": 1,
-    "gf": 10,
-    "ga": 13
-   },
-   {
-    "team": "sg-rotation-prenzlauer-berg",
-    "sp": 3,
-    "g": 2,
-    "u": 0,
-    "v": 1,
-    "gf": 29,
-    "ga": 12
-   },
-   {
-    "team": "empor",
-    "sp": 4,
-    "g": 2,
-    "u": 0,
-    "v": 2,
-    "gf": 5,
-    "ga": 13
-   },
-   {
-    "team": "sv-blau-gelb-berlin",
-    "sp": 4,
-    "g": 1,
-    "u": 1,
-    "v": 2,
-    "gf": 12,
-    "ga": 8
-   },
-   {
-    "team": "berlin-pandas",
-    "sp": 3,
-    "g": 1,
-    "u": 0,
-    "v": 2,
-    "gf": 6,
-    "ga": 9
-   },
-   {
-    "team": "borussia-pankow-1960",
-    "sp": 2,
-    "g": 1,
-    "u": 0,
-    "v": 1,
-    "gf": 10,
-    "ga": 19
-   },
-   {
-    "team": "pfeffersport",
-    "sp": 3,
-    "g": 0,
-    "u": 1,
-    "v": 2,
-    "gf": 7,
-    "ga": 10
-   },
-   {
-    "team": "sv-buchholz",
-    "sp": 3,
-    "g": 0,
-    "u": 0,
-    "v": 3,
-    "gf": 3,
-    "ga": 14
-   },
-   {
-    "team": "berliner-tsc",
-    "sp": 3,
-    "g": 0,
-    "u": 0,
-    "v": 3,
-    "gf": 6,
-    "ga": 35
-   }
-  ],
   "matches": [
    {
     "date": "2026-09-12",
@@ -1371,85 +1222,99 @@ const GENERATED_LEAGUES = [
     "home": "pfeffersport",
     "away": "sv-blau-gelb-berlin",
     "hs": 2,
-    "as": 2
+    "as": 2,
+    "date": "2026-09-19"
    },
    {
     "home": "berlin-pandas",
     "away": "pfeffersport",
     "hs": 5,
-    "as": 3
+    "as": 3,
+    "date": "2026-09-21"
    },
    {
     "home": "fc-concordia-wilhelmsruh-1895",
     "away": "sv-bw-berolina-mitte-49",
     "hs": 1,
-    "as": 11
+    "as": 11,
+    "date": "2026-09-06"
    },
    {
     "home": "fc-concordia-wilhelmsruh-1895",
     "away": "berlin-pandas",
     "hs": 2,
-    "as": 1
+    "as": 1,
+    "date": "2026-09-20"
    },
    {
     "home": "sv-blau-gelb-berlin",
     "away": "fc-concordia-wilhelmsruh-1895",
     "hs": 1,
-    "as": 2
+    "as": 2,
+    "date": "2026-09-26"
    },
    {
     "home": "sv-bw-berolina-mitte-49",
     "away": "sv-buchholz",
     "hs": 2,
-    "as": 0
+    "as": 0,
+    "date": "2026-09-12"
    },
    {
     "home": "sv-buchholz",
     "away": "sg-rotation-prenzlauer-berg",
     "hs": 2,
-    "as": 10
+    "as": 10,
+    "date": "2026-09-06"
    },
    {
     "home": "berliner-tsc",
     "away": "sv-blau-gelb-berlin",
     "hs": 0,
-    "as": 9
+    "as": 9,
+    "date": "2026-09-06"
    },
    {
     "home": "sv-blau-gelb-berlin",
     "away": "wartenberger-sv-1974",
     "hs": 0,
-    "as": 4
+    "as": 4,
+    "date": "2026-09-12"
    },
    {
     "home": "borussia-pankow-1960",
     "away": "berliner-tsc",
     "hs": 10,
-    "as": 3
+    "as": 3,
+    "date": "2026-09-13"
    },
    {
     "home": "wartenberger-sv-1974",
     "away": "borussia-pankow-1960",
     "hs": 16,
-    "as": 0
+    "as": 0,
+    "date": "2026-09-20"
    },
    {
     "home": "berliner-tsc",
     "away": "sg-rotation-prenzlauer-berg",
     "hs": 3,
-    "as": 16
+    "as": 16,
+    "date": "2026-09-20"
    },
    {
     "home": "sg-rotation-prenzlauer-berg",
     "away": "wartenberger-sv-1974",
     "hs": 3,
-    "as": 7
+    "as": 7,
+    "date": "2026-09-26"
    },
    {
     "home": "wartenberger-sv-1974",
     "away": "berlin-pandas",
     "hs": 4,
-    "as": 0
+    "as": 0,
+    "date": "2026-09-06"
    }
   ],
   "fixtures": [
@@ -2088,6 +1953,38 @@ function renderTable(){
   $("#tab").querySelectorAll("tbody tr[data-team]").forEach(r=>r.addEventListener("click",()=>openTeam(r.dataset.team)));
 }
 
+/* ============================ Ligaspiele (alle Liga-Spiele + Prognosen) ============================ */
+let LGFILTER="all", LGGAMES=[];
+function fmtDay(ds){ if(!ds) return ""; const d=parseDate(ds); return `${DOW[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`; }
+function leagueGamesList(){
+  const out=[];
+  MATCHES.forEach(m=>out.push({home:m.home,away:m.away,score:m.score,date:m.date,dt:m.dt,time:m.time,venue:m.venue,played:!!m.score}));
+  (DATA.results||[]).forEach(r=>{ if(r&&r.hs!=null&&r.as!=null&&T[r.home]&&T[r.away]) out.push({home:r.home,away:r.away,score:[+r.hs,+r.as],date:r.date,played:true}); });
+  (DATA.fixtures||[]).forEach(f=>{ if(f&&T[f.home]&&T[f.away]) out.push({home:f.home,away:f.away,score:null,date:f.date,played:false}); });
+  return out.sort((a,b)=>(a.date||"").localeCompare(b.date||"")||a.home.localeCompare(b.home));
+}
+function renderLeagueGames(){
+  const box=$("#lgMount"); if(!box) return;
+  let list=leagueGamesList();
+  if(LGFILTER==="upcoming") list=list.filter(g=>!g.played);
+  else if(LGFILTER==="played") list=list.filter(g=>g.played);
+  LGGAMES=list;
+  let html="", lastDate=" ";
+  list.forEach((g,i)=>{
+    if(g.date!==lastDate){ lastDate=g.date; html+=`<div class="lg-day">${fmtDay(g.date)}</div>`; }
+    let right;
+    if(g.played){ right=`<span class="lg-score">${g.score[0]}:${g.score[1]}</span>`; }
+    else{ const p=predict(g.home,g.away);
+      right=`<span class="lg-fore"><span class="bar" title="${T[g.home].short} ${pct(p.pH)}% · Unent. ${pct(p.pD)}% · ${T[g.away].short} ${pct(p.pA)}%"><i class="w" style="width:${pct(p.pH)}%"></i><i class="d" style="width:${pct(p.pD)}%"></i><i class="l" style="width:${pct(p.pA)}%"></i></span><span class="lg-exp">${p.exp[0]}:${p.exp[1]}</span></span>`; }
+    html+=`<div class="lg-row${g.home==="empor"||g.away==="empor"?' emp':''}" data-i="${i}">`
+      +`<span class="lg-h">${logoBadge(g.home,20)}<span class="lg-nm">${T[g.home].name}</span></span>`
+      +`<span class="lg-vs">–</span>`
+      +`<span class="lg-a"><span class="lg-nm">${T[g.away].name}</span>${logoBadge(g.away,20)}</span>`
+      +`<span class="lg-right">${right}</span></div>`;
+  });
+  box.innerHTML=html||`<div class="lg-empty">Keine Spiele.</div>`;
+}
+
 /* ============================ Team-Fenster ============================ */
 function teamForm(key){
   // Form aus ALLEN bekannten Spielen des Teams (Empors matches[] + results[] der Liga)
@@ -2138,9 +2035,8 @@ function teamKpis(key){
 }
 const fmt2 = x => (x||0).toFixed(2).replace(".",",");
 /* Direkter Kennzahlen-Vergleich Empor ↔ Gegner (bessere Seite hervorgehoben) */
-function compareBlock(m){
-  const a="empor", b=(m.home==="empor"?m.away:m.home);
-  if(!T[b]||b==="empor") return "";
+function compareBlock(a,b){
+  if(!T[a]||!T[b]||a===b) return "";
   const ta=tableRow(a), tb=tableRow(b), sa=strengthOf(a), sb=strengthOf(b);
   const ra=teamRank(a).pos, rb=teamRank(b).pos;
   const ptsa=ta.g*3+ta.u, ptsb=tb.g*3+tb.u;
@@ -2150,7 +2046,7 @@ function compareBlock(m){
   const row=(label,av,bv,better)=>`<div class="cmp-row"><span class="cmp-a ${better===1?'best':''}">${av}</span><span class="cmp-mid">${label}</span><span class="cmp-b ${better===-1?'best':''}">${bv}</span></div>`;
   return `<div class="section-t" style="margin-top:14px">Vergleich</div>
     <div class="cmp">
-      <div class="cmp-head"><span class="cmp-a">${logoBadge(a,20)} Empor</span><span class="cmp-mid"></span><span class="cmp-b">${T[b].name} ${logoBadge(b,20)}</span></div>
+      <div class="cmp-head"><span class="cmp-a">${logoBadge(a,20)} ${T[a].name}</span><span class="cmp-mid"></span><span class="cmp-b">${T[b].name} ${logoBadge(b,20)}</span></div>
       ${row("Platz", ra+".", rb+".", cmp(ra,rb,true))}
       ${row("Punkte", ptsa, ptsb, cmp(ptsa,ptsb,false))}
       ${row("Ø Tore", fmt1(gpa), fmt1(gpb), cmp(gpa,gpb,false))}
@@ -2257,35 +2153,44 @@ function explainBlock(){
 
 /* ============================ Spiel-/Prognose-Sheet ============================ */
 function openMatchDetail(m){
-  if(!m) return;
-  const emHome=m.home==="empor", opp=emHome?m.away:m.home;
-  const ev=emporView(m), df=difficulty(ev.win);
+  if(!m||!T[m.home]||!T[m.away]) return;
+  const hasEmpor=m.home==="empor"||m.away==="empor";
+  const opp=hasEmpor?(m.home==="empor"?m.away:m.home):null;
   const d=m.dt||parseDate(m.date);
   const teamRow=(k)=>`<div class="gm" data-team="${k}"><span class="gm-loc">${(m.home===k)?"H":"A"}</span>`
     +`<span class="gm-opp">${logoBadge(k,20)} ${T[k].name}</span>`
     +`<span class="gm-res r-up">Details ›</span></div>`;
+  const oddsBar=(w,dr,l)=>`<div class="oddsbig">`
+    +`<div class="w" style="flex:${Math.max(w,.05)}">${pct(w)}%</div>`
+    +`<div class="d" style="flex:${Math.max(dr,.05)}">${pct(dr)}%</div>`
+    +`<div class="l" style="flex:${Math.max(l,.05)}">${pct(l)}%</div></div>`;
   let mid;
   if(m.score){
     mid=`<div class="kv"><span>Ergebnis</span><b>${m.score[0]}:${m.score[1]}</b></div>`;
-  }else{
+  }else if(hasEmpor){
+    const ev=emporView(m), df=difficulty(ev.win);
     mid=`<div class="section-t" style="margin-top:14px">Gewinnchance (Empor)</div>
-      <div class="oddsbig">
-        <div class="w" style="flex:${Math.max(ev.win,.05)}">${pct(ev.win)}%</div>
-        <div class="d" style="flex:${Math.max(ev.draw,.05)}">${pct(ev.draw)}%</div>
-        <div class="l" style="flex:${Math.max(ev.loss,.05)}">${pct(ev.loss)}%</div>
-      </div>
+      ${oddsBar(ev.win,ev.draw,ev.loss)}
       <div class="oddskey"><span>Sieg</span><span>Unent.</span><span>Niederlage</span></div>
       <div class="kv"><span>Schwierigkeit</span><b>${DIFF_LABEL[df]} <span class="diff" style="vertical-align:middle">${[1,2,3,4,5].map(n=>`<s class="${n<=df?'on':''}"></s>`).join("")}</span></b></div>
       <div class="kv"><span>Erwartetes Ergebnis</span><b>${ev.exp[0]}:${ev.exp[1]} (Modell)</b></div>
       <div class="kv"><span>Verlässlichkeit</span><b>${confLabel(ev.games)}</b></div>`;
+  }else{
+    const p=predict(m.home,m.away);
+    mid=`<div class="section-t" style="margin-top:14px">Gewinnchance</div>
+      ${oddsBar(p.pH,p.pD,p.pA)}
+      <div class="oddskey"><span>${T[m.home].short} Sieg</span><span>Unent.</span><span>${T[m.away].short} Sieg</span></div>
+      <div class="kv"><span>Erwartetes Ergebnis</span><b>${p.exp[0]}:${p.exp[1]} (Modell)</b></div>
+      <div class="kv"><span>Verlässlichkeit</span><b>${confLabel(p.games)}</b></div>`;
   }
+  const cmp=hasEmpor?compareBlock("empor",opp):compareBlock(m.home,m.away);
   openSheet(`
     <div class="sh"><h3 style="font-size:15.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap">${logoBadge(m.home,22)} ${T[m.home].name} <span class="vs-dash">–</span> ${logoBadge(m.away,22)} ${T[m.away].name}</h3><button class="cx" onclick="closeOv()">×</button></div>
     <div class="body">
       <div class="kv"><span>Termin</span><b>${DOW[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}${m.time?" · "+m.time:""}</b></div>
-      <div class="kv"><span>Ort</span><b>${venueLink(m.venue)}</b></div>
+      ${m.venue?`<div class="kv"><span>Ort</span><b>${venueLink(m.venue)}</b></div>`:""}
       ${mid}
-      ${compareBlock(m)}
+      ${cmp}
       <div class="section-t" style="margin-top:14px">Mannschaften</div>
       <div class="gmlist">${teamRow(m.home)}${teamRow(m.away)}</div>
       ${explainBlock()}
@@ -2336,6 +2241,8 @@ function renderChrome(){
   $("#themeBtn").innerHTML=ic('theme',17);
 }
 $("#seg").addEventListener("click",e=>{ if(e.target.dataset.go) showSec(e.target.dataset.go); });
+$("#lgMount").addEventListener("click",e=>{ const r=e.target.closest(".lg-row"); if(r&&LGGAMES[+r.dataset.i]) openMatchDetail(LGGAMES[+r.dataset.i]); });
+$("#lgFilter").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; LGFILTER=b.dataset.f; $("#lgFilter").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); renderLeagueGames(); });
 function applyTheme(v){ if(v==="dark"||v==="light") document.documentElement.setAttribute("data-theme",v); else document.documentElement.removeAttribute("data-theme"); }
 (function initTheme(){ try{ const v=localStorage.getItem("empor-theme"); if(v) applyTheme(v); }catch(e){} })();
 $("#themeBtn").addEventListener("click",()=>{
@@ -2352,7 +2259,7 @@ $("#themeBtn").addEventListener("click",()=>{
 
 /* ============================ Liga-Wechsel (Titel-Switcher) ============================ */
 function renderAll(){
-  renderChrome(); renderSpot(); renderCountdown(); renderList(); renderMap(); renderTable();
+  renderChrome(); renderSpot(); renderCountdown(); renderList(); renderMap(); renderTable(); renderLeagueGames();
   const j=MATCHES.findIndex(m=>m.status==="next"); if(j>=0){ selMatch=j; selVenue=MATCHES[j].venue; renderList(); renderMap(); }
   layoutSchedule(true);
 }
