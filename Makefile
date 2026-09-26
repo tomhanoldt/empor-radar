@@ -36,10 +36,6 @@ help:
 scrape-ts:
 	docker compose run --rm scrape-ts
 
-# Alter Python-Scraper (Fallback/Referenz)
-scrape:
-	docker compose run --rm scrape
-
 # index.html aus template.html + districts.json bauen (ohne Netz)
 build:
 	docker compose run --rm build

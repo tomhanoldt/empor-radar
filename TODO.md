@@ -34,7 +34,7 @@ sondern **markieren** und die Warnung **sichtbar** machen; bereits gebaute/bekan
 - ☐ **1.1 Machbarkeit:** Ist die fussball.de-**Tabelle** (Staffel-Ranking) im Klartext lesbar
   oder per Zufalls-WOFF verschleiert? (1 Probe; Endpoint vmtl. `ajax.staffel.ranking/-/staffel/{id}`.)
 - ☐ **1.2 Config:** `staffelId` pro Liga in `config.json` (Validierungs-Anker).
-- ☐ **1.3a (falls lesbar):** Vergleich in `scrape.py` – berechnete Tabelle je Team
+- ☐ **1.3a (falls lesbar):** Vergleich im TS-Scraper (`generate.ts`) – berechnete Tabelle je Team
   (Sp/G/U/V/GF/GA/Pkt) gegen fussball.de.
 - ☐ **1.3b (falls verschleiert):** WOFF/Glyph-Dekodierung der Tabellen-/Score-Ziffern
   (mehr Aufwand) – nur falls 1.1 verschleiert ergibt.
@@ -52,7 +52,7 @@ sondern **markieren** und die Warnung **sichtbar** machen; bereits gebaute/bekan
 
 ## WP2 · Prognose-Algorithmus validieren (Backtest)  ☑ (erste Version)
 **Ziel:** Messen, ob das Modell wirklich gut vorhersagt (Messlatte für WP3).
-Lauf: `make backtest` (TS/Bun, Docker) — Python-Version `scraper/backtest.py` bleibt als Referenz.
+Lauf: `make backtest` (TS/Bun, Docker).
 
 - ☑ **2.1 Backtest** Walk-forward, Prognose-Logik (computeRatings/predict/buildTable)
   aus `template.html` gespiegelt — jetzt **nach TypeScript portiert** (`scraper-ts/src/model.ts`
@@ -163,7 +163,8 @@ Adapter erhalten und werden neu gemessen, sobald mehr Spiele vorliegen.
 - **lgamma:** JS/stdlib hat keine → Lanczos-Approximation in `model.ts` (für NegBinom-PMF).
 
 ## Randbedingungen (immer einhalten)
-- Docker-first, nur Python-stdlib, keine globalen Installs ohne Rückfrage; Images per Digest gepinnt.
+- Docker-first; Scraper ist TypeScript/Bun, `build.py` nur Python-stdlib; keine globalen Installs
+  ohne Rückfrage; Images per Digest gepinnt.
 - Nicht committen ohne Aufforderung; kein `Co-Authored-By`-Trailer.
 - `template.html` ist die Quelle; `index.html` nur per `build.py` erzeugen.
 - Veröffentlichen über die claude.ai-Oberfläche auf die bestehende Artefakt-URL.
