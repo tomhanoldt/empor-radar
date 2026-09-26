@@ -1,37 +1,45 @@
-// fussball.de-Adapter: vollständiger Empor-Spielplan + frische, font-dekodierte Ergebnisse +
-// der SPIELORT PRO SPIEL (DFB-offiziell, aus der Spiel-Detailseite – NICHT das Heimstadion).
-// Quelle: Matchplan-Widget (ajax.team.matchplan) + je Spiel die Detailseite (/spiel/{id}).
-// Reine Parser (parseMatchplan/parseScore/parseLocation) sind ohne Netz testbar.
+// fussball.de-Adapter: kompletter Empor-Spielplan + frische, font-dekodierte Ergebnisse +
+// der SPIELORT PRO SPIEL (DFB-offiziell, aus der Spiel-Detailseite – NICHT das Heimstadion) +
+// frische Ergebnisse ALLER Liga-Teams (über die im Matchplan verlinkten Team-IDs).
+// Reine Parser (parseMatchplanGames/parseMatchplan/parseScore/parseLocation/cleanVenueName/
+// extractTeamIds) sind ohne Netz testbar.
 
-import type { ScheduleAdapter, RawScheduleGame, MatchVenue, ScraperConfig } from "../types.ts";
+import type { ScheduleAdapter, RawScheduleGame, RawResultGame, MatchVenue, ScraperConfig } from "../types.ts";
 import { getText, sleep } from "../http.ts";
 import { FontDecoder } from "../fontdecode.ts";
 
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const detailUrl = (spielId: string): string => `https://www.fussball.de/spiel/-/spiel/${spielId}`;
 
-/** Eine geparste Matchplan-Zeile; `scoreCell` ist noch font-obfuskiert (Tags entfernt). */
-export interface ParsedRow {
+/** Ein Liga-Spiel aus dem Matchplan-Widget (beide Namen, Score noch font-obfuskiert). */
+export interface MatchplanGame {
   date: string; // YYYY-MM-DD
   time: string; // HH:MM
+  homeName: string;
+  awayName: string;
+  scoreCell: string; // font-obfuskiert, Tags entfernt
+  spielId: string; // fussball.de-Spiel-ID (Detailseite = Spielort)
+}
+
+/** Eine geparste Empor-Matchplan-Zeile (Gegner-Sicht). */
+export interface ParsedRow {
+  date: string;
+  time: string;
   oppName: string;
   empHome: boolean;
   scoreCell: string;
-  spielId: string; // fussball.de-Spiel-ID (für die Detailseite = Spielort)
+  spielId: string;
 }
 
-/**
- * Rein: parst das Matchplan-HTML zu Empor-Zeilen der gesuchten Liga. Der Font-Name (WOFF-ID)
- * kommt aus data-obfuscation; die Scores bleiben obfuskiert (Decode passiert netzseitig).
- */
-export function parseMatchplan(html: string, leagueLabel: string): { font: string; rows: ParsedRow[] } {
+/** Rein: alle Liga-Spiele eines Matchplan-Widgets (kein Team-Filter). Font-Name aus data-obfuscation. */
+export function parseMatchplanGames(html: string, leagueLabel: string): { font: string; games: MatchplanGame[] } {
   const font = html.match(/data-obfuscation="([^"]+)"/)?.[1] ?? "";
   const trs = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => m[1] ?? "");
   const headRe = /[A-Za-zä]+, (\d{2})\.(\d{2})\.(\d{4}) - (\d{2}:\d{2}) Uhr \| ([^<]+?)</;
   const label = leagueLabel.toLowerCase();
 
   let head: { date: string; time: string; league: string } | null = null;
-  const rows: ParsedRow[] = [];
+  const games: MatchplanGame[] = [];
 
   for (const tr of trs) {
     const h = tr.match(headRe);
@@ -43,15 +51,35 @@ export function parseMatchplan(html: string, leagueLabel: string): { font: strin
     if (names.length < 2 || !head) continue;
     if (!head.league.toLowerCase().includes(label)) continue;
 
-    const empHome = norm(names[0]!).includes("empor");
-    if (!empHome && !norm(names[1]!).includes("empor")) continue; // kein Empor-Spiel
-    const oppName = empHome ? names[1]! : names[0]!;
     const scoreCell = (tr.match(/<td class="column-score">([\s\S]*?)<\/td>/)?.[1] ?? "").replace(/<[^>]+>/g, "");
     const spielId = tr.match(/\/-\/spiel\/([0-9A-Z]+)/)?.[1] ?? "";
+    games.push({ date: head.date, time: head.time, homeName: names[0]!, awayName: names[1]!, scoreCell, spielId });
+  }
+  return { font, games };
+}
 
-    rows.push({ date: head.date, time: head.time, oppName, empHome, scoreCell, spielId });
+/** Rein: Empor-Zeilen (Gegner-Sicht) aus dem Matchplan – baut auf parseMatchplanGames auf. */
+export function parseMatchplan(html: string, leagueLabel: string): { font: string; rows: ParsedRow[] } {
+  const { font, games } = parseMatchplanGames(html, leagueLabel);
+  const rows: ParsedRow[] = [];
+  for (const g of games) {
+    const empHome = norm(g.homeName).includes("empor");
+    if (!empHome && !norm(g.awayName).includes("empor")) continue; // kein Empor-Spiel
+    rows.push({
+      date: g.date,
+      time: g.time,
+      oppName: empHome ? g.awayName : g.homeName,
+      empHome,
+      scoreCell: g.scoreCell,
+      spielId: g.spielId,
+    });
   }
   return { font, rows };
+}
+
+/** Rein: alle im Matchplan verlinkten Team-IDs (eindeutig) – die Gegner-Teams der Liga. */
+export function extractTeamIds(html: string): string[] {
+  return [...new Set([...html.matchAll(/team-id\/([0-9A-Z]+)/g)].map((m) => m[1]!))];
 }
 
 /** Rein: "N:M" (nach Whitespace-Entfernung) -> [heim, gast], sonst null (nicht gespielt). */
@@ -97,28 +125,33 @@ export class FussballAdapter implements ScheduleAdapter {
     this.dec = new FontDecoder(cfg.userAgent);
   }
 
+  private matchplanUrl(teamId: string): string {
+    return this.cfg.fussballMatchplan
+      .replace("{id}", teamId)
+      .replace("{von}", this.cfg.seasonVon)
+      .replace("{bis}", this.cfg.seasonBis);
+  }
+
+  private matchplanHtml(teamId: string): Promise<string> {
+    return getText(this.matchplanUrl(teamId), this.cfg.userAgent, { "X-Requested-With": "XMLHttpRequest" });
+  }
+
   private async fetchVenue(spielId: string): Promise<MatchVenue | null> {
     if (!spielId) return null;
     try {
-      const html = await getText(detailUrl(spielId), this.cfg.userAgent);
-      return parseLocation(html);
+      return parseLocation(await getText(detailUrl(spielId), this.cfg.userAgent));
     } catch {
       return null;
     }
   }
 
   async fetchSchedule(teamId: string, leagueLabel: string): Promise<RawScheduleGame[]> {
-    const url = this.cfg.fussballMatchplan
-      .replace("{id}", teamId)
-      .replace("{von}", this.cfg.seasonVon)
-      .replace("{bis}", this.cfg.seasonBis);
-    const html = await getText(url, this.cfg.userAgent, { "X-Requested-With": "XMLHttpRequest" });
-
+    const html = await this.matchplanHtml(teamId);
     const { font, rows } = parseMatchplan(html, leagueLabel);
     const out: RawScheduleGame[] = [];
     for (const r of rows) {
       const decoded = await this.dec.decode(font, r.scoreCell);
-      const venue = await this.fetchVenue(r.spielId); // DFB-offizieller Spielort
+      const venue = await this.fetchVenue(r.spielId); // DFB-offizieller Spielort (auch für kommende Spiele)
       await sleep(this.cfg.requestDelaySeconds);
       out.push({
         date: r.date,
@@ -130,5 +163,30 @@ export class FussballAdapter implements ScheduleAdapter {
       });
     }
     return out;
+  }
+
+  /**
+   * Frische Ergebnisse ALLER Liga-Teams: der Seed-Matchplan (Empor) verlinkt jeden Gegner mit
+   * Team-ID; über deren Matchpläne kommen alle Liga-Spiele (dedupliziert per Spiel-ID). Scores
+   * werden mit dem jeweils response-eigenen WOFF dekodiert. Nur gespielte Spiele.
+   */
+  async fetchLeagueResults(seedTeamId: string, leagueLabel: string): Promise<RawResultGame[]> {
+    const seedHtml = await this.matchplanHtml(seedTeamId);
+    const teamIds = new Set<string>([seedTeamId, ...extractTeamIds(seedHtml)]);
+    const bySpiel = new Map<string, RawResultGame>();
+
+    for (const id of teamIds) {
+      const html = id === seedTeamId ? seedHtml : await this.matchplanHtml(id).catch(() => "");
+      if (id !== seedTeamId) await sleep(this.cfg.requestDelaySeconds);
+      if (!html) continue;
+      const { font, games } = parseMatchplanGames(html, leagueLabel);
+      for (const g of games) {
+        if (!g.spielId || bySpiel.has(g.spielId)) continue;
+        const score = parseScore(await this.dec.decode(font, g.scoreCell));
+        if (!score) continue; // nur gespielte
+        bySpiel.set(g.spielId, { date: g.date, homeName: g.homeName, awayName: g.awayName, score });
+      }
+    }
+    return [...bySpiel.values()];
   }
 }

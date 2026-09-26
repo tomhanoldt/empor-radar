@@ -176,16 +176,30 @@ export async function generateLeague(
   }
   matches.sort((a, b) => a.date.localeCompare(b.date));
 
-  // Tabelle/Modell: fupa-Nicht-Empor-Spiele (Zukunfts-Guard) + Empors fussball-Spiele.
+  // Ergebnisse der übrigen Teams: PRIMÄR frisch von fussball.de (DFB, kein fupa-Verzug),
+  // fupa nur als Sicherheitsnetz, falls fussball nichts liefert.
   const results: ResultGame[] = [];
   const played: PlayedGame[] = [];
-  for (const g of fupaGames) {
-    if (!g.played || g.homeGoals == null || g.awayGoals == null) continue;
-    if (g.home === empor || g.away === empor) continue; // Empor kommt frisch aus fussball
-    if (g.date && g.date > today) continue; // "gespieltes" Zukunfts-Spiel verwerfen
-    if (!(g.home in teams) || !(g.away in teams)) continue;
-    results.push({ home: g.home, away: g.away, hs: g.homeGoals, as: g.awayGoals });
-    played.push({ home: g.home, away: g.away, hg: g.homeGoals, ag: g.awayGoals });
+  const fresh = await fussball.fetchLeagueResults(lg.fussballTeamId, leagueLabel);
+  for (const r of fresh) {
+    const home = matchKeyByName(r.homeName, lg.nameToKey ?? {}, nameOf);
+    const away = matchKeyByName(r.awayName, lg.nameToKey ?? {}, nameOf);
+    if (!home || !away || home === empor || away === empor) continue; // Empor kommt aus matches[]
+    if (!(home in teams) || !(away in teams)) continue;
+    if (r.date && r.date > today) continue;
+    results.push({ home, away, hs: r.score[0], as: r.score[1] });
+    played.push({ home, away, hg: r.score[0], ag: r.score[1] });
+  }
+  if (results.length === 0) {
+    console.warn(`  ! ${lg.key}: fussball-Ergebnisse leer -> Fallback fupa`);
+    for (const g of fupaGames) {
+      if (!g.played || g.homeGoals == null || g.awayGoals == null) continue;
+      if (g.home === empor || g.away === empor) continue;
+      if (g.date && g.date > today) continue;
+      if (!(g.home in teams) || !(g.away in teams)) continue;
+      results.push({ home: g.home, away: g.away, hs: g.homeGoals, as: g.awayGoals });
+      played.push({ home: g.home, away: g.away, hg: g.homeGoals, ag: g.awayGoals });
+    }
   }
   for (const m of matches) {
     if (m.score) played.push({ home: m.home, away: m.away, hg: m.score[0], ag: m.score[1] });

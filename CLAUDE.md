@@ -81,10 +81,14 @@ key map anymore (`clubSlugToKey` was removed).
 - **fupa API**: schedule/results, table (computed), **team home venue** (`/matches/{id}` →
   `venue.lat/long/street…`) for the team sheet's "Heimspielort", crests, competition metadata.
   Goal counts here are **not** font-obfuscated (unlike fussball.de match scores).
-- **fussball.de**: the **complete** Empor schedule (matchplan widget: dates/times) **and the
-  per-match venue** (each match's detail page `/spiel/{id}` → `<a class="location">` name+address).
-  The match venue is **NOT** the home team's home stadium — a home game can be played elsewhere,
-  and fupa wrongly defaults to the registered home ground, so **fussball.de (DFB-official) wins**.
+- **fussball.de**: the **complete** Empor schedule (matchplan widget) **and the per-match venue**
+  (each match's detail page `/spiel/{id}` → `<a class="location">` name+address, re-fetched every
+  scrape so venue/kickoff changes on **upcoming** games are picked up). The match venue is **NOT**
+  the home team's home stadium — a home game can be played elsewhere, and fupa wrongly defaults to
+  the registered home ground, so **fussball.de (DFB-official) wins**. Also **all other teams'
+  fresh results** (`fetchLeagueResults`): Empor's matchplan links every opponent's fussball team-id,
+  so we fetch each team's matchplan and dedupe by match-id → the table isn't fupa-delayed and avoids
+  fupa's occasional bad data. fupa results stay only as a safety-net fallback.
 - **Geocoding** (`geocode.ts`): the fussball.de venue address → lat/lng via OpenStreetMap Nominatim,
   at scrape time (cached, ≤1 req/s); coords are embedded (the shipped artifact never fetches).
 Consistency: table/model build from all known results; Empor dates + per-match venues from

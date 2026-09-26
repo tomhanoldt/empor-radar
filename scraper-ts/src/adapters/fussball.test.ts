@@ -1,5 +1,5 @@
 import { test, expect, describe } from "bun:test";
-import { parseMatchplan, parseScore, parseLocation, cleanVenueName } from "./fussball.ts";
+import { parseMatchplan, parseMatchplanGames, extractTeamIds, parseScore, parseLocation, cleanVenueName } from "./fussball.ts";
 
 const html = `
 <div data-obfuscation="FontXYZ">
@@ -38,6 +38,34 @@ describe("parseMatchplan", () => {
   });
   test("no games when league label matches nothing", () => {
     expect(parseMatchplan(html, "Kreisliga").rows.length).toBe(0);
+  });
+});
+
+describe("parseMatchplanGames", () => {
+  const h = `<div data-obfuscation="F">
+<tr><td>Sa, 12.09.2026 - 11:30 Uhr | D-Juniorinnen Bezirksliga St. 1</td></tr>
+<tr><td><a href="/mannschaft/a/-/saison/2627/team-id/AAA111"><span class="club-name"> Team A </span></a></td><td><a href="/mannschaft/b/-/saison/2627/team-id/BBB222"><span class="club-name"> Team B </span></a></td><td class="column-score"><a href="/spiel/-/spiel/G1">2:1</a></td></tr>
+<tr><td>Sa, 20.09.2026 - 10:00 Uhr | D-Juniorinnen Landesliga St. 2</td></tr>
+<tr><td><span class="club-name"> Other </span></td><td><span class="club-name"> Team </span></td><td class="column-score">1:1</td></tr>
+</div>`;
+  test("keeps all league games (no Empor filter), drops other leagues", () => {
+    const { font, games } = parseMatchplanGames(h, "Bezirksliga");
+    expect(font).toBe("F");
+    expect(games.length).toBe(1);
+    expect(games[0]!.homeName).toBe("Team A");
+    expect(games[0]!.awayName).toBe("Team B");
+    expect(games[0]!.spielId).toBe("G1");
+    expect(games[0]!.scoreCell).toBe("2:1");
+  });
+});
+
+describe("extractTeamIds", () => {
+  test("returns unique team ids from the matchplan club links", () => {
+    const h = `<a href="/x/team-id/AAA111">a</a><a href="/y/team-id/BBB222">b</a><a href="/z/team-id/AAA111">c</a>`;
+    expect(extractTeamIds(h).sort()).toEqual(["AAA111", "BBB222"]);
+  });
+  test("empty when there are no team links", () => {
+    expect(extractTeamIds("<div>nix</div>")).toEqual([]);
   });
 });
 
