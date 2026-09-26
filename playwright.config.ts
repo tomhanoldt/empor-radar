@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 // E2E gegen das gebaute, in sich geschlossene index.html (per file:// im Container, Repo unter /work).
 // Kein Server nötig – das Artefakt lädt alles inline (nur Google-Fonts extern, unkritisch).
 export default defineConfig({
-  testDir: "./e2e",
+  testDir: "./src/e2e",
   timeout: 30_000,
   expect: { timeout: 8_000 },
   fullyParallel: true,

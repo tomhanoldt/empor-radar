@@ -1,8 +1,21 @@
 {
-  "name": "empor-radar-e2e",
+  "name": "empor-radar",
   "private": true,
-  "description": "End-to-End-Tests (Playwright) für das Empor-Radar-Artefakt. Läuft docker-first im offiziellen, digest-gepinnten Playwright-Image (Browser im Container).",
+  "type": "module",
+  "description": "Empor-Radar: Scraper (TS/Bun), Build und E2E – eine package.json fürs ganze Repo.",
+  "scripts": {
+    "scrape": "bun run src/scraper/main.ts",
+    "build": "bun run src/build.ts",
+    "backtest": "bun run src/scraper/backtest.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "fontkit": "2.0.4"
+  },
   "devDependencies": {
-    "@playwright/test": "1.49.1"
+    "@playwright/test": "1.49.1",
+    "@types/fontkit": "2.0.8",
+    "bun-types": "1.4.2",
+    "typescript": "5.6.3"
   }
 }

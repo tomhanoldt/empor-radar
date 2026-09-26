@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 // Das Repo ist im Container unter /work gemountet; das Artefakt ist self-contained (file:// genügt).
-const APP = "file:///work/index.html";
+const APP = "file:///work/dist/index.html";
 
 test.beforeEach(async ({ page }) => {
   await page.goto(APP);

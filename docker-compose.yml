@@ -1,35 +1,45 @@
-# Docker-first, kein lokales Python/Node nötig.
+# Docker-first, alles TypeScript/Bun – kein Python.
 #
-#   docker compose run --rm scrape-ts   # fussball.de + fupa -> patcht template.html (AUTO:leagues)
-#   docker compose run --rm build       # erzeugt index.html aus template.html + districts.json
-#   docker compose run --rm scrape      # (alt) Python-Scraper – Fallback/Referenz
+#   docker compose run --rm scrape-ts                # fussball.de + fupa -> patcht src/template.html
+#   docker compose run --rm build                    # baut dist/index.html aus src/template.html + districts.json
+#   docker compose run --rm test                     # Unit-Tests (bun:test)
+#   docker compose run --rm --service-ports preview  # dist/ lokal servieren (Port 8137)
 #
-# Images exakt gepinnt (Tag + Digest) für Reproduzierbarkeit.
-# 'build' läuft ohne Netz (reine lokale Transformation); die Scraper brauchen Netz.
+# Ein Bun-Image, exakt gepinnt (Tag + Digest). 'build'/'test' ohne Netz; scrape-ts braucht Netz.
 services:
+  # dist/index.html aus src/template.html + districts.json bauen (reine lokale Transformation).
   build:
-    image: python:3.12.7-slim-bookworm@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d
-    working_dir: /app
+    image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
+    working_dir: /repo
     network_mode: "none"
     volumes:
-      - ./:/app
-    command: ["python3", "build.py"]
+      - ./:/repo
+    command: ["bun", "run", "src/build.ts"]
 
-  # Neuer, typsicherer Scraper (TypeScript/Bun): fussball.de primär (frische, font-dekodierte
-  # Ergebnisse) + fupa für Struktur/Orte/Logos/Meta. Patcht template.html (AUTO:leagues).
+  # Typsicherer Scraper (TS/Bun): fussball.de primär (frische, font-dekodierte Ergebnisse + Spielorte)
+  # + fupa für Struktur/Logos/Meta. Patcht src/template.html (AUTO:leagues).
   scrape-ts:
     image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
-    working_dir: /repo/scraper-ts
+    working_dir: /repo
     volumes:
       - ./:/repo
-    command: ["bun", "run", "src/main.ts"]
+    command: ["bun", "run", "src/scraper/main.ts"]
 
   # Unit-Tests (bun:test, netzfrei) – schneller Regressionsschutz fürs Modell.
-  # Repo-Root gemountet, damit der Parity-Test template.html lesen kann.
   test:
     image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
-    working_dir: /repo/scraper-ts
+    working_dir: /repo
     network_mode: "none"
     volumes:
       - ./:/repo
-    command: ["bun", "test"]
+    command: ["bun", "test", "src/scraper"]
+
+  # dist/index.html lokal servieren (Bun-Server). Mit `--service-ports` wird der Port veröffentlicht.
+  preview:
+    image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
+    working_dir: /repo
+    ports:
+      - "8137:8137"
+    volumes:
+      - ./:/repo:ro
+    command: ["bun", "run", "src/serve.ts", "8137"]

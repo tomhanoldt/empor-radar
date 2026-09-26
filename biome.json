@@ -1,7 +1,7 @@
 {
   "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
   "files": {
-    "include": ["scraper-ts/src/**/*.ts", "e2e/**/*.ts", "playwright.config.ts"],
+    "include": ["src/**/*.ts"],
     "ignore": ["**/node_modules/**"]
   },
   "organizeImports": { "enabled": false },

@@ -25,7 +25,7 @@ export function extractFn(src: string, name: string): string {
 
 /** Lädt das ausgelieferte template.html (Repo-Root, relativ zum scraper-ts-Arbeitsverzeichnis). */
 export function loadTemplate(): Promise<string> {
-  return Bun.file("../template.html").text();
+  return Bun.file("src/template.html").text();
 }
 
 export type Prediction = {

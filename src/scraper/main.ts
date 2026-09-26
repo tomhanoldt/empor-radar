@@ -8,8 +8,8 @@ import { generateLeague } from "./generate.ts";
 import { injectLeagues, assertInjectedValid } from "./inject.ts";
 import type { LeagueData } from "./types.ts";
 
-const configPath = Bun.argv[2] ?? "../scraper/config.json";
-const templatePath = Bun.argv[3] ?? "../template.html";
+const configPath = Bun.argv[2] ?? "src/scraper/config.json";
+const templatePath = Bun.argv[3] ?? "src/template.html";
 
 const cfg = await loadConfig(configPath);
 const fupa = new FupaAdapter(cfg);
