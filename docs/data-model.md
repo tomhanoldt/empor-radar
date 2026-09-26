@@ -1,0 +1,48 @@
+# Data model & injection
+
+The scraper produces one **league object** per `leagues[]` entry and one **shared crest pool**, and
+injects them into `src/template.html` at fixed markers. `src/build.ts` then fills the map data.
+
+## Markers in `src/template.html`
+
+| Marker / placeholder | Filled by | Content |
+| --- | --- | --- |
+| `// >>> AUTO:leagues … // <<< AUTO:leagues` | `scrape-ts` (`injectLeagues`) | `GENERATED_LEAGUES` — a JSON array of league objects. |
+| `// >>> AUTO:logos … // <<< AUTO:logos` | `scrape-ts` (`injectLogos`) | `SCRAPED_LOGOS` — one `data:` URI per clubSlug, shared across leagues. |
+| `__DISTRICTS__` | `build` | `public/districts.json` — the SVG-map polygons. |
+
+`markers.ts` is the single source for the marker strings (used by `inject.ts` to replace and by
+`main.ts` to guard). After injection, `assertInjectedValid` refuses to write a broken template
+(the leagues block must parse as a JSON array).
+
+At runtime `src/template.html` builds `LEAGUES` from `GENERATED_LEAGUES` and merges the shared pool
+in: `SCRAPED_LOGOS[clubSlug]` → `teams[clubSlug].logo`, and `links[clubSlug]` → `teams[clubSlug].fupa`.
+
+## League object (one entry in `AUTO:leagues`)
+
+| Field | What |
+| --- | --- |
+| `meta` | `season`, `updated` (= scrape date), `fupa` (header link). |
+| `config` | Model knobs from the global `modelConfig`: `pseudoGames`, `iters`, `homeAdvFallback`, `maxGoals`. |
+| `teams` | Per team: `name`, `short`, `color`, `us:true` (Empor only). `logo` and `fupa` are merged in at runtime (see above). |
+| `venues` | `name`, `address` (for the Google-Maps route), `lat`, `lng` (marker). From fupa match detail + geocoding. |
+| `teamVenues` | Per team → its home-venue slug (for the team sheet's "Heimspielort"). |
+| `matches` | Empor's games: `date`, `time`, `home`, `away`, `venue`, `score`. Dates + per-match venue from fussball.de, results from fupa. |
+| `results` | Other leagues' games (without Empor): `{home, away, hs, as, date}` — feeds the model **and** the Ligaspiele browser. |
+| `fixtures` | Upcoming other-team games `{home, away, date}` (fupa `PRE`) — only for the team sheet's "upcoming opponents"; does **not** feed the model. |
+| `links` | fupa team pages, merged into `teams` at runtime. |
+
+Not present anymore (computed client-side instead):
+
+- **`table[]`** — standings are computed in the browser from `results[]` + played `matches[]`
+  (`computeStandings`, mirrors the TS `buildTable`; guarded by a parity test). See
+  [frontend.md](frontend.md).
+- **per-league `logos`** — replaced by the shared `SCRAPED_LOGOS` pool (dedup across leagues).
+
+`rueck` on a match (Rückrunde leg) exists but is dormant — see [scraper.md](scraper.md#rückrunde-second-half--disabled).
+
+## Types
+
+`src/scraper/types.ts` is the authoritative definition (`LeagueData`, `Team`, `Venue`, `Match`,
+`ResultGame`, `Fixture`, plus the adapter interfaces and `ScraperConfig`). The client engine in
+`src/template.html` consumes the same shapes.
