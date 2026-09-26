@@ -327,25 +327,26 @@ details.explain .ex b{color:var(--ink)}
 .lgfilter{display:flex;gap:6px;margin:2px 0 12px;flex-wrap:wrap}
 .lgfilter button{font:600 12px Inter,sans-serif;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
 .lgfilter button.on{background:var(--brand);border-color:var(--brand);color:#fff}
-.lg-day{font:700 11.5px "Space Grotesk",sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin:14px 4px 6px}
-.lg-day:first-child{margin-top:0}
-.lg-row{display:grid;grid-template-columns:1fr 16px 1fr 100px;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;cursor:pointer}
+/* gleicher UI-Stil wie die Tabelle: dünne Zeilen-Trennlinien, gleiche Paddings/Fonts/Hover */
+.lg-day{font:600 11px Inter,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;padding:14px 8px 6px}
+.lg-day:first-child{padding-top:2px}
+.lg-row{display:grid;grid-template-columns:1fr 16px 1fr 100px;align-items:center;gap:8px;padding:9px 8px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13.5px}
 .lg-row:hover{background:var(--surface-2)}
 .lg-row.emp,.lg-row.emp:hover{background:var(--brand-soft)}
 .lg-h,.lg-a{display:flex;align-items:center;gap:7px;min-width:0}
 .lg-a{justify-content:flex-end}
-.lg-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
+.lg-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lg-vs{color:var(--muted);text-align:center}
 .lg-right{display:flex;justify-content:flex-end;align-items:center}
-.lg-score{font:700 15px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.lg-score{font:700 14px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
 .lg-fore{display:flex;align-items:center;gap:9px}
-.lg-fore .bar{width:60px;height:6px;border-radius:99px;overflow:hidden;display:flex;background:var(--line);flex:0 0 auto}
+.lg-fore .bar{width:56px;height:6px;border-radius:99px;overflow:hidden;display:flex;background:var(--line);flex:0 0 auto}
 .lg-fore .bar i{height:100%}
 .lg-fore .bar .w{background:var(--win)} .lg-fore .bar .d{background:var(--draw)} .lg-fore .bar .l{background:var(--loss)}
 .lg-exp{font:600 12.5px "Space Grotesk",sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;min-width:26px;text-align:right}
 .lg-empty{color:var(--muted);padding:12px}
 @media (max-width:560px){
-  .lg-row{grid-template-columns:1fr 14px 1fr 84px;gap:5px;padding:7px 6px}
+  .lg-row{grid-template-columns:1fr 14px 1fr 84px;gap:5px;padding:9px 4px}
   .lg-nm{font-size:12.5px}
   .lg-fore{gap:6px} .lg-fore .bar{width:44px}
 }
@@ -1392,7 +1393,7 @@ const DISTRICTS = __DISTRICTS__;
 const $ = (s,r=document)=>r.querySelector(s);
 const el=(t,c,h)=>{const e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e;};
 /* Aktive Liga (D1/D2) – umschaltbar über den Titel; Zustand in localStorage. */
-let DATA, T, V, CFG, MATCHES, RAT=null, STAND=null, activeLeague="d2", selMatch=null, selVenue=null;
+let DATA, T, V, CFG, MATCHES, RAT=null, STAND=null, SHEETGAMES=[], activeLeague="d2", selMatch=null, selVenue=null;
 function leagueAvailable(k){ const L=LEAGUES[k]; return !!(L && L.teams && Object.keys(L.teams).length); }
 function loadLeague(key){
   if(!leagueAvailable(key)){ const first=LEAGUES_LIST.find(l=>leagueAvailable(l.key)); if(!first) return; key=first.key; }
@@ -2058,7 +2059,7 @@ function compareBlock(a,b){
 function teamGames(key){
   const out=[];
   MATCHES.forEach(m=>{ if(m.home===key||m.away===key) out.push({opp:m.home===key?m.away:m.home, home:m.home===key, score:m.score, dt:m.dt, hasDate:true, played:!!m.score}); });
-  (DATA.results||[]).forEach(r=>{ if(r&&r.hs!=null&&r.as!=null&&(r.home===key||r.away===key)) out.push({opp:r.home===key?r.away:r.home, home:r.home===key, score:[+r.hs,+r.as], hasDate:false, played:true}); });
+  (DATA.results||[]).forEach(r=>{ if(r&&r.hs!=null&&r.as!=null&&(r.home===key||r.away===key)) out.push({opp:r.home===key?r.away:r.home, home:r.home===key, score:[+r.hs,+r.as], dt:r.date?new Date(r.date+"T12:00:00"):null, hasDate:!!r.date, played:true}); });
   (DATA.fixtures||[]).forEach(f=>{ if(!f||!(f.home===key||f.away===key)) return;
     const opp=f.home===key?f.away:f.home; if(!T[opp]) return;
     out.push({opp, home:f.home===key, score:null, dt:new Date(f.date+"T12:00:00"), hasDate:true, played:false}); });
@@ -2066,12 +2067,14 @@ function teamGames(key){
 }
 function gamesBlock(key){
   const gs=teamGames(key); if(!gs.length) return "";
-  const rows=gs.map(g=>{
+  // Match-Objekte für den Klick aufs Spiel (Name/Logo -> Team, Rest der Zeile -> Match-Detail)
+  SHEETGAMES=gs.map(g=>({home:g.home?key:g.opp, away:g.home?g.opp:key, score:g.score, dt:g.dt}));
+  const rows=gs.map((g,i)=>{
     const kg=g.home?g.score?.[0]:g.score?.[1], og=g.home?g.score?.[1]:g.score?.[0];
     const res=g.played?(kg>og?"S":kg<og?"N":"U"):"up";
     const right=g.played?`${kg}:${og}`:(g.hasDate?`${g.dt.getDate()}.${g.dt.getMonth()+1}.`:"—");
-    return `<div class="gm" data-team="${g.opp}"><span class="gm-loc">${g.home?"H":"A"}</span>`
-      +`<span class="gm-opp">${logoBadge(g.opp,20)} ${T[g.opp].name}</span>`
+    return `<div class="gm" data-mi="${i}"><span class="gm-loc">${g.home?"H":"A"}</span>`
+      +`<span class="gm-opp" data-team="${g.opp}">${logoBadge(g.opp,20)} ${T[g.opp].name}</span>`
       +`<span class="gm-res r-${res}">${right}</span></div>`;
   }).join("");
   return `<div class="section-t">Spiele (${gs.length})</div><div class="gmlist">${rows}</div>`;
@@ -2218,7 +2221,7 @@ function renderSheet(){
 function sheetBack(){ sheetStack.pop(); if(!sheetStack.length){ closeOv(); return; } renderSheet(); }
 function closeOv(){ $("#ov").classList.remove("on"); sheetStack=[]; }
 $("#ov").addEventListener("click",e=>{ if(e.target.id==="ov") closeOv(); });
-$("#sheet").addEventListener("click",e=>{ const tn=e.target.closest("[data-team]"); if(tn){ openTeam(tn.dataset.team); } });
+$("#sheet").addEventListener("click",e=>{ const tn=e.target.closest("[data-team]"); if(tn){ openTeam(tn.dataset.team); return; } const mr=e.target.closest("[data-mi]"); if(mr&&SHEETGAMES[+mr.dataset.mi]) openMatchDetail(SHEETGAMES[+mr.dataset.mi]); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") sheetBack(); });
 
 /* ============================ Kopf / Footer / Tools ============================ */
