@@ -324,18 +324,19 @@ details.explain .ex b{color:var(--ink)}
 .gm.next .gm-opp{color:var(--next-ink)}
 .venue-popover .gm.next:hover{background:var(--next-soft)}
 /* Ligaspiele-Liste */
-.lgfilter{display:flex;gap:6px;margin:2px 0 12px;flex-wrap:wrap}
+.lgfilter{display:flex;gap:6px;margin:2px 16px 14px;flex-wrap:wrap}
 .lgfilter button{font:600 12px Inter,sans-serif;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
 .lgfilter button.on{background:var(--brand);border-color:var(--brand);color:#fff}
 /* gleicher UI-Stil wie die Tabelle: dünne Zeilen-Trennlinien, gleiche Paddings/Fonts/Hover */
-.lg-day{font:600 11px Inter,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;padding:14px 8px 6px}
-.lg-day:first-child{padding-top:2px}
-.lg-row{display:grid;grid-template-columns:1fr 16px 1fr 100px;align-items:center;gap:8px;padding:9px 8px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13.5px}
+.lg-day{font:600 11.5px Inter,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;padding:14px 16px 6px}
+.lg-day:first-child{padding-top:4px}
+.lg-row{display:grid;grid-template-columns:1fr 16px 1fr 104px;align-items:center;gap:9px;padding:10px 16px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13.5px}
 .lg-row:hover{background:var(--surface-2)}
+.lg-row:hover .lg-nm{color:var(--brand)}
 .lg-row.emp,.lg-row.emp:hover{background:var(--brand-soft)}
-.lg-h,.lg-a{display:flex;align-items:center;gap:7px;min-width:0}
+.lg-h,.lg-a{display:flex;align-items:center;gap:9px;min-width:0}
 .lg-a{justify-content:flex-end}
-.lg-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .lg-vs{color:var(--muted);text-align:center}
 .lg-right{display:flex;justify-content:flex-end;align-items:center}
 .lg-score{font:700 14px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
@@ -344,9 +345,20 @@ details.explain .ex b{color:var(--ink)}
 .lg-fore .bar i{height:100%}
 .lg-fore .bar .w{background:var(--win)} .lg-fore .bar .d{background:var(--draw)} .lg-fore .bar .l{background:var(--loss)}
 .lg-exp{font:600 12.5px "Space Grotesk",sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;min-width:26px;text-align:right}
-.lg-empty{color:var(--muted);padding:12px}
+.lg-empty{color:var(--muted);padding:12px 16px}
+/* Ligaspiele-Liste: gedeckelt + scrollbar, springt zum Übergang gespielt→kommend */
+#lgMount{position:relative;max-height:clamp(320px,56vh,640px);overflow-y:auto;overscroll-behavior:contain}
+/* Übergangs-Marker (oranger Balken + Dreiecke), Stil wie „nächstes Spiel“ */
+/* „Jetzt“-Knoten auf einer feinen, an den Enden auslaufenden orangen Linie – Pendant zum
+   pulsierenden Punkt beim nächsten Spiel; der Doppelpfeil zeigt nach unten auf die kommenden Spiele. */
+.lg-sep{position:relative;display:flex;align-items:center;justify-content:center;padding:13px 16px}
+.lg-sep::before{content:"";position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--next) 24%,var(--next) 76%,transparent);opacity:.4}
+.lg-sep .lab{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--next);color:#fff;border:3px solid var(--surface);animation:pulse 2.4s infinite}
+.lg-sep .lab svg{width:15px;height:16px;display:block;transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){ .lg-sep .lab{animation:none} }
 @media (max-width:560px){
-  .lg-row{grid-template-columns:1fr 14px 1fr 84px;gap:5px;padding:9px 4px}
+  .lg-row{grid-template-columns:1fr 12px 1fr 84px;gap:6px;padding:10px 12px}
+  .lg-day{padding:14px 12px 6px}
   .lg-nm{font-size:12.5px}
   .lg-fore{gap:6px} .lg-fore .bar{width:44px}
 }
@@ -1874,6 +1886,7 @@ const isMobile=()=>window.matchMedia("(max-width:820px)").matches;
 function showSec(id){
   document.querySelectorAll("section[data-sec]").forEach(s=>s.classList.toggle("active",s.dataset.sec===id));
   $("#seg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.go===id));
+  if(id==="ligaspiele") scrollLgToBoundary(); // Liste war ggf. ausgeblendet -> jetzt zum Übergang springen
 }
 function selectMatch(i,fromUser){
   selMatch=i; selVenue=MATCHES[i].venue;
@@ -1961,11 +1974,34 @@ function renderTable(){
 let LGFILTER="all", LGGAMES=[];
 function fmtDay(ds){ if(!ds) return ""; const d=parseDate(ds); return `${DOW[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`; }
 function leagueGamesList(){
-  const out=[];
-  MATCHES.forEach(m=>out.push({home:m.home,away:m.away,score:m.score,date:m.date,dt:m.dt,time:m.time,venue:m.venue,played:!!m.score}));
-  (DATA.results||[]).forEach(r=>{ if(r&&r.hs!=null&&r.as!=null&&T[r.home]&&T[r.away]) out.push({home:r.home,away:r.away,score:[+r.hs,+r.as],date:r.date,played:true}); });
-  (DATA.fixtures||[]).forEach(f=>{ if(f&&T[f.home]&&T[f.away]) out.push({home:f.home,away:f.away,score:null,date:f.date,played:false}); });
-  return out.sort((a,b)=>(a.date||"").localeCompare(b.date||"")||a.home.localeCompare(b.home));
+  const out=[], played=new Set(); // Paarung home|away der schon gespielten Spiele (Hinrunde: je Paarung 1x)
+  MATCHES.forEach(m=>{ out.push({home:m.home,away:m.away,score:m.score,date:m.date,dt:m.dt,time:m.time,venue:m.venue,played:!!m.score}); if(m.score) played.add(m.home+"|"+m.away); });
+  (DATA.results||[]).forEach(r=>{ if(r&&r.hs!=null&&r.as!=null&&T[r.home]&&T[r.away]){ out.push({home:r.home,away:r.away,score:[+r.hs,+r.as],date:r.date,played:true}); played.add(r.home+"|"+r.away); } });
+  // fupa-Ansetzungen (PRE) sind oft veraltet: schon gespielte Spiele stehen dort noch als „kommend“.
+  // Ein Fixture nur zeigen, wenn für die Paarung noch KEIN Ergebnis vorliegt – sonst Dublette.
+  (DATA.fixtures||[]).forEach(f=>{ if(f&&T[f.home]&&T[f.away]&&!played.has(f.home+"|"+f.away)) out.push({home:f.home,away:f.away,score:null,date:f.date,played:false}); });
+  // „Erledigt“ je Spiel bestimmen und danach sortieren: erst alle erledigten, dann alle kommenden –
+  // jeweils chronologisch. So trennt der eine „Jetzt“-Marker sauber (an einem Tag können beide vorkommen).
+  const now = Date.now();
+  out.forEach(g=>{ g.done = lgDone(g,now); });
+  return out.sort((a,b)=> (a.done===b.done ? ((a.date||"").localeCompare(b.date||"")||a.home.localeCompare(b.home)) : (a.done?-1:1)));
+}
+// Dauer eines Spiels ab Anpfiff, bis es als „erledigt“ gilt (Spielzeit + Pause + Puffer).
+const MATCH_DURATION_MIN = 80;
+// Ein Spiel gilt als „erledigt“, wenn ein Ergebnis vorliegt ODER Anpfiff+Spieldauer vorbei ist.
+// Nur Datum bekannt: erledigt, sobald der Spieltag vorbei ist.
+function lgDone(g,now){
+  if(g.played) return true;
+  if(g.dt instanceof Date) return g.dt.getTime()+MATCH_DURATION_MIN*60000 < now;
+  return g.date ? parseDate(g.date).getTime()+864e5 <= now : false;
+}
+// Dieselben Dreieck-Pfeile wie beim „Nächstes“-Marker – nur als Übergangsmarke, ohne Text.
+const LG_TRI=`<svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l7 7-7 7"/><path d="M15 5l7 7-7 7"/></svg>`;
+function scrollLgToBoundary(){
+  const box=$("#lgMount"); if(!box) return;
+  const sep=box.querySelector(".lg-sep");
+  // Synchron: das Lesen von offsetTop erzwingt Layout, also unabhängig von rAF/Tab-Sichtbarkeit.
+  box.scrollTop = sep ? Math.max(0, sep.offsetTop - 4) : 0;
 }
 function renderLeagueGames(){
   const box=$("#lgMount"); if(!box) return;
@@ -1973,20 +2009,25 @@ function renderLeagueGames(){
   if(LGFILTER==="upcoming") list=list.filter(g=>!g.played);
   else if(LGFILTER==="played") list=list.filter(g=>g.played);
   LGGAMES=list;
+  // Übergang „erledigt → kommend“: Marker vor dem ersten noch nicht erledigten Spiel.
+  // Liste ist bereits erledigt-zuerst sortiert, also ist das ein sauberer Schnitt. Nur „Alle“-Filter.
+  const sepIndex = LGFILTER==="all" ? list.findIndex(g=>!g.done) : -1;
   let html="", lastDate=" ";
   list.forEach((g,i)=>{
+    if(i===sepIndex && sepIndex>0){ html+=`<div class="lg-sep" title="Kommende Spiele"><span class="lab">${LG_TRI}</span></div>`; lastDate=""; }
     if(g.date!==lastDate){ lastDate=g.date; html+=`<div class="lg-day">${fmtDay(g.date)}</div>`; }
     let right;
     if(g.played){ right=`<span class="lg-score">${g.score[0]}:${g.score[1]}</span>`; }
     else{ const p=predict(g.home,g.away);
       right=`<span class="lg-fore"><span class="bar" title="${T[g.home].short} ${pct(p.pH)}% · Unent. ${pct(p.pD)}% · ${T[g.away].short} ${pct(p.pA)}%"><i class="w" style="width:${pct(p.pH)}%"></i><i class="d" style="width:${pct(p.pD)}%"></i><i class="l" style="width:${pct(p.pA)}%"></i></span><span class="lg-exp">${p.exp[0]}:${p.exp[1]}</span></span>`; }
     html+=`<div class="lg-row${g.home==="empor"||g.away==="empor"?' emp':''}" data-i="${i}">`
-      +`<span class="lg-h">${logoBadge(g.home,20)}<span class="lg-nm">${T[g.home].name}</span></span>`
+      +`<span class="lg-h">${logoBadge(g.home,26)}<span class="lg-nm">${T[g.home].name}</span></span>`
       +`<span class="lg-vs">–</span>`
-      +`<span class="lg-a"><span class="lg-nm">${T[g.away].name}</span>${logoBadge(g.away,20)}</span>`
+      +`<span class="lg-a"><span class="lg-nm">${T[g.away].name}</span>${logoBadge(g.away,26)}</span>`
       +`<span class="lg-right">${right}</span></div>`;
   });
   box.innerHTML=html||`<div class="lg-empty">Keine Spiele.</div>`;
+  scrollLgToBoundary();
 }
 
 /* ============================ Team-Fenster ============================ */
@@ -2280,6 +2321,8 @@ function setLeague(key){
 loadLeague((()=>{ try{ return localStorage.getItem("empor-league")||"d2"; }catch(e){ return "d2"; } })());
 renderAll();
 window.addEventListener("resize",()=>{ renderMap(); layoutSchedule(false); });
+window.addEventListener("load",()=>scrollLgToBoundary()); // nach vollem Layout sicher zum Übergang
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(scrollLgToBoundary); // Font-Swap verschiebt offsetTop
 // Auto-Advance: jede Minute prüfen, ob das "nächste" Spiel gewechselt hat (Anpfiff vorbei)
 setInterval(()=>{
   const nextKey = m => m ? `${m.date}|${m.home}|${m.away}` : "";
