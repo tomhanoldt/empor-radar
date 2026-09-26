@@ -15,7 +15,5 @@ ggf. bessere Modelle prüfen (`make backtest [ARGS=key,…]`, Adapter in `src/sc
 - **Rückrunde** wieder aktivieren, sobald fupa dort brauchbare Daten liefert (Logik liegt dormant).
 
 ## Infrastruktur
-- **Logos deduplizieren**: Clubs in beiden Ligen doppeln die base64-Logos je Liga → geteilter
-  Pool pro Verein.
 - **Statisches Deployment** (GitHub Page): `dist/` + `public/` als Static-Site ausliefern; dann nur
   noch Daten aktualisieren statt das Artefakt neu zu publishen.

@@ -6,6 +6,7 @@ const REQUIRED_STRINGS: (keyof ScraperConfig)[] = [
   "matchPath",
   "fussballMatchplan",
   "logoSize",
+  "logoDir",
   "userAgent",
   "emporKey",
   "emporClubSlug",

@@ -5,7 +5,8 @@ import { loadConfig } from "./config.ts";
 import { FupaAdapter } from "./adapters/fupa.ts";
 import { FussballAdapter } from "./adapters/fussball.ts";
 import { generateLeague } from "./generate.ts";
-import { injectLeagues, assertInjectedValid } from "./inject.ts";
+import { injectLeagues, injectLogos, assertInjectedValid } from "./inject.ts";
+import { loadLogoPool } from "./logos.ts";
 import type { LeagueData } from "./types.ts";
 
 const configPath = Bun.argv[2] ?? "src/scraper/config.json";
@@ -34,8 +35,17 @@ if (generated.length === 0) {
   process.exit(1);
 }
 
+// Geteilter Wappen-Pool: je clubSlug EINE data:-URI aus dem Store (public/logos), über alle
+// Ligen geteilt. Fehlende Wappen -> Hinweis auf `make import-logos` (holt sie von fupa).
+const usedKeys = new Set<string>();
+for (const g of generated) for (const k of Object.keys(g.teams)) usedKeys.add(k);
+const { logos, missing } = await loadLogoPool(cfg.logoDir, [...usedKeys]);
+if (missing.length) {
+  console.warn(`  ! Kein Wappen im Store für: ${missing.join(", ")} → 'make import-logos' ausführen`);
+}
+
 const tpl = await Bun.file(templatePath).text();
-const patched = injectLeagues(tpl, generated);
+const patched = injectLogos(injectLeagues(tpl, generated), logos);
 
 // Regressions-Guard: der injizierte Block muss ein valides JSON-Array sein.
 try {
@@ -46,4 +56,6 @@ try {
 }
 
 await Bun.write(templatePath, patched);
-console.log(`template.html gepatcht · ${generated.map((g) => g.key).join(", ")}`);
+console.log(
+  `template.html gepatcht · ${generated.map((g) => g.key).join(", ")} · ${Object.keys(logos).length} Wappen`,
+);

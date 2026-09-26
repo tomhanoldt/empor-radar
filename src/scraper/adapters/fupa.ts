@@ -176,12 +176,11 @@ export class FupaAdapter implements StructureAdapter {
     return out;
   }
 
-  /** Vereinswappen als data:-URI (fupa-Bild). null bei Fehler/fehlendem Pfad. */
-  async fetchLogo(logoBase: string): Promise<string | null> {
+  /** Vereinswappen als rohe PNG-Bytes (fupa-Bild). null bei Fehler/fehlendem Pfad. */
+  async fetchLogoBytes(logoBase: string): Promise<Uint8Array | null> {
     if (!logoBase) return null;
     try {
-      const bytes = await getBytes(`${logoBase}/${this.cfg.logoSize}.png`, this.cfg.userAgent);
-      return `data:image/png;base64,${Buffer.from(bytes).toString("base64")}`;
+      return await getBytes(`${logoBase}/${this.cfg.logoSize}.png`, this.cfg.userAgent);
     } catch {
       return null;
     }

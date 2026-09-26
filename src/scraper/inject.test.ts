@@ -1,5 +1,5 @@
 import { test, expect, describe } from "bun:test";
-import { injectLeagues, assertInjectedValid } from "./inject.ts";
+import { injectLeagues, injectLogos, assertInjectedValid } from "./inject.ts";
 import type { LeagueData } from "./types.ts";
 
 const lg = (key: string): LeagueData => ({
@@ -16,11 +16,11 @@ const lg = (key: string): LeagueData => ({
   matches: [],
   results: [],
   fixtures: [],
-  logos: {},
   links: {},
 });
 
 const tpl = "head\n// >>> AUTO:leagues\nOLD CONTENT\n    // <<< AUTO:leagues\ntail";
+const logoTpl = "a\n// >>> AUTO:logos\nOLD\n  // <<< AUTO:logos\nb";
 
 describe("injectLeagues", () => {
   test("replaces the marker block and drops old content", () => {
@@ -46,6 +46,41 @@ describe("injectLeagues", () => {
     expect(arr.length).toBe(2);
     expect(arr[0]!.key).toBe("d1");
     expect(arr[1]!.key).toBe("d2");
+  });
+});
+
+describe("injectLogos", () => {
+  test("replaces the marker block and drops old content", () => {
+    const out = injectLogos(logoTpl, { empor: "data:image/png;base64,AAA" });
+    expect(out).toContain("// >>> AUTO:logos");
+    expect(out).toContain("// <<< AUTO:logos");
+    expect(out).not.toContain("OLD");
+    expect(out).toContain('"empor": "data:image/png;base64,AAA"');
+  });
+  test("sorts keys for stable diffs", () => {
+    const out = injectLogos(logoTpl, { zeta: "z", alpha: "a" });
+    expect(out.indexOf('"alpha"')).toBeLessThan(out.indexOf('"zeta"'));
+  });
+  test("handles an empty pool without leaving stray braces", () => {
+    const out = injectLogos(logoTpl, {});
+    expect(out).toContain("// >>> AUTO:logos\n  // <<< AUTO:logos");
+    expect(out).not.toContain("OLD");
+  });
+  test("preserves surrounding template text", () => {
+    const out = injectLogos(logoTpl, { x: "y" });
+    expect(out.startsWith("a\n")).toBe(true);
+    expect(out.endsWith("\nb")).toBe(true);
+  });
+  test("throws when the marker is missing", () => {
+    expect(() => injectLogos("no marker", { x: "y" })).toThrow(/AUTO:logos/);
+  });
+  test("the injected block parses inside a JS object literal", () => {
+    const out = injectLogos(logoTpl, { empor: "d1", "borussia-pankow-1960": "d2" });
+    const m = out.match(/\/\/ >>> AUTO:logos\n([\s\S]*?)\n\s*\/\/ <<< AUTO:logos/);
+    expect(m).not.toBeNull();
+    const obj = JSON.parse(`{${m![1]!.trim().replace(/,\s*$/, "")}}`) as Record<string, string>;
+    expect(obj.empor).toBe("d1");
+    expect(obj["borussia-pankow-1960"]).toBe("d2");
   });
 });
 

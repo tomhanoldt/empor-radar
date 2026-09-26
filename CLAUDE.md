@@ -19,26 +19,30 @@ Published as a Claude artifact: https://claude.ai/artifact/RPGqwngFbJAqTEdjqN5Qv
 - Publishing goes to the **same artifact URL** (keeps the team link stable).
 
 ## Files (all code lives under `src/`)
-- `src/template.html` – **editable source** (HTML + CSS + JS engine + data). Holds the marker
-  `// >>> AUTO:leagues` … `// <<< AUTO:leagues` (scraper injects all leagues as a JSON array)
-  and the `__DISTRICTS__` placeholder.
+- `src/template.html` – **editable source** (HTML + CSS + JS engine + data). Holds the markers
+  `// >>> AUTO:leagues` … `// <<< AUTO:leagues` (scraper injects all leagues as a JSON array) and
+  `// >>> AUTO:logos` … `// <<< AUTO:logos` (the shared crest pool `SCRAPED_LOGOS`, one data: URI
+  per clubSlug), plus the `__DISTRICTS__` placeholder.
 - `src/build.ts` – tiny Bun build script: read `src/template.html`, replace `__DISTRICTS__` with
   `public/districts.json`, write `dist/index.html`. `src/serve.ts` – Bun static server for `make preview`.
 - `src/scraper/` – the **scraper** (TypeScript/Bun), adapter-based: `adapters/` (fupa + fussball.de),
   `models/` (prediction-model adapters), `generate.ts` (composes a league), `main.ts` (entry:
-  generate all → inject into `src/template.html`), `backtest.ts`, `geocode.ts`, `*.test.ts`
+  generate all → inject leagues + shared logo pool into `src/template.html`), `logos.ts` +
+  `import-logos.ts` (the per-club crest store, see below), `backtest.ts`, `geocode.ts`, `*.test.ts`
   (`bun:test`, pure/no-network), plus `config.json` (league list + globals) and `openapi.yaml`
   (fupa endpoint reference).
 - `src/e2e/` + `playwright.config.ts` – Playwright browser E2E (`make e2e`).
 - `dist/index.html` – build output (self-contained artifact, **gitignored**). This is what gets published.
-- `public/` – static assets: `districts.json` (SVG-map polygons) and `logos/` (club crests, also
-  embedded as data: URIs). Will become the GitHub-Pages root when we move to static deployment.
+- `public/` – static assets: `districts.json` (SVG-map polygons) and `logos/` (the **club-crest
+  store**: one `<clubSlug>.png` per club, committed, deduplicated across leagues). Will become the
+  GitHub-Pages root when we move to static deployment.
 - `package.json` + `bun.lock` + `tsconfig.json` + `biome.json` (root) – one toolchain for the whole repo.
 - `Makefile` / `docker-compose.yml` – tasks (`make help`), all containerised Bun services.
 - `docs/` – docs; `CLAUDE.md` (this file), `docs/TODO.md` (open work only).
 
 ## Build & scrape (Docker-first)
-    make update      # = scrape-ts + build (weekly maintenance)
+    make update       # = scrape-ts + build (weekly maintenance)
+    make import-logos # fetch MISSING club crests from fupa into public/logos (occasional, then commit)
     make preview     # serve dist/index.html at http://127.0.0.1:8137
     make check       # lint + typecheck + test + build (run before publishing)
     make e2e         # Playwright browser tests against the built dist/index.html
@@ -76,8 +80,9 @@ key map anymore (`clubSlugToKey` was removed).
 
 ## Data sources (per league, from one consistent basis)
 - **fupa API**: schedule/results, table (computed), **team home venue** (`/matches/{id}` →
-  `venue.lat/long/street…`) for the team sheet's "Heimspielort", crests, competition metadata.
-  Goal counts here are **not** font-obfuscated (unlike fussball.de match scores).
+  `venue.lat/long/street…`) for the team sheet's "Heimspielort", competition metadata, and **club
+  crests** — but crests are fetched by the **separate `import-logos` task**, not on every scrape
+  (see "Club crests" below). Goal counts here are **not** font-obfuscated (unlike fussball.de scores).
 - **fussball.de**: the **complete** Empor schedule (matchplan widget) **and the per-match venue**
   (each match's detail page `/spiel/{id}` → `<a class="location">` name+address, re-fetched every
   scrape so venue/kickoff changes on **upcoming** games are picked up). The match venue is **NOT**
@@ -90,6 +95,17 @@ key map anymore (`clubSlugToKey` was removed).
   at scrape time (cached, ≤1 req/s); coords are embedded (the shipped artifact never fetches).
 Consistency: table/model build from all known results; Empor dates + per-match venues from
 fussball.de, results/crests/home-venues from fupa (merged per opponent leg `|H`/`|A`).
+
+## Club crests (per-club store, not re-fetched every scrape)
+Crests live in a **store keyed by clubSlug**: `public/logos/<clubSlug>.png`, one file per club,
+committed to the repo. Team keys **are** clubSlugs, so a club in both leagues (e.g. `empor`,
+`borussia-pankow-1960`) has exactly **one** file — no duplication.
+- **`make import-logos`** (`src/scraper/import-logos.ts`) fetches crests from fupa into the store,
+  **only the ones missing** (`ARGS=--force` re-fetches all). Run it once when a new club appears
+  (`make scrape-ts` warns which clubSlugs have no crest) or a crest changed, then commit the PNGs.
+- **`make scrape-ts`** does **not** fetch crests. `main.ts` reads the store for every clubSlug used
+  across all leagues, builds one shared `SCRAPED_LOGOS` pool (data: URIs), and injects it **once**
+  into `AUTO:logos` — so a club shared between leagues embeds its base64 crest only once.
 
 ## Data integrity (why guards exist — real incident)
 The fupa "rueckrunde" competition once served **fake results** (bottom team Buchholz at 7:2/3:8)
@@ -121,7 +137,8 @@ in `generateLeague` (`src/scraper/generate.ts`) once fupa's Rückrunde data is t
 - `results`– other leagues games (without Empor) `{home,away,hs,as}` – feeds the model.
 - `fixtures`– upcoming other-team games `{home,away,date}` (fupa `section:"PRE"`), only for the
              team sheet's "upcoming opponents"; does NOT feed the model.
-- `logos` / `links` – crests as data: URIs / fupa team pages (merged into `teams` at runtime).
+- `links` – fupa team pages (merged into `teams` at runtime). Crests are **not** per league:
+  they live in the shared `SCRAPED_LOGOS` pool (one data: URI per clubSlug), merged in at runtime.
 
 ## Prediction model (`computeRatings` / `predict`, vanilla JS)
 - **Negative-Binomial** score model with **opponent-adjusted** attack/defense: from all known

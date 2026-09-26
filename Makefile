@@ -37,6 +37,11 @@ help:
 scrape-ts:
 	docker compose run --rm scrape-ts
 
+# Vereinswappen einmalig von fupa in den Store (public/logos) holen – nur fehlende.
+# Neuen Verein/geändertes Wappen: einmal ausführen (ARGS=--force lädt alle neu), dann committen.
+import-logos:
+	docker compose run --rm import-logos bun run src/scraper/import-logos.ts $(ARGS)
+
 # dist/index.html aus src/template.html + districts.json bauen (ohne Netz)
 build:
 	docker compose run --rm build

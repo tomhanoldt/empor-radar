@@ -127,13 +127,12 @@ export async function generateLeague(
     if (s) teamVenues[k] = s;
   }
 
-  // Logos + Links (fupa)
-  const logos: Record<TeamKey, string> = {};
+  // Links (fupa). Logos NICHT hier holen: sie kommen aus dem Verein-Store (public/logos, je
+  // clubSlug eine PNG), befüllt vom Import-Task `make import-logos`, und werden in main.ts als
+  // geteilter Pool eingebettet – so doppeln Clubs in beiden Ligen ihre Wappen nicht.
   const links: Record<TeamKey, string> = {};
   for (const t of rawTeams) {
     if (t.link) links[t.key] = t.link;
-    const logo = await fupa.fetchLogo(t.logoBase);
-    if (logo) logos[t.key] = logo;
   }
 
   // Empor-Spielplan aus fussball.de (frische Scores) -> Key-Mapping, dann Dedup je Leg (|H/|A).
@@ -227,7 +226,6 @@ export async function generateLeague(
     matches,
     results,
     fixtures,
-    logos,
     links,
   };
 }

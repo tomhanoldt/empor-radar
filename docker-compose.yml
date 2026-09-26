@@ -25,6 +25,15 @@ services:
       - ./:/repo
     command: ["bun", "run", "src/scraper/main.ts"]
 
+  # Import-Task: Vereinswappen von fupa in den Store (public/logos) holen – nur fehlende
+  # (bzw. mit `--force` alle neu). Läuft nicht bei jedem Scrape, nur bei neuem Verein/Wappen.
+  import-logos:
+    image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
+    working_dir: /repo
+    volumes:
+      - ./:/repo
+    command: ["bun", "run", "src/scraper/import-logos.ts"]
+
   # Unit-Tests (bun:test, netzfrei) – schneller Regressionsschutz fürs Modell.
   test:
     image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f

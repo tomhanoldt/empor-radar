@@ -30,7 +30,7 @@ export interface ScraperConfig {
   matchPath: string;        // "/matches/{id}"
   fussballMatchplan: string;
   logoSize: string;
-  logoDir: string;
+  logoDir: string;          // Verein-Logo-Store (eine PNG je clubSlug, dedupliziert)
   templateFile: string;
   userAgent: string;
   requestDelaySeconds: number;
@@ -104,7 +104,8 @@ export interface LeagueData {
   matches: Match[];
   results: ResultGame[];
   fixtures: Fixture[];
-  logos: Record<TeamKey, string>;
+  // logos entfallen hier bewusst: Vereinswappen liegen als geteilter Pool (SCRAPED_LOGOS,
+  // eine data:-URI je clubSlug) außerhalb der Ligen, damit Clubs in beiden Ligen nicht doppeln.
   links: Record<TeamKey, string>;
 }
 
@@ -146,8 +147,8 @@ export interface StructureAdapter {
   fetchMeta(slug: string): Promise<CompetitionMeta | null>;
   /** Heim-Spielort je Team (Koordinaten aus dem Match-Detail). */
   fetchVenueMap(slug: string): Promise<Map<TeamKey, KeyedVenue>>;
-  /** Vereinswappen als data:-URI. */
-  fetchLogo(logoBase: string): Promise<string | null>;
+  /** Vereinswappen als rohe PNG-Bytes (für den Logo-Store). null bei Fehler/fehlendem Pfad. */
+  fetchLogoBytes(logoBase: string): Promise<Uint8Array | null>;
 }
 
 /** Empor-Spiel wie fussball.de es liefert: Gegner als ROHER NAME (Key-Mapping erst im
