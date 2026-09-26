@@ -8,53 +8,52 @@ Audience: players, coaches, parents. **UI language is German** (keep all user-fa
 Published as a Claude artifact: https://claude.ai/artifact/RPGqwngFbJAqTEdjqN5Qvc
 
 ## Golden rules (do not violate)
-- **Docker-first.** `build.py` uses **only the Python stdlib**; the scraper is **TypeScript/Bun**
-  (`scraper-ts/`, deps pinned via its lockfile). **Never install anything without asking.**
+- **Docker-first, all TypeScript/Bun — no Python.** One `package.json` for the whole repo (deps via
+  the root `bun.lock`); one pinned Bun image. **Never install anything without asking.**
 - Pin images by **tag + digest**.
-- **`template.html` is the source** you edit. **Never hand-edit `index.html`** — it is generated.
+- **`src/template.html` is the source** you edit. **Never hand-edit `dist/index.html`** — it is the
+  build output (`dist/` is gitignored).
 - The shipped **prediction runs client-side in vanilla JS** (strict CSP: no external scripts/images).
   Any heavy math must be computed offline and only its results embedded.
 - **Do not commit** until explicitly asked. **No `Co-Authored-By` trailer.**
 - Publishing goes to the **same artifact URL** (keeps the team link stable).
 
-## Files
-- `template.html` – **editable source** (HTML + CSS + JS engine + data). Holds the marker
+## Files (all code lives under `src/`)
+- `src/template.html` – **editable source** (HTML + CSS + JS engine + data). Holds the marker
   `// >>> AUTO:leagues` … `// <<< AUTO:leagues` (scraper injects all leagues as a JSON array)
   and the `__DISTRICTS__` placeholder.
-- `build.py` – tiny stdlib build script: read `template.html`, replace `__DISTRICTS__` with
-  `districts.json`, write `index.html`. Nothing else.
-- `index.html` – build output (self-contained artifact). **Generated — do not edit.**
-- `districts.json` – simplified Berlin district polygons for the SVG map. `bezirke.geojson` = raw source.
-- `Makefile` – `make update` (scrape+build), `make preview`, `make build`, `make test`,
-  `make typecheck`, `make backtest`, `make check` (typecheck+test+build), `make help`.
-- `scraper-ts/` – **primary** scraper (TypeScript/Bun), adapter-based. `src/adapters/` (fupa +
-  fussball.de), `src/models/` (prediction-model adapters), `src/generate.ts` (composes a league),
-  `src/main.ts` (entry: generate all → inject into `template.html`), `src/backtest.ts`, `*.test.ts`
-  (`bun:test`, pure/no-network). `tsconfig.json` is strict.
-- `scraper/` – `config.json` (league list + globals; read by the TS scraper) and `openapi.yaml`
-  (reference for the unofficial fupa endpoints). The scraper itself is `scraper-ts/` (TypeScript/Bun).
-- `public/logos/<league-key>/` – club crests as PNG (from fupa; also embedded as data: URIs).
-- `e2e/` + `playwright.config.ts` + `package.json` – Playwright browser E2E (`make e2e`).
-- `biome.json` – Biome linter config (`make lint`).
-- `TODO.md` – living plan/progress for data-validation & prediction-model work.
+- `src/build.ts` – tiny Bun build script: read `src/template.html`, replace `__DISTRICTS__` with
+  `public/districts.json`, write `dist/index.html`. `src/serve.ts` – Bun static server for `make preview`.
+- `src/scraper/` – the **scraper** (TypeScript/Bun), adapter-based: `adapters/` (fupa + fussball.de),
+  `models/` (prediction-model adapters), `generate.ts` (composes a league), `main.ts` (entry:
+  generate all → inject into `src/template.html`), `backtest.ts`, `geocode.ts`, `*.test.ts`
+  (`bun:test`, pure/no-network), plus `config.json` (league list + globals) and `openapi.yaml`
+  (fupa endpoint reference).
+- `src/e2e/` + `playwright.config.ts` – Playwright browser E2E (`make e2e`).
+- `dist/index.html` – build output (self-contained artifact, **gitignored**). This is what gets published.
+- `public/` – static assets: `districts.json` (SVG-map polygons) and `logos/` (club crests, also
+  embedded as data: URIs). Will become the GitHub-Pages root when we move to static deployment.
+- `package.json` + `bun.lock` + `tsconfig.json` + `biome.json` (root) – one toolchain for the whole repo.
+- `Makefile` / `docker-compose.yml` – tasks (`make help`), all containerised Bun services.
+- `docs/` – docs; `CLAUDE.md` (this file), `docs/TODO.md` (open work only).
 
 ## Build & scrape (Docker-first)
     make update      # = scrape-ts + build (weekly maintenance)
-    make preview     # serve index.html at http://127.0.0.1:8137
+    make preview     # serve dist/index.html at http://127.0.0.1:8137
     make check       # lint + typecheck + test + build (run before publishing)
-    make e2e         # Playwright browser tests against the built index.html
+    make e2e         # Playwright browser tests against the built dist/index.html
 Under the hood:
-    docker compose run --rm scrape-ts # fussball.de + fupa -> patches template.html (AUTO:leagues)
-    docker compose run --rm build     # builds index.html from template.html + districts.json
+    docker compose run --rm scrape-ts # fussball.de + fupa -> patches src/template.html (AUTO:leagues)
+    docker compose run --rm build     # builds dist/index.html from src/template.html + public/districts.json
 `build` runs with no network. Quality gates, all docker-first (nothing installed on the host):
 - `make lint` — Biome, ephemeral pinned `bunx @biomejs/biome` in the Bun image (no committed dep).
 - `make test` — built-in `bun test` (no deps, no network); includes the frontend↔TS parity test.
 - `make e2e` — Playwright in the official digest-pinned image (browsers in the container); tests the
-  built `index.html` via `file://` (core views, team sheet, league switcher, venue popover).
+  built `dist/index.html` via `file://` (core views, team sheet, league switcher, venue popover).
 
-## Leagues are config-driven (`scraper/config.json`)
+## Leagues are config-driven (`src/scraper/config.json`)
 Every league is fully generated by the scraper and injected as one JSON array into the
-`AUTO:leagues` marker. `template.html` builds `LEAGUES` and the title switcher from it
+`AUTO:leagues` marker. `src/template.html` builds `LEAGUES` and the title switcher from it
 (`GENERATED_LEAGUES` → `LEAGUES_LIST` → `LEAGUES`). Switcher state and per-league map state
 live in localStorage (`empor-league`, `empor-map-<key>`).
 
@@ -99,15 +98,15 @@ that briefly polluted the table and flipped a prediction 3:2 → 2:1. Current gu
 - **Unknown teams** (foreign clubSlugs) are ignored.
 - **Reject "played" games dated in the future** (impossible → bad data).
 Still NOT guaranteed: a plausible-but-wrong fupa result would pass. A second-source cross-check is
-planned (see `TODO.md` WP1). fupa has **no standings endpoint** (all 404), so no official table to
+planned (see `docs/TODO.md` WP1). fupa has **no standings endpoint** (all 404), so no official table to
 diff against automatically.
 
 ## Rückrunde (second half) — DISABLED in the scraper
 The scraper deliberately loads **only the Hinrunde**. The fupa "rueckrunde" competition is
 currently filled with unusable data (foreign teams + implausible "played" results). Merging it
 corrupts table and predictions. The Hin/Rück leg logic (`|H`/`|A`) and the schedule divider
-"Rückrunde" (flag `rueck` on matches) **remain dormant** in `template.html`. Re-enable the merge
-in `generateLeague` (`scraper-ts/src/generate.ts`) once fupa's Rückrunde data is trustworthy.
+"Rückrunde" (flag `rueck` on matches) **remain dormant** in `src/template.html`. Re-enable the merge
+in `generateLeague` (`src/scraper/generate.ts`) once fupa's Rückrunde data is trustworthy.
 
 ## Data model (one league object per `leagues[]` entry, inside `AUTO:leagues`)
 - `meta`   – season, updated (= scrape date), fupa (header link).
@@ -136,16 +135,16 @@ in `generateLeague` (`scraper-ts/src/generate.ts`) once fupa's Rückrunde data i
   estimates calm and sharpens with more data.
 - Home advantage is estimated from data (fallback homeAdvFallback).
 - "Expected result" is shown in home:away order (matching the header and the played score).
-- The shipped model (vanilla JS in `template.html`) mirrors the `adj-negbinom` adapter. Alternatives
+- The shipped model (vanilla JS in `src/template.html`) mirrors the `adj-negbinom` adapter. Alternatives
   (plain Poisson, Dixon-Coles, time-weighting, baselines) live as **switchable adapters** in
-  `scraper-ts/src/models/` (`PredictionModel` = `key`/`label`/`fit`, registry `MODELS`) and are
+  `src/scraper/models/` (`PredictionModel` = `key`/`label`/`fit`, registry `MODELS`) and are
   compared by `make backtest` (walk-forward, RPS/Brier/LogLoss vs baselines). Port a winner into
-  `template.html` only once the backtest confirms it over more matches.
-- A **parity test** (`scraper-ts/src/frontend-parity.test.ts`) extracts the shipped `computeRatings`/
-  `predict` from `template.html` and asserts they match the TS `adj-poisson` adapter numerically —
+  `src/template.html` only once the backtest confirms it over more matches.
+- A **parity test** (`src/scraper/frontend-parity.test.ts`) extracts the shipped `computeRatings`/
+  `predict` from `src/template.html` and asserts they match the TS `adj-poisson` adapter numerically —
   so "analysed" and "shipped" can't silently drift. When you deliberately change the shipped model,
   update that test to compare against the new model.
-- **Validation & possible better models: see `TODO.md` (WP2/WP3).**
+- **Validation & possible better models: see `docs/TODO.md` (WP2/WP3).**
 
 ## Map
 Self-drawn inline SVG (district polygons + projected markers) — published artifacts run under a
@@ -162,7 +161,7 @@ Schedule box: on desktop the same height as the map (next game centered, scrolla
 full height. Table rows are fully clickable → team sheet.
 
 ## Weekly maintenance
-1. `make update` – scrape (fussball.de + fupa) + rebuild `index.html`. (= `scrape-ts` then `build`.)
+1. `make update` – scrape (fussball.de + fupa) + rebuild `dist/index.html`. (= `scrape-ts` then `build`.)
 2. `make check` – lint + typecheck + tests + build; optionally `make e2e`.
 3. Check the diff, then publish to the same artifact URL.
 Hand-editing is normally unnecessary — only a `leagues[]` entry for a new team, a `venueNames`
@@ -170,6 +169,6 @@ entry for an ugly fupa venue name, or a `nameToKey` entry for an unmatched oppon
 
 ## Open items
 - **Rückrunde**: disabled in the scraper because fupa's data is currently unusable (see above).
-- **Data validation & model research**: tracked in `TODO.md` (cross-source check, backtest, better model).
-- Optional: generate a typed client from `scraper/openapi.yaml`.
+- **Data validation & model research**: tracked in `docs/TODO.md` (cross-source check, backtest, better model).
+- Optional: generate a typed client from `src/scraper/openapi.yaml`.
 - Watch: the fupa API is unofficial/undocumented; adjust the scraper if its shape changes.
