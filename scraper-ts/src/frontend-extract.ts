@@ -46,9 +46,11 @@ export type EmporView = {
   games: number;
   emHome: boolean;
 };
+export type StandingRow = { team: string; sp: number; g: number; u: number; v: number; gf: number; ga: number };
 export interface FrontendModel {
   predict(home: string, away: string): Prediction;
   emporView(m: { home: string; away: string; score?: [number, number] | null }): EmporView;
+  computeStandings(): StandingRow[];
 }
 
 const MODEL_FNS = [
@@ -57,6 +59,8 @@ const MODEL_FNS = [
   "lgammaf",
   "nbin",
   "estimateDisp",
+  "computeStandings",
+  "standings",
   "tableRow",
   "leagueAvg",
   "allGames",
@@ -78,6 +82,11 @@ export function buildFrontendModel(
   const DATA = { table, results, matches: [] as unknown[] };
   const T: Record<string, object> = {};
   for (const t of teamKeys) T[t] = {};
-  const factory = new Function("DATA", "T", "CFG", `let RAT=null;\n${src}\nreturn { predict, emporView };`);
+  const factory = new Function(
+    "DATA",
+    "T",
+    "CFG",
+    `let RAT=null, STAND=null;\n${src}\nreturn { predict, emporView, computeStandings };`,
+  );
   return factory(DATA, T, cm) as FrontendModel;
 }

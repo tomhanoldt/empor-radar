@@ -46,6 +46,21 @@ describe(`frontend ⇄ TS model parity (${SHIPPED_MODEL_KEY})`, () => {
   });
 });
 
+describe("computeStandings (shipped) == TS buildTable", () => {
+  const fe = buildFrontendModel(html, games, keys, cm);
+  test("identical rows in identical order", () => {
+    const ts = buildTable(games, keys);
+    const client = fe.computeStandings();
+    expect(client.length).toBe(ts.length);
+    for (let i = 0; i < ts.length; i++) {
+      const c = client[i]!;
+      const t = ts[i]!;
+      expect(c.team).toBe(t.team);
+      expect([c.sp, c.g, c.u, c.v, c.gf, c.ga]).toEqual([t.sp, t.g, t.u, t.v, t.gf, t.ga]);
+    }
+  });
+});
+
 describe("emporView (shipped) keeps home:away order", () => {
   // Datensatz mit "empor": ein Heim- und ein Auswärtsspiel.
   const eg: PlayedGame[] = [

@@ -1527,7 +1527,7 @@ const DISTRICTS = __DISTRICTS__;
 const $ = (s,r=document)=>r.querySelector(s);
 const el=(t,c,h)=>{const e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e;};
 /* Aktive Liga (D1/D2) – umschaltbar über den Titel; Zustand in localStorage. */
-let DATA, T, V, CFG, MATCHES, RAT=null, activeLeague="d2", selMatch=null, selVenue=null;
+let DATA, T, V, CFG, MATCHES, RAT=null, STAND=null, activeLeague="d2", selMatch=null, selVenue=null;
 function leagueAvailable(k){ const L=LEAGUES[k]; return !!(L && L.teams && Object.keys(L.teams).length); }
 function loadLeague(key){
   if(!leagueAvailable(key)){ const first=LEAGUES_LIST.find(l=>leagueAvailable(l.key)); if(!first) return; key=first.key; }
@@ -1535,7 +1535,7 @@ function loadLeague(key){
   T=DATA.teams; V=DATA.venues; CFG=DATA.config;
   for(const k in (DATA.logos||{})){ if(T[k]) T[k].logo=DATA.logos[k]; }
   for(const k in (DATA.links||{})){ if(T[k]) T[k].fupa=DATA.links[k]; }
-  MATCHES=decorateMatches(); RAT=computeRatings(); selMatch=null; selVenue=null;
+  STAND=null; MATCHES=decorateMatches(); RAT=computeRatings(); selMatch=null; selVenue=null;
   loadMapState(); // Karten-Zoom/-Pan je Liga getrennt
 }
 const MONTH=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
@@ -1568,8 +1568,8 @@ function estimateDisp(G){
   if(m<=0||v<=m) return null;
   return m*m/(v-m);
 }
-function tableRow(key){return DATA.table.find(x=>x.team===key)||{sp:0,g:0,u:0,v:0,gf:0,ga:0};}
-function leagueAvg(){let g=0,goals=0;DATA.table.forEach(t=>{g+=t.sp;goals+=t.gf;});return g>0?goals/g:3;}
+function tableRow(key){return standings().find(x=>x.team===key)||{sp:0,g:0,u:0,v:0,gf:0,ga:0};}
+function leagueAvg(){let g=0,goals=0;standings().forEach(t=>{g+=t.sp;goals+=t.gf;});return g>0?goals/g:3;}
 
 /* Alle bekannten Einzel-Ergebnisse: übrige Liga-Spiele (results[]) + Empors gespielte (matches[]) */
 function allGames(){
@@ -1578,6 +1578,23 @@ function allGames(){
   DATA.matches.forEach(m=>{ if(m.score) g.push({home:m.home,away:m.away,hs:m.score[0],as:m.score[1]}); });
   return g;
 }
+/* Tabelle client-seitig aus allen gespielten Spielen berechnen (spiegelt scraper-ts buildTable) –
+   nichts mehr vorgeneriert. Gecacht in STAND, Reset bei loadLeague. */
+function computeStandings(){
+  const rows={}; Object.keys(T).forEach(t=>{rows[t]={team:t,sp:0,g:0,u:0,v:0,gf:0,ga:0};});
+  allGames().forEach(gm=>{
+    [[gm.home,gm.hs,gm.as],[gm.away,gm.as,gm.hs]].forEach(([k,gf,ga])=>{
+      const r=rows[k]; if(!r) return;
+      r.sp++; r.gf+=gf; r.ga+=ga;
+      if(gf>ga)r.g++; else if(gf===ga)r.u++; else r.v++;
+    });
+  });
+  return Object.values(rows).sort((a,b)=>{
+    const pa=a.g*3+a.u, pb=b.g*3+b.u;
+    return pb-pa || (b.gf-b.ga)-(a.gf-a.ga) || b.gf-a.gf || a.team.localeCompare(b.team);
+  });
+}
+function standings(){ return STAND||(STAND=computeStandings()); }
 /* Iterativ gelöste Angriffs-/Abwehrstärke, die berücksichtigt, GEGEN WEN gepunktet wurde.
    Ergebnis wird mit den reinen Tabellen-Toren gemischt, je nachdem wie viele Einzelspiele bekannt sind. */
 function computeRatings(){
@@ -2039,7 +2056,7 @@ function sortRows(rows){
   });
 }
 function renderTable(){
-  const base=DATA.table.map(t=>({...t,gd:t.gf-t.ga,pts:t.g*3+t.u}));
+  const base=standings().map(t=>({...t,gd:t.gf-t.ga,pts:t.g*3+t.u}));
   // Echter Tabellenrang (immer nach Punkten) – die #-Spalte zeigt IHN, egal wie sortiert wird.
   const rank=new Map([...base].sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf).map((t,i)=>[t.team,i+1]));
   const rows=sortRows(base);
@@ -2083,12 +2100,12 @@ function teamForm(key){
 /* --- Generierte Team-Notiz + Kennzahlen (aus den fupa-Daten, nie veraltet) --- */
 const fmt1 = x => (Math.round((x||0)*10)/10).toString().replace(".",",");
 function teamRank(key){
-  const r=[...DATA.table].map(x=>({...x,pts:x.g*3+x.u,gd:x.gf-x.ga}))
+  const r=[...standings()].map(x=>({...x,pts:x.g*3+x.u,gd:x.gf-x.ga}))
     .sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf);
   return {pos:r.findIndex(x=>x.team===key)+1, n:r.length};
 }
 function leagueSuper(){
-  const t=DATA.table.filter(x=>x.sp>0);
+  const t=standings().filter(x=>x.sp>0);
   if(!t.length) return {maxGf:0,minGa:0,maxGa:0};
   return {maxGf:Math.max(...t.map(x=>x.gf)), minGa:Math.min(...t.map(x=>x.ga)), maxGa:Math.max(...t.map(x=>x.ga))};
 }
@@ -2169,9 +2186,9 @@ function homeVenueBlock(key){
     +`<div class="kv"><span>Platz</span><b>${venueLink(slug)}</b></div>`;
 }
 function openTeam(key){
-  const t=DATA.table.find(x=>x.team===key)||{sp:0,g:0,u:0,v:0,gf:0,ga:0};
+  const t=standings().find(x=>x.team===key)||{sp:0,g:0,u:0,v:0,gf:0,ga:0};
   const meta=T[key];
-  const pos=[...DATA.table].map(x=>({...x,pts:x.g*3+x.u,gd:x.gf-x.ga})).sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf).findIndex(x=>x.team===key)+1;
+  const pos=[...standings()].map(x=>({...x,pts:x.g*3+x.u,gd:x.gf-x.ga})).sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf).findIndex(x=>x.team===key)+1;
   const form=teamForm(key);
   // nächstes Empor-Duell gegen dieses Team
   const duel = key==="empor"?null:MATCHES.filter(m=>(m.home===key||m.away===key)).sort((a,b)=>a.dt-b.dt).find(m=>!m.score) || MATCHES.filter(m=>(m.home===key||m.away===key)).sort((a,b)=>a.dt-b.dt)[0];

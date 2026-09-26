@@ -82,8 +82,8 @@ export interface TableRow {
   sp: number; g: number; u: number; v: number; gf: number; ga: number;
 }
 
-/** Ergebnis eines übrigen Liga-Spiels (ohne Empor) – fürs Modell. */
-export interface ResultGame { home: TeamKey; away: TeamKey; hs: number; as: number; }
+/** Ergebnis eines übrigen Liga-Spiels (ohne Empor) – fürs Modell UND den Ligaspiele-Browser. */
+export interface ResultGame { home: TeamKey; away: TeamKey; hs: number; as: number; date: string }
 
 /** Künftige Ansetzung der übrigen Teams – nur fürs Popover. */
 export interface Fixture { home: TeamKey; away: TeamKey; date: string; }
@@ -100,7 +100,7 @@ export interface LeagueData {
   teams: Record<TeamKey, Team>;
   venues: Record<string, Venue>;
   teamVenues: Record<TeamKey, string>; // Team -> Heim-Venue-Slug (fürs Popover)
-  table: TableRow[];
+  // table[] entfällt bewusst: die Tabelle wird client-seitig aus results[]+matches[] berechnet.
   matches: Match[];
   results: ResultGame[];
   fixtures: Fixture[];

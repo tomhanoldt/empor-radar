@@ -16,7 +16,6 @@ import type {
 } from "./types.ts";
 import type { FupaAdapter } from "./adapters/fupa.ts";
 import type { FussballAdapter } from "./adapters/fussball.ts";
-import { buildTable, type PlayedGame } from "./models/index.ts";
 import { Geocoder } from "./geocode.ts";
 
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -176,10 +175,10 @@ export async function generateLeague(
   }
   matches.sort((a, b) => a.date.localeCompare(b.date));
 
-  // Ergebnisse der übrigen Teams: PRIMÄR frisch von fussball.de (DFB, kein fupa-Verzug),
-  // fupa nur als Sicherheitsnetz, falls fussball nichts liefert.
+  // Ergebnisse der übrigen Teams (mit Datum, fürs Modell + Ligaspiele-Browser): PRIMÄR frisch von
+  // fussball.de (DFB, kein fupa-Verzug), fupa nur als Sicherheitsnetz, falls fussball nichts liefert.
+  // Die Tabelle wird NICHT mehr hier gebaut – der Client berechnet sie aus results[]+matches[].
   const results: ResultGame[] = [];
-  const played: PlayedGame[] = [];
   const fresh = await fussball.fetchLeagueResults(lg.fussballTeamId, leagueLabel);
   for (const r of fresh) {
     const home = matchKeyByName(r.homeName, lg.nameToKey ?? {}, nameOf);
@@ -187,8 +186,7 @@ export async function generateLeague(
     if (!home || !away || home === empor || away === empor) continue; // Empor kommt aus matches[]
     if (!(home in teams) || !(away in teams)) continue;
     if (r.date && r.date > today) continue;
-    results.push({ home, away, hs: r.score[0], as: r.score[1] });
-    played.push({ home, away, hg: r.score[0], ag: r.score[1] });
+    results.push({ home, away, hs: r.score[0], as: r.score[1], date: r.date });
   }
   if (results.length === 0) {
     console.warn(`  ! ${lg.key}: fussball-Ergebnisse leer -> Fallback fupa`);
@@ -197,14 +195,9 @@ export async function generateLeague(
       if (g.home === empor || g.away === empor) continue;
       if (g.date && g.date > today) continue;
       if (!(g.home in teams) || !(g.away in teams)) continue;
-      results.push({ home: g.home, away: g.away, hs: g.homeGoals, as: g.awayGoals });
-      played.push({ home: g.home, away: g.away, hg: g.homeGoals, ag: g.awayGoals });
+      results.push({ home: g.home, away: g.away, hs: g.homeGoals, as: g.awayGoals, date: g.date });
     }
   }
-  for (const m of matches) {
-    if (m.score) played.push({ home: m.home, away: m.away, hg: m.score[0], ag: m.score[1] });
-  }
-  const table = buildTable(played, teamKeys);
 
   // Künftige Ansetzungen der übrigen Teams (fupa PRE, ohne Empor) – nur fürs Popover.
   const fixSeen = new Set<string>();
@@ -231,7 +224,6 @@ export async function generateLeague(
     teams,
     venues,
     teamVenues,
-    table,
     matches,
     results,
     fixtures,
