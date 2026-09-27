@@ -1,6 +1,6 @@
 import { test, expect, describe } from "bun:test";
-import { deriveLabels, matchKeyByName, dedupLegs, splitLeagueGames, type KeyedGame } from "./generate.ts";
-import type { TeamKey, RawLeagueGame } from "../types.ts";
+import { deriveLabels, matchKeyByName, dedupLegs, splitLeagueGames, crossCheckTable, type KeyedGame } from "./generate.ts";
+import type { TeamKey, RawLeagueGame, ResultGame, Match, Team, OfficialStanding } from "../types.ts";
 
 describe("deriveLabels", () => {
   test("derives leagueLabel + kicker from a competition name", () => {
@@ -147,5 +147,44 @@ describe("splitLeagueGames", () => {
     const { results, fixtures } = splitLeagueGames([played, upcoming], ctx);
     expect(results[0]!.url).toBe("https://www.fussball.de/spiel/-/spiel/SP1");
     expect(fixtures[0]!.url).toBe("https://www.fussball.de/spiel/-/spiel/SP2");
+  });
+});
+
+describe("crossCheckTable", () => {
+  const nameOf = new Map<TeamKey, string>([
+    ["empor", "SV Empor Berlin"],
+    ["pandas", "Berlin Pandas"],
+    ["pfeffer", "Pfeffersport"],
+  ]);
+  const teams: Record<TeamKey, Team> = {
+    empor: { name: "SV Empor Berlin", short: "EMP", color: "#1" },
+    pandas: { name: "Berlin Pandas", short: "PAN", color: "#2" },
+    pfeffer: { name: "Pfeffersport", short: "PFE", color: "#3" },
+  };
+  // Empor 3:0 Pfeffer (Empor 3 Pkt), Pandas 1:1 Pfeffer (je 1 Pkt).
+  const matches: Match[] = [{ date: "2026-09-20", time: "", home: "empor", away: "pfeffer", venue: null, score: [3, 0], st: null, url: "" }];
+  const results: ResultGame[] = [{ home: "pandas", away: "pfeffer", hs: 1, as: 1, date: "2026-09-20" }];
+  const call = (official: OfficialStanding[] | null) => crossCheckTable(official, results, matches, teams, {}, nameOf, "2026-09-27");
+
+  test("no warning when computed points match the official table", () => {
+    const official = [
+      { rank: 1, name: "SV Empor Berlin", points: 3 },
+      { rank: 2, name: "Berlin Pandas", points: 1 },
+      { rank: 3, name: "Pfeffersport", points: 1 },
+    ];
+    expect(call(official)).toBeUndefined();
+  });
+  test("warns and names the team when points differ", () => {
+    const official = [{ rank: 1, name: "SV Empor Berlin", points: 6 }]; // wir: 3
+    const msg = call(official)!;
+    expect(msg).toContain("fussball.de");
+    expect(msg).toContain("EMP 3≠6");
+  });
+  test("no warning when the official table is null or empty", () => {
+    expect(call(null)).toBeUndefined();
+    expect(call([])).toBeUndefined();
+  });
+  test("skips official rows that cannot be mapped to a team (no false alarm)", () => {
+    expect(call([{ rank: 1, name: "Hertha BSC", points: 99 }])).toBeUndefined();
   });
 });

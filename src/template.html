@@ -231,6 +231,11 @@ svg.map.draggable:active{cursor:grabbing}
 
 /* ---------- table ---------- */
 .tablewrap{margin-top:18px}
+/* Cross-Source-Datenhinweis: dezentes Warn-Icon am Tabellen-Header + einblendbare Notiz */
+.warnbtn{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:6px;width:24px;height:24px;padding:0;border:0;border-radius:7px;background:var(--next-soft);color:var(--next-ink);cursor:pointer}
+.warnbtn:hover{filter:brightness(.97)}
+.warnbtn .ic{width:15px;height:15px}
+.warn-note{margin:0 16px 4px;padding:9px 12px;border-radius:10px;background:var(--next-soft);border:1px solid var(--next);color:var(--next-ink);font:500 12.5px Inter,sans-serif}
 table.tab{width:100%;border-collapse:collapse;font-size:13.5px}
 table.tab th,table.tab td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
 table.tab th{font:600 11.5px Inter;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0;background:var(--surface)}
@@ -448,7 +453,8 @@ details.explain .ex b{color:var(--ink)}
 
   <section data-sec="tabelle" class="tablewrap">
     <div class="panel">
-      <div class="ph"><h2>Tabelle</h2><span class="hint">Zeile antippen für Team-Details</span></div>
+      <div class="ph"><h2>Tabelle <button id="tblWarn" class="warnbtn" hidden aria-label="Datenhinweis"></button></h2><span class="hint">Zeile antippen für Team-Details</span></div>
+      <div id="tblWarnNote" class="warn-note" hidden></div>
       <div class="tbl-scroll">
         <table class="tab" id="tab"></table>
       </div>
@@ -1432,6 +1438,14 @@ const GENERATED_LEAGUES = [
   ],
   "results": [
    {
+    "home": "berlin-pandas",
+    "away": "pfeffersport",
+    "hs": 5,
+    "as": 3,
+    "date": "2026-09-21",
+    "url": "https://www.fussball.de/spiel/-/spiel/031G0ELR3K000000VS5489BTVVG7L386"
+   },
+   {
     "home": "pfeffersport",
     "away": "sv-blau-gelb-berlin",
     "hs": 2,
@@ -2000,7 +2014,8 @@ const ICON={
   theme:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor" stroke="none"/>',
   check:'<path d="M4 12.5 9 17.5 20 6.5"/>',
   swap:'<path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="M17 20l4-4-4-4"/><path d="M21 16H8"/>',
-  ext:'<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M17 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h6"/>'
+  ext:'<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M17 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h6"/>',
+  warn:'<path d="M12 3.2 2.2 20.2h19.6L12 3.2Z"/><path d="M12 9.6v4.6"/><circle cx="12" cy="17.4" r=".9" fill="currentColor" stroke="none"/>'
 };
 function ic(n,s){s=s||16;return `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;}
 // Externer Link (fussball.de) – nur wenn URL vorhanden.
@@ -2353,7 +2368,15 @@ function sortRows(rows){
     return d*(av-bv) || (b.pts-a.pts) || (b.gd-a.gd) || (b.gf-a.gf); // Gleichstand: Tabellenreihenfolge
   });
 }
+// Cross-Source-Datenhinweis (meta.dataWarning): Warn-Icon + einblendbare Notiz je Liga.
+function renderTblWarn(){
+  const btn=$("#tblWarn"), note=$("#tblWarnNote"); if(!btn) return;
+  const msg=DATA&&DATA.meta&&DATA.meta.dataWarning;
+  if(msg){ btn.hidden=false; btn.innerHTML=ic('warn',15); btn.title=msg; note.textContent=msg; }
+  else { btn.hidden=true; note.hidden=true; }
+}
 function renderTable(){
+  renderTblWarn();
   const base=standings().map(t=>({...t,gd:t.gf-t.ga,pts:t.g*3+t.u}));
   // Echter Tabellenrang (immer nach Punkten) – die #-Spalte zeigt IHN, egal wie sortiert wird.
   const rank=new Map([...base].sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf).map((t,i)=>[t.team,i+1]));
@@ -2737,6 +2760,7 @@ $("#seg").addEventListener("click",e=>{ if(e.target.dataset.go) showSec(e.target
 $("#lgMount").addEventListener("click",e=>{ const r=e.target.closest(".lg-row"); if(r&&LGGAMES[+r.dataset.i]) openMatchDetail(LGGAMES[+r.dataset.i]); });
 $("#lgFilter").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; LGFILTER=b.dataset.f; $("#lgFilter").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); renderLeagueGames(); });
 $("#lgSearch").addEventListener("input",e=>{ LGQUERY=e.target.value; renderLeagueGames(); });
+$("#tblWarn").addEventListener("click",()=>{ const n=$("#tblWarnNote"); n.hidden=!n.hidden; });
 function applyTheme(v){ if(v==="dark"||v==="light") document.documentElement.setAttribute("data-theme",v); else document.documentElement.removeAttribute("data-theme"); }
 (function initTheme(){ try{ const v=localStorage.getItem("empor-theme"); if(v) applyTheme(v); }catch(e){} })();
 $("#themeBtn").addEventListener("click",()=>{

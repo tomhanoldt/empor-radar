@@ -1,5 +1,5 @@
 import { test, expect, describe } from "bun:test";
-import { parseMatchplan, parseMatchplanGames, extractTeamIds, parseScore, parseLocation, cleanVenueName, parseTeamLinks, spielUrl } from "./fussball.ts";
+import { parseMatchplan, parseMatchplanGames, extractTeamIds, parseScore, parseLocation, cleanVenueName, parseTeamLinks, spielUrl, parseStandings } from "./fussball.ts";
 
 const html = `
 <div data-obfuscation="FontXYZ">
@@ -136,5 +136,24 @@ describe("parseTeamLinks", () => {
 describe("spielUrl", () => {
   test("builds the fussball.de match detail URL from a Spiel-ID", () => {
     expect(spielUrl("02XABC")).toBe("https://www.fussball.de/spiel/-/spiel/02XABC");
+  });
+});
+
+describe("parseStandings", () => {
+  const html = `
+    <tr><td class="column-icon"></td><td class="column-rank">1.</td>
+      <td class="column-club"><span class="club-name">SV Empor Berlin</span></td>
+      <td class="column-points">12</td></tr>
+    <tr><td class="column-icon"></td><td class="column-rank">2.</td>
+      <td class="column-club"><span class="club-name">Borussia Pankow</span></td>
+      <td class="column-points">7</td></tr>`;
+  test("parses rank / club / points per row", () => {
+    expect(parseStandings(html)).toEqual([
+      { rank: 1, name: "SV Empor Berlin", points: 12 },
+      { rank: 2, name: "Borussia Pankow", points: 7 },
+    ]);
+  });
+  test("empty when there is no table", () => {
+    expect(parseStandings("<div>keine Tabelle</div>")).toEqual([]);
   });
 });

@@ -55,7 +55,7 @@ the log); run `make import-logos` once when a new club appears.
   Tabelle, **Ligaspiele**), the client-side standings, the general match detail, the map, the design.
 - **[prediction-model.md](docs/prediction-model.md)** — the NegBinom model, the two implementations
   kept in sync by the parity test, the adapters and the backtest.
-- **[TODO.md](docs/TODO.md)** — open work (model research, cross-source check, static deployment).
+- **[TODO.md](docs/TODO.md)** — open work (model research, Rückrunde, static deployment).
 
 ## Layout at a glance
 

@@ -12,6 +12,7 @@ import type {
   Venue,
   MatchVenue,
   RawLeagueGame,
+  OfficialStanding,
   TeamKey,
   CompetitionMeta,
 } from "../types.ts";
@@ -121,6 +122,47 @@ export function splitLeagueGames(
     }
   }
   return { results, fixtures };
+}
+
+/**
+ * Rein: vergleicht die aus results[]+matches[] berechneten Punkte je Team mit der offiziellen
+ * fussball.de-Tabelle. Gibt eine kurze Warn-Meldung zurück, wenn Punkte abweichen – sonst undefined.
+ * Nicht zuordenbare offizielle Zeilen werden übersprungen (kein Fehlalarm).
+ */
+export function crossCheckTable(
+  official: OfficialStanding[] | null,
+  results: ResultGame[],
+  matches: Match[],
+  teams: Record<TeamKey, Team>,
+  nameToKey: Record<string, string>,
+  nameOf: Map<TeamKey, string>,
+  today: string,
+): string | undefined {
+  if (!official || official.length === 0) return undefined;
+  const pts = new Map<TeamKey, number>();
+  const add1 = (k: TeamKey, gf: number, ga: number): void => {
+    if (!(k in teams)) return;
+    pts.set(k, (pts.get(k) ?? 0) + (gf > ga ? 3 : gf === ga ? 1 : 0));
+  };
+  for (const r of results) {
+    add1(r.home, r.hs, r.as);
+    add1(r.away, r.as, r.hs);
+  }
+  for (const m of matches)
+    if (m.score) {
+      add1(m.home, m.score[0], m.score[1]);
+      add1(m.away, m.score[1], m.score[0]);
+    }
+  const diffs: string[] = [];
+  for (const o of official) {
+    const key = matchKeyByName(o.name, nameToKey, nameOf);
+    if (!key) continue; // nicht zuordenbar -> kein Fehlalarm
+    const ours = pts.get(key) ?? 0;
+    if (ours !== o.points) diffs.push(`${teams[key]?.short ?? key} ${ours}≠${o.points}`);
+  }
+  if (diffs.length === 0) return undefined;
+  const shown = diffs.slice(0, 3).join(", ") + (diffs.length > 3 ? " u.a." : "");
+  return `Berechnete Tabelle weicht von fussball.de ab (${shown}). Stand ${today}.`;
 }
 
 export async function generateLeague(
@@ -265,13 +307,25 @@ export async function generateLeague(
   }
   fixtures.sort((a, b) => a.date.localeCompare(b.date) || a.home.localeCompare(b.home));
 
+  // Cross-Source-Check (WP1): berechnete Punkte gegen die offizielle fussball.de-Tabelle. Beide
+  // Quellen sind fussball.de – eine Abweichung deutet auf einen Fehler beim Ergebnis-Parsen
+  // (Font-Decode/Namens-Zuordnung/Dedup) hin. Soft-Flag (meta.dataWarning), kein Build-Abbruch.
+  const dataWarning = fussball.fetchTable
+    ? crossCheckTable(await fussball.fetchTable(lg.fussballTeamId), results, matches, teams, lg.nameToKey ?? {}, nameOf, today)
+    : undefined;
+  const leagueMeta: LeagueData["meta"] = { updated: today, season: cfg.season, fupa: `https://www.fupa.net/league/${slug}` };
+  if (dataWarning) {
+    leagueMeta.dataWarning = dataWarning;
+    console.warn(`  ! ${lg.key}: ${dataWarning}`);
+  }
+
   return {
     ready: true,
     key: lg.key,
     switchLabel: lg.switchLabel,
     title,
     kicker,
-    meta: { updated: today, season: cfg.season, fupa: `https://www.fupa.net/league/${slug}` },
+    meta: leagueMeta,
     config: cfg.modelConfig,
     teams,
     venues,

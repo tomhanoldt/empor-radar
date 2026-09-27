@@ -99,11 +99,18 @@ Real incident: the fupa "rueckrunde" competition once served **fake results** (b
 - Fetch **only the configured (Hinrunde) competition** — the bad source is structurally excluded.
 - **Unknown teams** (foreign clubSlugs) are ignored.
 - **Reject "played" games dated in the future** (impossible → bad data).
+- **Rescheduled games** are deduped **preferring the scored entry**: a moved game appears twice in
+  the matchplan under one `spielId` — an empty pointer at the old date and the real result at the
+  new date. First-wins would keep the empty one and lose the result (`fetchLeagueGames`).
 
-Still not guaranteed: a plausible-but-wrong fupa result would pass. A second-source cross-check
-against the fussball.de table is planned (see [TODO.md](TODO.md)). fupa has no standings endpoint
-(all 404), so there is no official table to diff against automatically — the table is computed
-(client-side now, see [frontend.md](frontend.md)).
+**Cross-source table check (WP1, implemented).** After building `results[]`, `generateLeague` fetches
+the **official fussball.de standings** (`fetchTable` → the team page's `ajax.team.table` widget,
+rank/club/points, not obfuscated) and compares each team's computed points to it (`crossCheckTable`).
+Both sources are fussball.de, so a mismatch points at a parsing bug (font-decode, name-mapping,
+dedup). On a discrepancy it **soft-flags** `meta.dataWarning` (a short note) — no build abort — which
+the UI surfaces as a discreet warning icon + note on the table header (see [frontend.md](frontend.md)).
+Unmappable official rows are skipped (no false alarm). (This check caught the rescheduled-game dedup
+bug above.) fupa has no standings endpoint (all 404), so fussball.de is the only second source.
 
 ## Rückrunde (second half) — disabled
 

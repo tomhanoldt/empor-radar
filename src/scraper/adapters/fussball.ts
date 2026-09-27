@@ -4,7 +4,7 @@
 // Reine Parser (parseMatchplanGames/parseMatchplan/parseScore/parseLocation/cleanVenueName/
 // extractTeamIds) sind ohne Netz testbar.
 
-import type { ScheduleAdapter, RawScheduleGame, RawLeagueGame, RawTeamLink, MatchVenue, ScraperConfig } from "../types.ts";
+import type { ScheduleAdapter, RawScheduleGame, RawLeagueGame, RawTeamLink, OfficialStanding, MatchVenue, ScraperConfig } from "../types.ts";
 import { getText, sleep } from "../io/http.ts";
 import { FontDecoder } from "../io/fontdecode.ts";
 
@@ -136,6 +136,17 @@ export function parseTeamLinks(html: string): RawTeamLink[] {
   return out;
 }
 
+/**
+ * Rein: liest die offizielle fussball.de-Tabelle (Zweitquelle). Jede Zeile hat Rang, Vereinsname
+ * und Punkte (Widget ist NICHT font-obfuskiert). Reihenfolge der Spalten: rank, club, points.
+ */
+export function parseStandings(html: string): OfficialStanding[] {
+  const out: OfficialStanding[] = [];
+  const re = /class="column-rank[^"]*"[^>]*>\s*(\d+)[.\s]*<[\s\S]*?class="club-name">\s*([^<]+?)\s*<[\s\S]*?class="column-points[^"]*"[^>]*>\s*(\d+)\s*</g;
+  for (const m of html.matchAll(re)) out.push({ rank: Number(m[1]), name: m[2]!.trim(), points: Number(m[3]) });
+  return out;
+}
+
 export class FussballAdapter implements ScheduleAdapter {
   private readonly dec: FontDecoder;
   private readonly mpCache = new Map<string, Promise<string>>(); // Matchplan je Team-ID nur einmal holen
@@ -163,6 +174,24 @@ export class FussballAdapter implements ScheduleAdapter {
   /** fussball.de-Teamseiten der Liga (aus Empors Matchplan – dort sind alle Gegner + Empor verlinkt). */
   async fetchTeamLinks(seedTeamId: string): Promise<RawTeamLink[]> {
     return parseTeamLinks(await this.matchplanHtml(seedTeamId));
+  }
+
+  /**
+   * Offizielle fussball.de-Tabelle der Liga: Empors Teamseite verlinkt das Tabellen-Widget
+   * (ajax.team.table mit Staffel-ID). null, wenn die Kette (Teamseite -> Tabellen-URL) nicht auflösbar ist.
+   */
+  async fetchTable(seedTeamId: string): Promise<OfficialStanding[] | null> {
+    try {
+      const own = parseTeamLinks(await this.matchplanHtml(seedTeamId)).find((l) => l.url.includes(seedTeamId));
+      if (!own) return null;
+      const page = await getText(own.url, this.cfg.userAgent);
+      const tableUrl = page.match(/https:\/\/www\.fussball\.de\/ajax\.team\.table\/-\/[^"'\s<]+/)?.[0];
+      if (!tableUrl) return null;
+      const rows = parseStandings(await getText(tableUrl, this.cfg.userAgent, { "X-Requested-With": "XMLHttpRequest" }));
+      return rows.length ? rows : null;
+    } catch {
+      return null;
+    }
   }
 
   private async fetchVenue(spielId: string): Promise<MatchVenue | null> {
@@ -211,8 +240,13 @@ export class FussballAdapter implements ScheduleAdapter {
       if (!html) continue;
       const { font, games } = parseMatchplanGames(html, leagueLabel);
       for (const g of games) {
-        if (!g.spielId || bySpiel.has(g.spielId)) continue;
+        if (!g.spielId) continue;
         const score = parseScore(await this.dec.decode(font, g.scoreCell));
+        // Dedup je Spiel-ID, aber das Spiel MIT Ergebnis bevorzugen: verlegte Spiele stehen doppelt –
+        // einmal am alten Termin als Verlegungs-Zeiger OHNE Ergebnis, einmal am neuen Termin MIT
+        // Ergebnis. First-wins würde sonst das leere behalten und den echten Score verlieren.
+        const prev = bySpiel.get(g.spielId);
+        if (prev && !(score && !prev.score)) continue;
         bySpiel.set(g.spielId, { date: g.date, time: g.time, homeName: g.homeName, awayName: g.awayName, score, spielId: g.spielId });
       }
     }

@@ -95,7 +95,7 @@ export interface LeagueData {
   switchLabel: string;
   title: string;
   kicker: string;
-  meta: { updated: string; season: string; fupa: string };
+  meta: { updated: string; season: string; fupa: string; dataWarning?: string };
   config: ModelConfig;
   teams: Record<TeamKey, Team>;
   venues: Record<string, Venue>;
@@ -185,6 +185,9 @@ export interface RawLeagueGame {
 /** Team-Name (roh) -> fussball.de-Teamseite (aus dem Matchplan-Widget). */
 export interface RawTeamLink { name: string; url: string; }
 
+/** Eine Zeile der offiziellen fussball.de-Tabelle (Zweitquelle für den Cross-Check). */
+export interface OfficialStanding { rank: number; name: string; points: number; }
+
 /** Quelle für den vollständigen, aktuellen Empor-Spielplan – heute: fussball.de.
  *  Implementierungen: Matchplan-Widget (+Font-Decode) | Playwright | api-fussball.de. */
 export interface ScheduleAdapter {
@@ -194,6 +197,6 @@ export interface ScheduleAdapter {
   fetchLeagueGames?(seedTeamId: string, leagueLabel: string): Promise<RawLeagueGame[]>;
   /** fussball.de-Teamseiten der Liga (Name -> URL) aus dem Seed-Matchplan. */
   fetchTeamLinks?(seedTeamId: string): Promise<RawTeamLink[]>;
-  /** Optional: offizielle Tabelle als unabhängiger Cross-Check (WP1). */
-  fetchTable?(teamId: string): Promise<TableRow[] | null>;
+  /** Offizielle fussball.de-Tabelle (Rang/Name/Punkte) als unabhängiger Cross-Check (WP1). */
+  fetchTable?(seedTeamId: string): Promise<OfficialStanding[] | null>;
 }

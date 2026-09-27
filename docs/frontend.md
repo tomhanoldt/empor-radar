@@ -43,7 +43,10 @@ mobile.
 + played `matches[]`, mirroring the TS `buildTable` (guarded by a parity test — see
 [prediction-model.md](prediction-model.md#parity-test)). It is cached (`STAND`, reset in
 `loadLeague`). Rows are fully clickable → team sheet (`openTeam`), which shows the team's
-"Heimspielort" (from `teamVenues`/`venues`) with a Google-Maps link.
+"Heimspielort" (from `teamVenues`/`venues`) with a Google-Maps link. When the scraper's
+cross-source check set `meta.dataWarning` (see [scraper.md](scraper.md#data-integrity--why-the-guards-exist)),
+a discreet amber warning icon appears next to the "Tabelle" heading (hover = tooltip, tap = reveals
+the note); otherwise it stays hidden (`renderTblWarn`).
 
 ### Ligaspiele (all league games + forecasts)
 `renderLeagueGames()` lists **every** league game — Empor's `matches[]` + other teams' `results[]`

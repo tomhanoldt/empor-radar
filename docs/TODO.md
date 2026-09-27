@@ -11,10 +11,9 @@ models (`make backtest [ARGS=key,…]`, adapters in `src/scraper/models/`). See
 - Bivariate Poisson (goal correlation) and hierarchical/Bayes (fit offline, embed only the ratings).
 
 ## Data integrity
-- **Cross-source check:** diff the computed table against the fussball.de table as a second source;
-  on a discrepancy **soft-flag** (`meta.dataWarning` + date) with a discreet UI hint, rather than
-  failing the build. See [scraper.md](scraper.md#data-integrity--why-the-guards-exist).
 - **Rückrunde:** re-enable in the scraper once fupa's second-half data is usable (logic is dormant).
+- (Done) Cross-source table check against the fussball.de standings — see
+  [scraper.md](scraper.md#data-integrity--why-the-guards-exist).
 
 ## Infrastructure
 - **Static deployment** (GitHub Pages): serve `dist/` + `public/` as a static site, so refreshing

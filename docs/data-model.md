@@ -22,7 +22,7 @@ in: `SCRAPED_LOGOS[clubSlug]` → `teams[clubSlug].logo`, and `links[clubSlug]` 
 
 | Field | What |
 | --- | --- |
-| `meta` | `season`, `updated` (= scrape date), `fupa` (header link). |
+| `meta` | `season`, `updated` (= scrape date), `fupa` (header link), and `dataWarning?` (set by the cross-source table check → table warning icon). |
 | `config` | Model knobs from the global `modelConfig`: `pseudoGames`, `iters`, `homeAdvFallback`, `maxGoals`. |
 | `teams` | Per team: `name`, `short`, `color`, `us:true` (Empor only). `logo` and `fupa` are merged in at runtime (see above). |
 | `venues` | `name`, `address` (for the Google-Maps route), `lat`, `lng` (marker). From fupa match detail + geocoding. |
