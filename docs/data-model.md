@@ -29,7 +29,7 @@ in: `SCRAPED_LOGOS[clubSlug]` → `teams[clubSlug].logo`, and `links[clubSlug]` 
 | `teamVenues` | Per team → its home-venue slug (for the team sheet's "Heimspielort"). |
 | `matches` | Empor's games: `date`, `time`, `home`, `away`, `venue`, `score`. Dates + per-match venue from fussball.de, results from fupa. |
 | `results` | Other leagues' games (without Empor): `{home, away, hs, as, date}` — feeds the model **and** the Ligaspiele browser. |
-| `fixtures` | Upcoming other-team games `{home, away, date}` (fupa `PRE`) — only for the team sheet's "upcoming opponents"; does **not** feed the model. |
+| `fixtures` | Upcoming other-team games `{home, away, date, time?}` (fussball.de, today-or-later; fupa `PRE` as fallback) — for the team sheet's "upcoming opponents" and the Ligaspiele browser; does **not** feed the model. |
 | `links` | fupa team pages, merged into `teams` at runtime. |
 
 Not present anymore (computed client-side instead):

@@ -10,7 +10,7 @@ fupa API + fussball.de ──scrape──▶ src/template.html ──build──
     venues, crests)               AUTO:logos injected)          __DISTRICTS__ filled)      team link stable)
 ```
 
-1. **Scrape** (`src/scraper/main.ts`, needs network): generate every league from the two data
+1. **Scrape** (`src/scraper/cli/main.ts`, needs network): generate every league from the two data
    sources and inject them into `src/template.html` — the leagues as a JSON array in the
    `AUTO:leagues` marker, the shared crest pool in `AUTO:logos`. See [scraper.md](scraper.md).
 2. **Build** (`src/build.ts`, no network): read `src/template.html`, replace the `__DISTRICTS__`
@@ -36,8 +36,9 @@ would remove the manual publish step) is deferred — the artifact CSP blocks it
 | `src/template.html` | **Editable source** — HTML + CSS + the JS engine + injected data. See [frontend.md](frontend.md). |
 | `src/build.ts` | Tiny Bun build: template + `districts.json` → `dist/index.html`. |
 | `src/serve.ts` | Bun static server for `make preview`. |
-| `src/scraper/` | The scraper (TypeScript/Bun), adapter-based. See [scraper.md](scraper.md). |
+| `src/scraper/` | The scraper (TypeScript/Bun), in thematic folders: `cli/`, `pipeline/`, `adapters/`, `io/`, `models/`. See [scraper.md](scraper.md). |
 | `src/scraper/models/` | Switchable prediction-model adapters + backtest. See [prediction-model.md](prediction-model.md). |
+| `scraper.config.json` | The scraper's config (league list + globals) — repo root, configuration not code. |
 | `src/e2e/` | Playwright browser tests against the built `dist/index.html`. |
 | `dist/index.html` | Build output — the published artifact (**gitignored**). |
 | `public/districts.json` | SVG-map polygons (injected at build). |

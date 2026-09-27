@@ -4,27 +4,25 @@
 `src/template.html`. It is TypeScript/Bun, adapter-based, and pure/offline except for the network
 calls in the adapters (all unit tests are network-free).
 
-Entry point: `main.ts` — generate every league in `config.json`, then inject. See
-[data-model.md](data-model.md) for the injected shapes and the markers.
+Entry point: `main.ts` — generate every league in `scraper.config.json` (repo root), then inject.
+See [data-model.md](data-model.md) for the injected shapes and the markers.
 
-    docker compose run --rm scrape-ts   # = bun run src/scraper/main.ts
+    docker compose run --rm scrape-ts   # = bun run src/scraper/cli/main.ts
 
-## Files
+## Files (thematic folders under `src/scraper/`)
 
-| File | Role |
+| Folder / file | Role |
 | --- | --- |
-| `main.ts` | Entry: generate all leagues → inject leagues (`AUTO:leagues`) + shared crest pool (`AUTO:logos`). |
-| `generate.ts` | Compose one league from both sources (`generateLeague`). |
-| `adapters/fupa.ts` | fupa API: structure, results, venues, crests, competition meta. |
-| `adapters/fussball.ts` | fussball.de: full schedule, per-match venue, fresh league-wide results (font-decoded). |
-| `geocode.ts` | OpenStreetMap Nominatim: venue address → lat/lng at scrape time. |
-| `logos.ts` · `import-logos.ts` | The club-crest store (see [Club crests](#club-crests)). |
-| `inject.ts` · `markers.ts` | Replace the `AUTO:*` marker blocks; guard the result. |
-| `models/` | Prediction-model adapters + backtest. See [prediction-model.md](prediction-model.md). |
-| `config.ts` · `config.json` | Load + validate config; the league list and globals. |
-| `openapi.yaml` | fupa endpoint reference (unofficial API). |
+| `cli/` | The runnable entrypoints: `main.ts` (generate all → inject), `backtest.ts`, `import-logos.ts`. |
+| `pipeline/` | Compose + patch: `generate.ts` (one league from both sources), `inject.ts` + `markers.ts` (the `AUTO:*` blocks), `logos.ts` (crest store, see [Club crests](#club-crests)). |
+| `adapters/` | External data sources: `fupa.ts`, `fussball.ts`, and `openapi.yaml` (fupa endpoint reference). |
+| `io/` | Low-level fetch/decode: `http.ts`, `geocode.ts` (Nominatim), `fontdecode.ts` (fussball's WOFF). |
+| `models/` | Prediction-model adapters, `metrics.ts` + backtest. See [prediction-model.md](prediction-model.md). |
+| `config.ts` · `types.ts` · `frontend-extract.ts` | Config load/validate, shared types, the parity-test harness (stay at the scraper root). |
 
-## Config-driven leagues (`config.json`)
+The config itself lives at the **repo root** as `scraper.config.json` (it is configuration, not code).
+
+## Config-driven leagues (`scraper.config.json`)
 
 Every league is fully generated and injected as one entry in the `AUTO:leagues` array.
 `src/template.html` builds `LEAGUES` and the title switcher from it.
@@ -51,15 +49,20 @@ key map. Global config keys: `apiBase`, `matchesPath`, `matchPath`, `fussballMat
 
 ## Data sources — one consistent basis per league
 
-- **fupa API** — schedule/results, **team home venue** (`/matches/{id}` → `venue.lat/long/street…`)
-  for the team sheet's "Heimspielort", competition metadata, and club crests (fetched by the
-  separate import task, see below). Goal counts here are **not** font-obfuscated.
+- **fupa API** — **team identity** (clubSlugs = keys, names, short), **club crests** (fetched by
+  the separate import task, see below), **competition metadata** (kicker/league labels), and each
+  **team's home venue** (`/matches/{id}` → `venue.lat/long/street…`) for the team sheet's
+  "Heimspielort". It is also a **fallback** for results/fixtures. This is the structural backbone —
+  team keys, names, crests, labels and home-venue coordinates all come from here.
 - **fussball.de** — the **complete** Empor schedule (matchplan widget) **and the per-match venue**
   (each match's detail page `/spiel/{id}` → `<a class="location">` name + address), re-fetched every
   scrape so venue/kickoff changes on **upcoming** games are picked up. Match scores here are
   **font-obfuscated** and decoded via the embedded WOFF (fontkit; digit glyphs named `zero`…`nine`).
-  Also **all other teams' fresh results** (`fetchLeagueResults`): Empor's matchplan links every
-  opponent's fussball team-id, so each team's matchplan is fetched and deduped by match-id.
+  Also **all other teams' games** (`fetchLeagueGames`): Empor's matchplan links every opponent's
+  fussball team-id, so each team's matchplan is fetched and deduped by match-id — played games (with
+  a decoded score) feed `results[]`, and future ones (no score, dated today-or-later) feed
+  `fixtures[]`. fussball's matchplans reach season-end, so fixtures have far more lead time than
+  fupa's short PRE list. Goal counts on fupa are **not** font-obfuscated (only fussball's are).
 - **Geocoding** (`geocode.ts`) — the fussball.de venue address → lat/lng via OpenStreetMap
   Nominatim, at scrape time (cached, ≤1 req/s). Coords are embedded; the shipped artifact never
   fetches.

@@ -19,4 +19,4 @@ models (`make backtest [ARGS=key,…]`, adapters in `src/scraper/models/`). See
 ## Infrastructure
 - **Static deployment** (GitHub Pages): serve `dist/` + `public/` as a static site, so refreshing
   the data no longer needs a manual artifact re-publish (blocked today only by the artifact CSP).
-- Optional: generate a typed client from `src/scraper/openapi.yaml`.
+- Optional: generate a typed client from `src/scraper/adapters/openapi.yaml`.

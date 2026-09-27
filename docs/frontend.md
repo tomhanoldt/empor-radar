@@ -52,9 +52,9 @@ mobile.
 
 Two rules make that transition correct:
 
-1. **Dedup** — fupa `fixtures` (PRE) are often stale: a game that already has a fussball.de result
-   still appears there as "upcoming". `leagueGamesList()` drops a fixture whose pairing already has a
-   result, so no game shows twice.
+1. **Dedup** — a game should never appear as both a result and a fixture. `leagueGamesList()` drops a
+   fixture whose pairing already has a result (guards against a stale fupa-fallback fixture or any
+   source overlap), so no game shows twice.
 2. **"Done" = result exists OR kickoff + `MATCH_DURATION_MIN` (80) is past** (`lgDone`); date-only
    games count as done once their day is over. The list is sorted **done-first, then upcoming**
    (each chronological), so the single marker is a clean cut even when a matchday has both finished

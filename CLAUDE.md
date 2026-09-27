@@ -59,8 +59,9 @@ the log); run `make import-logos` once when a new club appears.
 
 ## Layout at a glance
 
-`src/template.html` (editable source) · `src/build.ts` + `src/serve.ts` · `src/scraper/` (scraper +
-`models/`) · `src/e2e/` (Playwright) · `dist/index.html` (build output, gitignored) · `public/`
-(`districts.json`, `logos/` crest store) · one `package.json` / `bun.lock` / `tsconfig.json` /
-`biome.json` · `Makefile` / `docker-compose.yml` · `docs/`. Details in
+`src/template.html` (editable source) · `src/build.ts` + `src/serve.ts` · `src/scraper/` (scraper —
+`cli/` `pipeline/` `adapters/` `io/` `models/`) · `src/e2e/` (Playwright) · `dist/index.html` (build
+output, gitignored) · `public/` (`districts.json`, `logos/` crest store) · `scraper.config.json` ·
+one `package.json` / `bun.lock` / `tsconfig.json` / `biome.json` · `Makefile` / `docker-compose.yml` ·
+`docs/`. Details in
 [architecture.md](docs/architecture.md).

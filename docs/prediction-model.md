@@ -48,7 +48,7 @@ parity test does the same for `computeStandings` vs the TS `buildTable` (see
     make backtest                       # all models
     make backtest ARGS=adj-negbinom     # a subset
 
-`src/scraper/backtest.ts` walk-forward evaluates each model and reports **RPS / Brier / LogLoss**
+`src/scraper/cli/backtest.ts` walk-forward evaluates each model and reports **RPS / Brier / LogLoss**
 against the baselines. NegBinom is the current winner (RPS 0.258 vs Poisson 0.284, LogLoss 0.963 vs
 1.084 at n=18). **Only port a model into `src/template.html` once the backtest confirms it over more
 matches**, and update the parity test in the same change.
