@@ -1,0 +1,41 @@
+name: Weekly data update
+
+# Scrapt woechentlich frische Ergebnisse/Ansetzungen und oeffnet bei Aenderung einen PR mit dem
+# Daten-Diff (src/template.html). Veroeffentlichen bleibt manuell (dist/index.html -> Artifact-URL).
+# Hinweis: fuer die PR-Erstellung muss in den Repo-Settings "Allow GitHub Actions to create and
+# approve pull requests" aktiviert sein.
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Montag 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: make update
+        run: make update
+      - name: PR bei Datenaenderung
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain src/template.html)" ]; then
+            echo "Keine Datenaenderung – nichts zu tun."
+            exit 0
+          fi
+          day="$(date -u +%Y-%m-%d)"
+          branch="data/update-$(date -u +%Y%m%d-%H%M)"
+          git config user.name "empor-radar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add src/template.html
+          git commit -m "chore(data): weekly scrape $day"
+          git push -u origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Daten-Update $day" \
+            --body "Automatischer woechentlicher Scrape. Diff pruefen, mergen, dann dist/index.html auf die Artifact-URL publishen."
