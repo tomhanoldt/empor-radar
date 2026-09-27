@@ -81,7 +81,7 @@ header.top::before{ /* dezente diagonale Streifen – Trikot-Feel */
 
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,150,11,.55)}70%{box-shadow:0 0 0 9px rgba(242,150,11,0)}100%{box-shadow:0 0 0 0 rgba(242,150,11,0)}}
 
-/* ---------- next match spotlight (Hero mit Live-Countdown) ---------- */
+/* ---------- next match spotlight (hero with live countdown) ---------- */
 .spot{position:relative;overflow:hidden;border-radius:20px;color:#fff;padding:18px 20px;margin:4px 0 16px;
   background:radial-gradient(120% 140% at 12% 0%,#2a5fe6 0%,#153a9b 55%,#0e2a72 100%);
   box-shadow:0 14px 40px rgba(21,58,155,.35)}
@@ -277,7 +277,7 @@ table.tab td.pts{font:700 14px "Space Grotesk";color:var(--brand)}
 .form{display:flex;gap:5px;margin:2px 0 14px}
 .form b{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff;font:700 12px "Space Grotesk"}
 .form b.S{background:var(--win)} .form b.U{background:var(--draw)} .form b.N{background:var(--loss)} .form b.x{background:var(--line);color:var(--muted)}
-/* kompakte Form-Pills in der Tabelle (letzte Ergebnisse) */
+/* compact form pills in the table (recent results) */
 .tform{display:inline-flex;gap:3px}
 .tform i{width:16px;height:16px;border-radius:5px;color:#fff;font:700 9.5px "Space Grotesk",sans-serif;display:grid;place-items:center}
 .tform i.S{background:var(--win)} .tform i.U{background:var(--draw)} .tform i.N{background:var(--loss)}
@@ -338,7 +338,7 @@ details.explain .ex b{color:var(--ink)}
 .lg-search{align-self:center;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:9px;padding:6px 11px;font:500 13px Inter,sans-serif;width:min(210px,44vw);outline:none}
 .lg-search:focus{border-color:var(--brand);background:var(--surface)}
 .lg-search::placeholder{color:var(--muted)}
-/* gleicher UI-Stil wie die Tabelle: dünne Zeilen-Trennlinien, gleiche Paddings/Fonts/Hover */
+/* same UI style as the table: thin row dividers, same paddings/fonts/hover */
 .lg-day{font:600 11.5px Inter,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;padding:14px 16px 6px}
 .lg-day:first-child{padding-top:4px}
 .lg-row{display:grid;grid-template-columns:1fr 48px 1fr 104px;align-items:center;gap:9px;padding:10px 16px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13.5px}
@@ -360,11 +360,11 @@ details.explain .ex b{color:var(--ink)}
 .lg-fore .bar .w{background:var(--win)} .lg-fore .bar .d{background:var(--draw)} .lg-fore .bar .l{background:var(--loss)}
 .lg-exp{font:600 12.5px "Space Grotesk",sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;min-width:26px;text-align:right}
 .lg-empty{color:var(--muted);padding:12px 16px}
-/* Ligaspiele-Liste: gedeckelt + scrollbar, springt zum Übergang gespielt→kommend */
+/* Ligaspiele list: capped + scrollable, jumps to the played->upcoming transition */
 #lgMount{position:relative;max-height:clamp(320px,56vh,640px);overflow-y:auto;overscroll-behavior:contain}
-/* Übergangs-Marker (oranger Balken + Dreiecke), Stil wie „nächstes Spiel“ */
-/* „Jetzt“-Knoten auf einer feinen, an den Enden auslaufenden orangen Linie – Pendant zum
-   pulsierenden Punkt beim nächsten Spiel; der Doppelpfeil zeigt nach unten auf die kommenden Spiele. */
+/* transition marker (orange bar + triangles), styled like the "next game" */
+/* "Now" node on a thin orange line that fades out at the ends - counterpart to the pulsing dot
+   at the next game; the double arrow points down to the upcoming games. */
 .lg-sep{position:relative;display:flex;align-items:center;justify-content:center;padding:13px 16px}
 .lg-sep::before{content:"";position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--next) 24%,var(--next) 76%,transparent);opacity:.4}
 .lg-sep .lab{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--next);color:#fff;border:3px solid var(--surface);animation:pulse 2.4s infinite}
@@ -385,12 +385,12 @@ details.explain .ex b{color:var(--ink)}
   section[data-sec]{display:none}
   section[data-sec].active{display:block}
   .statgrid{grid-template-columns:repeat(2,1fr)}
-  /* Theme-Umschalter oben rechts statt eigene Zeile (spart Höhe) */
+  /* theme toggle top-right instead of its own row (saves height) */
   .top .tools{position:absolute;top:16px;right:16px}
   .top .id{min-width:auto;padding-right:46px}
-  /* Spielplan darf auf Mobile volle Höhe haben (nichts drunter) – kein Innen-Scroll */
+  /* schedule may use full height on mobile (nothing below) - no inner scroll */
   .mlist{max-height:none!important;overflow:visible}
-  /* Tabelle: langen Mannschaftsnamen kürzen, damit die Zahlen ohne Scroll passen */
+  /* table: truncate long team names so the numbers fit without scrolling */
   table.tab td.name{max-width:42vw}
 }
 </style>
@@ -479,8 +479,8 @@ details.explain .ex b{color:var(--ink)}
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 
 <script>
-/* Alle Ligen – vollständig vom Scraper (scraper/scrape.py) aus config leagues[] generiert
-   und in den Marker AUTO:leagues injiziert. NICHT von Hand editieren; Pflege via config. */
+/* All leagues - fully generated by the scraper from config leagues[] and injected into the
+   AUTO:leagues marker. Do NOT hand-edit; maintain via config. */
 const GENERATED_LEAGUES = [
   // >>> AUTO:leagues
 
@@ -1793,13 +1793,13 @@ const GENERATED_LEAGUES = [
 
     // <<< AUTO:leagues
 ];
-// Alle Ligen kommen aus config leagues[] (Umschalter-Reihenfolge = config-Reihenfolge).
-// Neue Mannschaft = neuer config-Eintrag, hier ist nichts zu tun.
+// All leagues come from config leagues[] (switcher order = config order).
+// New team = new config entry, nothing to do here.
 const LEAGUES_LIST = GENERATED_LEAGUES.filter(l => l && l.key);
 const LEAGUES = Object.fromEntries(LEAGUES_LIST.map(l => [l.key, l]));
 
-/* Vereinswappen als data:-URIs, EINE je clubSlug – über alle Ligen geteilt (kein Duplikat).
-   Befüllt vom Scraper (Store public/logos), zur Laufzeit in die Teams gemischt. */
+/* Club crests as data: URIs, ONE per clubSlug - shared across all leagues (no duplicate).
+   Populated by the scraper (store public/logos), merged into the teams at runtime. */
 const SCRAPED_LOGOS = {
   // >>> AUTO:logos
 
@@ -1834,7 +1834,7 @@ const DISTRICTS = __DISTRICTS__;
 /* ============================ Engine ============================ */
 const $ = (s,r=document)=>r.querySelector(s);
 const el=(t,c,h)=>{const e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e;};
-/* Aktive Liga (D1/D2) – umschaltbar über den Titel; Zustand in localStorage. */
+/* Active league (D1/D2) - switchable via the title; state in localStorage. */
 let DATA, T, V, CFG, MATCHES, RAT=null, STAND=null, SHEETGAMES=[], activeLeague="d2", selMatch=null, selVenue=null;
 function leagueAvailable(k){ const L=LEAGUES[k]; return !!(L && L.teams && Object.keys(L.teams).length); }
 function loadLeague(key){
@@ -1853,11 +1853,11 @@ const today = new Date(); today.setHours(0,0,0,0);
 const parseDate = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
 const pad2 = n => String(n).padStart(2,"0");
 
-/* --- Negative-Binomial-Prognose mit gegner-adjustierter Stärke (Fallback Poisson) --- */
+/* --- Negative-Binomial prediction with opponent-adjusted strength (Poisson fallback) --- */
 function fact(n){let f=1;for(let i=2;i<=n;i++)f*=i;return f;}
 function pois(k,l){return Math.exp(-l)*Math.pow(l,k)/fact(k);}
-/* Negative Binomial (fängt die Überdispersion torreicher Jugend-Spiele). Dispersion r aus den
-   bekannten Toren geschätzt (Momentenmethode); ohne Überdispersion -> Fallback Poisson.
+/* Negative Binomial (captures the overdispersion of high-scoring youth games). Dispersion r
+   estimated from the known goals (method of moments); without overdispersion -> Poisson fallback.
    Spiegelt scraper-ts/src/models (nbPmf/estimateR), abgesichert durch den Parity-Test. */
 function lgammaf(x){
   const g=7, c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,
@@ -1879,15 +1879,15 @@ function estimateDisp(G){
 function tableRow(key){return standings().find(x=>x.team===key)||{sp:0,g:0,u:0,v:0,gf:0,ga:0};}
 function leagueAvg(){let g=0,goals=0;standings().forEach(t=>{g+=t.sp;goals+=t.gf;});return g>0?goals/g:3;}
 
-/* Alle bekannten Einzel-Ergebnisse: übrige Liga-Spiele (results[]) + Empors gespielte (matches[]) */
+/* All known individual results: other league games (results[]) + Empor's played (matches[]) */
 function allGames(){
   const g=[];
   (DATA.results||[]).forEach(r=>{ if(r&&r.hs!=null&&r.as!=null&&T[r.home]&&T[r.away]) g.push({home:r.home,away:r.away,hs:+r.hs,as:+r.as}); });
   DATA.matches.forEach(m=>{ if(m.score) g.push({home:m.home,away:m.away,hs:m.score[0],as:m.score[1]}); });
   return g;
 }
-/* Tabelle client-seitig aus allen gespielten Spielen berechnen (spiegelt scraper-ts buildTable) –
-   nichts mehr vorgeneriert. Gecacht in STAND, Reset bei loadLeague. */
+/* Compute the table client-side from all played games (mirrors the scraper's buildTable) -
+   nothing pre-generated anymore. Cached in STAND, reset in loadLeague. */
 function computeStandings(){
   const rows={}; Object.keys(T).forEach(t=>{rows[t]={team:t,sp:0,g:0,u:0,v:0,gf:0,ga:0};});
   allGames().forEach(gm=>{
@@ -1903,14 +1903,14 @@ function computeStandings(){
   });
 }
 function standings(){ return STAND||(STAND=computeStandings()); }
-/* Iterativ gelöste Angriffs-/Abwehrstärke, die berücksichtigt, GEGEN WEN gepunktet wurde.
-   Ergebnis wird mit den reinen Tabellen-Toren gemischt, je nachdem wie viele Einzelspiele bekannt sind. */
+/* Iteratively solved attack/defense strength that accounts for WHOM the goals were scored against.
+   Blended with the pure table goals depending on how many individual games are known. */
 function computeRatings(){
   const teams=Object.keys(T);
   const G=allGames();
   const L=leagueAvg();
   const norm=(o)=>{let s=0,n=0;teams.forEach(t=>{s+=o[t];n++;});const mean=n?s/n:1;if(mean>0)teams.forEach(t=>o[t]/=mean);};
-  // datengestützter Heimvorteil (gedämpft), sonst Fallback
+  // data-driven home advantage (damped), otherwise fallback
   let hg=0,ag=0; G.forEach(x=>{hg+=x.hs;ag+=x.as;});
   let H = (G.length>=6 && ag>0) ? Math.sqrt(hg/Math.max(ag,0.1)) : CFG.homeAdvFallback;
   H = Math.min(1.5,Math.max(1.0,H)); if(!isFinite(H)) H=CFG.homeAdvFallback;
@@ -1937,11 +1937,11 @@ function computeRatings(){
     // gegner-adjustiert, Richtung 1 gezogen nach Anzahl bekannter Einzelspiele
     const w=mg[t]/(mg[t]+k);
     const adjA=w*a[t]+(1-w), adjD=w*d[t]+(1-w);
-    // reine Tabellen-Stärke (alle Spiele, aber ohne Gegner-Gewichtung), ebenfalls geshrinkt
+    // pure table strength (all games, but without opponent weighting), also shrunk
     const r=tableRow(t), sp=r.sp;
     const wr=sp/(sp+k);
     const rawA=wr*((sp?r.gf/sp:L)/L)+(1-wr), rawD=wr*((sp?r.ga/sp:L)/L)+(1-wr);
-    // Mischung: je vollständiger die Einzelergebnisse, desto stärker die gegner-adjustierte Sicht
+    // blend: the more complete the individual results, the stronger the opponent-adjusted view
     const c = sp>0 ? Math.min(1, mg[t]/sp) : (mg[t]>0?1:0);
     cover[t]=c;
     att[t]=c*adjA+(1-c)*rawA;
@@ -1968,8 +1968,8 @@ function emporView(m){
   const emHome = m.home==="empor";
   const win = emHome?p.pH:p.pA, loss = emHome?p.pA:p.pH, draw=p.pD;
   const opp = emHome?m.away:m.home;
-  // exp bleibt in Heim:Auswärts-Reihenfolge – konsistent mit der Kopfzeile "Heim – Auswärts"
-  // und mit dem gespielten Ergebnis (m.score = [heim,gast]).
+  // exp stays in home:away order - consistent with the header "Heim - Auswärts"
+  // and with the played result (m.score = [home,away]).
   return {win,draw,loss,opp,exp:p.exp,games:p.games,emHome};
 }
 function difficulty(win){ // 1 leicht .. 5 sehr schwer
@@ -1978,7 +1978,7 @@ const DIFF_LABEL=["","Machbar","Ausgeglichen","Fordernd","Schwer","Sehr schwer"]
 function confLabel(g){return g<=1?"niedrig":g<=3?"mittel":"hoch";}
 const pct=x=>Math.round(x*100);
 
-/* --- Status pro Spiel (zeit-basiert; "nächstes" wechselt automatisch ~3 h nach Anpfiff) --- */
+/* --- Status per game (time-based; "next" switches automatically ~3 h after kickoff) --- */
 function decorateMatches(){
   const now=Date.now();
   const list = DATA.matches.map(m=>({...m,dt:parseDate(m.date),kt:matchInstant(m.date,m.time).getTime()})).sort((a,b)=>a.kt-b.kt);
@@ -1998,7 +1998,7 @@ function decorateMatches(){
   return list;
 }
 
-/* --- Ergebnis aus Empor-Sicht --- */
+/* --- Result from Empor's point of view --- */
 function resultClass(m){
   if(!m.score) return "";
   const emHome=m.home==="empor"; const e=emHome?m.score[0]:m.score[1], o=emHome?m.score[1]:m.score[0];
@@ -2018,7 +2018,7 @@ const ICON={
   warn:'<path d="M12 3.2 2.2 20.2h19.6L12 3.2Z"/><path d="M12 9.6v4.6"/><circle cx="12" cy="17.4" r=".9" fill="currentColor" stroke="none"/>'
 };
 function ic(n,s){s=s||16;return `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;}
-// Externer Link (fussball.de) – nur wenn URL vorhanden.
+// External link (fussball.de) - only if a URL is present.
 function fbLink(url,label){ return url?`<a class="extlink" href="${url}" target="_blank" rel="noopener">${ic('ext',14)} ${label}</a>`:""; }
 
 function logoBadge(key,size){
@@ -2029,13 +2029,13 @@ function logoBadge(key,size){
   return `<span class="badge-logo" style="background:${t.color};width:${s}px;height:${s}px;font-size:${s*0.38}px" data-team="${key}">${t.short.slice(0,3)}</span>`;
 }
 
-/* Spielort-Helfer: robust gegen fehlenden Ort (Scraper kann venue:null liefern,
-   z. B. wenn fupa für einen Gegner-Platz keine Koordinaten hat). */
+/* Venue helpers: robust against a missing venue (the scraper can return venue:null,
+   e.g. when fupa has no coordinates for an opponent ground). */
 function venueDir(key){ const v=key&&V[key]; return v?`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(v.address)}`:""; }
 function venueLabel(key){ const v=key&&V[key]; return v?v.name.replace(/\s*\(.*\)/,''):"Ort noch offen"; }
-// Einheitliche Orts-Link-Erzeugung – ALLE Orts-/Route-Links laufen hierüber.
+// Unified venue-link creation - ALL venue/route links go through here.
 // opt.variant: "text" (Standard, .venuelink) · "btn" (.btn ghost) · "route" (prominenter Route-Button).
-// opt.stop: onclick stopPropagation · opt.sz: Icon-Größe (nur "text").
+// opt.stop: onclick stopPropagation · opt.sz: icon size (only "text").
 function venueLink(key,opt){
   opt=opt||{};
   const dir=venueDir(key), lbl=venueLabel(key), oc=opt.stop?' onclick="event.stopPropagation()"':'';
@@ -2088,7 +2088,7 @@ function renderSpot(){
   </div>`;
 }
 
-/* ============================ Countdown (Live-Pill in der Nächstes-Spiel-Box) ============================ */
+/* ============================ Countdown (live pill in the next-game box) ============================ */
 let cdTimer=null;
 function renderCountdown(){
   if(cdTimer){clearInterval(cdTimer);cdTimer=null;}
@@ -2154,8 +2154,8 @@ function renderList(){
     box.appendChild(row);
   });
 }
-// Spielplan-Box: auf Desktop die Höhe an das Karten-Panel angleichen (nebeneinander gleich groß),
-// sonst 62vh (CSS). Optional das aktuelle/nächste Spiel vertikal in die Mitte scrollen.
+// Schedule box: on desktop match the height to the map panel (same size side by side),
+// otherwise 62vh (CSS). Optionally scroll the current/next game vertically into the middle.
 function layoutSchedule(center){
   requestAnimationFrame(()=>{
     const box=$("#mlist"); if(!box) return;
@@ -2172,7 +2172,7 @@ function layoutSchedule(center){
   });
 }
 
-/* ============================ Karte ============================ */
+/* ============================ Map ============================ */
 const MAP_W=620, MAP_H=520;
 let proj=null;
 const MAP_ZMAX=6;
@@ -2185,13 +2185,13 @@ function setMapZoom(z){ const p=mapZoom; mapZoom=Math.max(1,Math.min(MAP_ZMAX,Ma
   if(mapZoom===1){ panX=0; panY=0; } else { panX*=mapZoom/p; panY*=mapZoom/p; }
   saveMapState(); renderMap(); }
 function buildProjection(){
-  // Fit auf Bounding-Box der Spielorte + Puffer, aspektkorrekt (Mercator-nah über cos(lat))
+  // Fit to the bounding box of the venues + padding, aspect-correct (near-Mercator via cos(lat))
   const lat0=52.53, kx=Math.cos(lat0*Math.PI/180);
-  // Auf die erkennbare Berlin-Form rahmen (Bezirks-Bounds) + etwas Umland, damit jeder
-  // Marker an seiner echten Position sitzt (Orte knapp außerhalb, z. B. Hohen Neuendorf,
-  // am Rand). Kein Aufziehen auf einen einzelnen Nord-Ausreißer.
-  // Nur Orte mit Marker (Empor-Spiele) rahmen – fremde Heimplätze im venues-Dict
-  // (fürs Popover) dürfen die Karte nicht auf eine markerlose Position aufziehen.
+  // Frame to the recognizable Berlin shape (district bounds) + some surroundings, so every
+  // marker sits at its real position (venues just outside, e.g. Hohen Neuendorf, at the edge).
+  // Don't blow up to a single northern outlier.
+  // Only frame venues with a marker (Empor games) - other teams' home grounds in the venues dict
+  // (for the popover) must not stretch the map to a marker-less position.
   const vs=Object.keys(V).filter(k=>MATCHES.some(m=>m.venue===k)).map(k=>V[k]);
   const B=(DISTRICTS.bounds&&DISTRICTS.bounds.length===4)?DISTRICTS.bounds:[13.088,52.338,13.761,52.676];
   let minLng=Math.min(B[0],...vs.map(v=>v.lng)), maxLng=Math.max(B[2],...vs.map(v=>v.lng));
@@ -2206,14 +2206,14 @@ function buildProjection(){
   proj=(lng,lat)=>{
     let x=(wx(lng)-wMinX)*scale+offX;
     let y=MAP_H-((lat-wMinY)*scale+offY);
-    // Zoom um die Kartenmitte: skaliert nur die Positionen; Marker-/Textgrößen bleiben fix.
+    // Zoom around the map center: scales only the positions; marker/text sizes stay fixed.
     x=(x-MAP_W/2)*mapZoom+MAP_W/2;
     y=(y-MAP_H/2)*mapZoom+MAP_H/2;
     return [x,y];
   };
 }
 function venueStatus(key){
-  // Status eines Platzes = frühestes relevantes Empor-Spiel dort
+  // Status of a venue = earliest relevant Empor game there
   const here=MATCHES.filter(m=>m.venue===key);
   const upcoming=here.filter(m=>m.status==="next"||m.status==="later").sort((a,b)=>a.dt-b.dt);
   if(upcoming.some(m=>m.status==="next")) return {cls:"next",rank:0,matches:here};
@@ -2257,9 +2257,9 @@ function renderMap(){
   });
   setupMapInteractions();
 }
-/* Karten-Interaktion einmalig auf #mapMount (überlebt Re-Renders):
-   Maus-Drag = Pan (Zoom>1), 1 Finger = Pan (Zoom>1), 2 Finger = Pinch-Zoom.
-   Während der Geste nur ein visuelles Scale (kein Re-Render), Commit am Ende. */
+/* Map interaction set up once on #mapMount (survives re-renders):
+   mouse drag = pan (zoom>1), 1 finger = pan (zoom>1), 2 fingers = pinch-zoom.
+   During the gesture only a visual scale (no re-render), commit at the end. */
 function setupMapInteractions(){
   if(setupMapInteractions.done) return; setupMapInteractions.done=true;
   const host=$("#mapMount"); if(!host) return;
@@ -2269,7 +2269,7 @@ function setupMapInteractions(){
   const commitZoom=(z0,ratio)=>{ let nz=Math.max(1,Math.min(MAP_ZMAX,Math.round((z0*ratio)*10)/10));
     if(nz===1){panX=0;panY=0;} else { panX*=nz/z0; panY*=nz/z0; } mapZoom=nz; saveMapState(); renderMap(); };
 
-  // --- Maus (Pointer, nicht Touch) = Pan ---
+  // --- mouse (pointer, not touch) = pan ---
   let md=null;
   host.addEventListener("pointerdown",e=>{
     if(e.pointerType==="touch"||mapZoom<=1||e.target.closest(".mapzoom")||e.target.closest(".vmark")) return;
@@ -2283,7 +2283,7 @@ function setupMapInteractions(){
   const mup=()=>{ if(md&&md.moved) saveMapState(); md=null; };
   host.addEventListener("pointerup",mup); host.addEventListener("pointercancel",mup); host.addEventListener("pointerleave",mup);
 
-  // --- iOS Safari: Pinch über gesture*-Events (parallel feuern auch touch*-Events!) ---
+  // --- iOS Safari: pinch via gesture* events (touch* events fire in parallel too!) ---
   let ios=false, gz0=1, gscale=1;
   host.addEventListener("gesturestart",e=>{ e.preventDefault(); ios=true; tp=null; gz0=mapZoom; gscale=e.scale||1; },{passive:false});
   host.addEventListener("gesturechange",e=>{ if(!ios) return; e.preventDefault(); gscale=e.scale||1; liveScale(gscale); },{passive:false});
@@ -2352,7 +2352,7 @@ function selectVenue(key,fromUser){
     </div>`);
 }
 
-/* ============================ Tabelle ============================ */
+/* ============================ Table ============================ */
 function formPills(key){
   const f=teamForm(key).slice(-4); // letzte 4 Ergebnisse, jüngste rechts
   if(!f.length) return '<span class="tform-empty">–</span>';
@@ -2368,7 +2368,7 @@ function sortRows(rows){
     return d*(av-bv) || (b.pts-a.pts) || (b.gd-a.gd) || (b.gf-a.gf); // Gleichstand: Tabellenreihenfolge
   });
 }
-// Cross-Source-Datenhinweis (meta.dataWarning): Warn-Icon + einblendbare Notiz je Liga.
+// Cross-source data hint (meta.dataWarning): warning icon + expandable note per league.
 function renderTblWarn(){
   const btn=$("#tblWarn"), note=$("#tblWarnNote"); if(!btn) return;
   const msg=DATA&&DATA.meta&&DATA.meta.dataWarning;
@@ -2378,7 +2378,7 @@ function renderTblWarn(){
 function renderTable(){
   renderTblWarn();
   const base=standings().map(t=>({...t,gd:t.gf-t.ga,pts:t.g*3+t.u}));
-  // Echter Tabellenrang (immer nach Punkten) – die #-Spalte zeigt IHN, egal wie sortiert wird.
+  // Real table rank (always by points) - the # column shows IT, no matter how it's sorted.
   const rank=new Map([...base].sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf).map((t,i)=>[t.team,i+1]));
   const rows=sortRows(base);
   const arrow=k=>tableSort.key===k?(tableSort.dir<0?" ▾":" ▴"):"";
@@ -2409,10 +2409,10 @@ function renderTable(){
   $("#tab").querySelectorAll("tbody tr[data-team]").forEach(r=>r.addEventListener("click",()=>openTeam(r.dataset.team)));
 }
 
-/* ============================ Ligaspiele (alle Liga-Spiele + Prognosen) ============================ */
+/* ============================ Ligaspiele (all league games + forecasts) ============================ */
 let LGFILTER="all", LGQUERY="", LGGAMES=[];
-// Fuzzy: normalisiert (klein, ohne Diakritika/Sonderzeichen) und prüft, ob die Suche als
-// Teilsequenz im Namen vorkommt (z. B. „bpankow“ -> „Borussia Pankow 1960“).
+// Fuzzy: normalizes (lowercase, no diacritics/special chars) and checks whether the query occurs
+// as a subsequence of the name (e.g. "bpankow" -> "Borussia Pankow 1960").
 const lgNorm=s=>(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
 function lgFuzzy(name,q){ if(!q) return true; const h=lgNorm(name), n=lgNorm(q); if(!n) return true; let i=0; for(const c of h){ if(c===n[i]&&++i>=n.length) return true; } return false; }
 function lgMatchTeam(key,q){ const t=T[key]; return lgFuzzy(t.name,q)||lgFuzzy(t.short,q); }
@@ -2421,50 +2421,50 @@ function leagueGamesList(){
   const out=[], played=new Set(); // Paarung home|away der schon gespielten Spiele (Hinrunde: je Paarung 1x)
   MATCHES.forEach(m=>{ out.push({home:m.home,away:m.away,score:m.score,date:m.date,dt:m.dt,time:m.time,venue:m.venue,url:m.url,played:!!m.score}); if(m.score) played.add(m.home+"|"+m.away); });
   (DATA.results||[]).forEach(r=>{ if(r&&r.hs!=null&&r.as!=null&&T[r.home]&&T[r.away]){ out.push({home:r.home,away:r.away,score:[+r.hs,+r.as],date:r.date,url:r.url,played:true}); played.add(r.home+"|"+r.away); } });
-  // fupa-Ansetzungen (PRE) sind oft veraltet: schon gespielte Spiele stehen dort noch als „kommend“.
-  // Ein Fixture nur zeigen, wenn für die Paarung noch KEIN Ergebnis vorliegt – sonst Dublette.
+  // fupa fixtures (PRE) are often stale: already played games still appear there as "upcoming".
+  // Only show a fixture if the pairing has NO result yet - otherwise a duplicate.
   (DATA.fixtures||[]).forEach(f=>{ if(f&&T[f.home]&&T[f.away]&&!played.has(f.home+"|"+f.away)) out.push({home:f.home,away:f.away,score:null,date:f.date,time:f.time,url:f.url,played:false}); });
-  // „Erledigt“ je Spiel bestimmen und danach sortieren: erst alle erledigten, dann alle kommenden –
-  // jeweils chronologisch. So trennt der eine „Jetzt“-Marker sauber (an einem Tag können beide vorkommen).
+  // Determine "done" per game and sort by it: first all done, then all upcoming - each
+  // chronological. So the single "now" marker splits cleanly (a matchday can have both).
   const now = berlinNowWall();
   out.forEach(g=>{ g.done = lgDone(g,now); g.live = lgLive(g,now); });
   return out.sort((a,b)=> (a.done===b.done ? ((a.date||"").localeCompare(b.date||"")||a.home.localeCompare(b.home)) : (a.done?-1:1)));
 }
-// Dauer eines Spiels ab Anpfiff, bis es als „erledigt“ gilt (Spielzeit + Pause + Puffer).
+// Duration of a game from kickoff until it counts as "done" (playing time + break + buffer).
 const MATCH_DURATION_MIN = 80;
 const MATCH_TZ = "Europe/Berlin"; // Anstoßzeiten sind Berliner Ortszeit
-// Wanduhr-Zeit als Pseudo-UTC (vergleichbar, TZ-unabhängig): "YYYY-MM-DD" + "HH:MM".
+// Wall-clock time as pseudo-UTC (comparable, TZ-independent): "YYYY-MM-DD" + "HH:MM".
 function wallMs(date,time){ const [y,mo,d]=date.split("-").map(Number); const [h,mi]=(time||"0:0").split(":").map(Number); return Date.UTC(y,(mo||1)-1,d||1,h||0,mi||0); }
-// Aktuelle Berliner Wanduhr als Pseudo-UTC – so gilt „erledigt“ in Berlin, egal wo der Betrachter sitzt.
+// Current Berlin wall clock as pseudo-UTC - so "done" is judged in Berlin, wherever the viewer is.
 function berlinNowWall(){
   const p=new Intl.DateTimeFormat("en-US",{timeZone:MATCH_TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
   const v=t=>+(p.find(x=>x.type===t)||{value:0}).value;
   return Date.UTC(v("year"),v("month")-1,v("day"),v("hour"),v("minute"));
 }
-// Ein Spiel gilt als „erledigt“, wenn ein Ergebnis vorliegt ODER Anpfiff+Spieldauer (Berlin) vorbei
-// ist. Nur Datum bekannt: erledigt, sobald der Berliner Spieltag vorbei ist. `now` = berlinNowWall().
+// A game counts as "done" if a result exists OR kickoff+duration (Berlin) has passed. Date only:
+// done once the Berlin matchday is over. `now` = berlinNowWall().
 function lgDone(g,now){
   if(g.played) return true;
   if(g.date && g.time) return wallMs(g.date,g.time)+MATCH_DURATION_MIN*60000 < now;
   return g.date ? wallMs(g.date,"00:00")+864e5 <= now : false;
 }
-// „Live“: läuft gerade – Anstoß erreicht, aber Anstoß+Spieldauer noch nicht (nur mit Uhrzeit, ohne Ergebnis).
+// "Live": in progress - kickoff reached but not kickoff+duration yet (only with a time, no result).
 function lgLive(g,now){
   if(g.played || !g.date || !g.time) return false;
   const k=wallMs(g.date,g.time);
   return k<=now && now<k+MATCH_DURATION_MIN*60000;
 }
-// Anstoß als echter Zeitpunkt: Berliner Wanduhr -> UTC (TZ-Versatz zur jeweiligen Zeit bestimmt).
+// Kickoff as a real instant: Berlin wall clock -> UTC (TZ offset determined for that time).
 function tzAheadMs(instant,tz){ const p=new Intl.DateTimeFormat("en-US",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(instant); const v=t=>+(p.find(x=>x.type===t)||{value:0}).value; return Date.UTC(v("year"),v("month")-1,v("day"),v("hour"),v("minute"),v("second"))-instant.getTime(); }
 function matchInstant(date,time){ const g=wallMs(date,time); return new Date(g-tzAheadMs(new Date(g),MATCH_TZ)); }
-// Uhrzeit in der Zeitzone + Locale des Browsers anzeigen (für Berliner unverändert, sonst korrekt umgerechnet).
+// Show the time in the browser's timezone + locale (unchanged for Berlin, correctly converted otherwise).
 function localTime(date,time){ if(!time) return ""; try{ return matchInstant(date,time).toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"}); }catch(e){ return time; } }
-// Dieselben Dreieck-Pfeile wie beim „Nächstes“-Marker – nur als Übergangsmarke, ohne Text.
+// The same triangle arrows as the "next" marker - just as a transition mark, without text.
 const LG_TRI=`<svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l7 7-7 7"/><path d="M15 5l7 7-7 7"/></svg>`;
 function scrollLgToBoundary(){
   const box=$("#lgMount"); if(!box) return;
   const sep=box.querySelector(".lg-sep");
-  // Synchron: das Lesen von offsetTop erzwingt Layout, also unabhängig von rAF/Tab-Sichtbarkeit.
+  // Synchronous: reading offsetTop forces layout, so independent of rAF/tab visibility.
   box.scrollTop = sep ? Math.max(0, sep.offsetTop - 4) : 0;
 }
 function renderLeagueGames(jump=true){
@@ -2475,8 +2475,8 @@ function renderLeagueGames(jump=true){
   else if(LGFILTER==="played") list=list.filter(g=>g.played);
   if(LGQUERY) list=list.filter(g=>lgMatchTeam(g.home,LGQUERY)||lgMatchTeam(g.away,LGQUERY));
   LGGAMES=list;
-  // Übergang „erledigt → kommend“: Marker vor dem ersten noch nicht erledigten Spiel.
-  // Liste ist bereits erledigt-zuerst sortiert, also ist das ein sauberer Schnitt. Nur „Alle“-Filter.
+  // Transition "done -> upcoming": marker before the first not-yet-done game.
+  // The list is already sorted done-first, so this is a clean cut. Only the "Alle" filter.
   const sepIndex = LGFILTER==="all" ? list.findIndex(g=>!g.done) : -1;
   let html="", lastDate=" ";
   list.forEach((g,i)=>{
@@ -2499,14 +2499,14 @@ function renderLeagueGames(jump=true){
 
 /* ============================ Team-Fenster ============================ */
 function teamForm(key){
-  // Form aus ALLEN bekannten Spielen des Teams (Empors matches[] + results[] der Liga)
+  // Form from ALL known games of the team (Empor's matches[] + the league's results[])
   return teamGames(key).filter(g=>g.played && g.score).map(g=>{
     const gf=g.home?g.score[0]:g.score[1], ga=g.home?g.score[1]:g.score[0];
     return {r: gf>ga?"S":gf<ga?"N":"U",
             txt:`${g.home?"H":"A"} vs ${T[g.opp].name}: ${gf}:${ga}`};
   });
 }
-/* --- Generierte Team-Notiz + Kennzahlen (aus den fupa-Daten, nie veraltet) --- */
+/* --- Generated team note + key figures (from the fupa data, never stale) --- */
 const fmt1 = x => (Math.round((x||0)*10)/10).toString().replace(".",",");
 function teamRank(key){
   const r=[...standings()].map(x=>({...x,pts:x.g*3+x.u,gd:x.gf-x.ga}))
@@ -2578,7 +2578,7 @@ function teamGames(key){
 }
 function gamesBlock(key){
   const gs=teamGames(key); if(!gs.length) return "";
-  // Match-Objekte für den Klick aufs Spiel (Name/Logo -> Team, Rest der Zeile -> Match-Detail)
+  // Match objects for clicking a game (name/logo -> team, rest of the row -> match detail)
   SHEETGAMES=gs.map(g=>({home:g.home?key:g.opp, away:g.home?g.opp:key, score:g.score, dt:g.dt, date:g.date, time:g.time, venue:g.venue, url:g.url}));
   const rows=gs.map((g,i)=>{
     const kg=g.home?g.score?.[0]:g.score?.[1], og=g.home?g.score?.[1]:g.score?.[0];
@@ -2600,7 +2600,7 @@ function openTeam(key){
   const meta=T[key];
   const pos=[...standings()].map(x=>({...x,pts:x.g*3+x.u,gd:x.gf-x.ga})).sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf).findIndex(x=>x.team===key)+1;
   const form=teamForm(key);
-  // nächstes Empor-Duell gegen dieses Team
+  // next Empor fixture against this team
   const duel = key==="empor"?null:MATCHES.filter(m=>(m.home===key||m.away===key)).sort((a,b)=>a.dt-b.dt).find(m=>!m.score) || MATCHES.filter(m=>(m.home===key||m.away===key)).sort((a,b)=>a.dt-b.dt)[0];
 
   let duelHtml="";
@@ -2666,7 +2666,7 @@ function explainBlock(){
   </div></details>`;
 }
 
-/* ============================ Spiel-/Prognose-Sheet ============================ */
+/* ============================ Game / forecast sheet ============================ */
 function openMatchDetail(m){
   if(!m||!T[m.home]||!T[m.away]) return;
   const hasEmpor=m.home==="empor"||m.away==="empor";
@@ -2714,7 +2714,7 @@ function openMatchDetail(m){
 }
 function showNextDetail(){ const n=MATCHES.find(m=>m.status==="next"); openMatchDetail(n); }
 
-/* ============================ Overlay (mit Sheet-Stack / Zurück) ============================ */
+/* ============================ Overlay (with sheet stack / back) ============================ */
 let sheetStack=[];
 function openSheet(html){
   if(!$("#ov").classList.contains("on")) sheetStack=[]; // frisch öffnen
@@ -2775,7 +2775,7 @@ $("#themeBtn").addEventListener("click",()=>{
   try{ localStorage.setItem("empor-theme",next); }catch(e){}
 });
 
-/* ============================ Liga-Wechsel (Titel-Switcher) ============================ */
+/* ============================ League switch (title switcher) ============================ */
 function renderAll(){
   renderChrome(); renderSpot(); renderCountdown(); renderList(); renderMap(); renderTable(); renderLeagueGames();
   const j=MATCHES.findIndex(m=>m.status==="next"); if(j>=0){ selMatch=j; selVenue=MATCHES[j].venue; renderList(); renderMap(); }
@@ -2794,7 +2794,7 @@ renderAll();
 window.addEventListener("resize",()=>{ renderMap(); layoutSchedule(false); });
 window.addEventListener("load",()=>scrollLgToBoundary()); // nach vollem Layout sicher zum Übergang
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(scrollLgToBoundary); // Font-Swap verschiebt offsetTop
-// Auto-Advance: jede Minute prüfen, ob das "nächste" Spiel gewechselt hat (Anpfiff vorbei)
+// Auto-advance: check every minute whether the "next" game changed (kickoff passed)
 let LGSIG="";
 setInterval(()=>{
   const nextKey = m => m ? `${m.date}|${m.home}|${m.away}` : "";
@@ -2802,7 +2802,7 @@ setInterval(()=>{
   MATCHES = decorateMatches();
   const nowKey = nextKey(MATCHES.find(m=>m.status==="next"));
   if(nowKey!==prevKey){ selMatch=null; const j=MATCHES.findIndex(m=>m.status==="next"); if(j>=0){selMatch=j;selVenue=MATCHES[j].venue;} renderSpot(); renderCountdown(); renderList(); renderMap(); }
-  // Ligaspiele: nur neu rendern, wenn ein Spiel seinen Live/Erledigt-Status gewechselt hat (Scroll bleibt).
+  // Ligaspiele: re-render only when a game changed its live/done status (scroll preserved).
   const sig = leagueGamesList().map(g=>g.live?"L":g.done?"D":"U").join("");
   if(sig!==LGSIG){ LGSIG=sig; renderLeagueGames(false); }
 },6e4);
