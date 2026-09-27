@@ -1,6 +1,6 @@
 import { test, expect, describe } from "bun:test";
 import { deriveLabels, matchKeyByName, dedupLegs, type KeyedGame } from "./generate.ts";
-import type { TeamKey } from "./types.ts";
+import type { TeamKey } from "../types.ts";
 
 describe("deriveLabels", () => {
   test("derives leagueLabel + kicker from a competition name", () => {

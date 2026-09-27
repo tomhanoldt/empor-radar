@@ -1,6 +1,6 @@
 import { test, expect, describe } from "bun:test";
 import { injectLeagues, injectLogos, assertInjectedValid } from "./inject.ts";
-import type { LeagueData } from "./types.ts";
+import type { LeagueData } from "../types.ts";
 
 const lg = (key: string): LeagueData => ({
   ready: true,

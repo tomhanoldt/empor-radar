@@ -1,15 +1,15 @@
 // Entrypoint des TS/Bun-Scrapers: alle Ligen generieren und in template.html injizieren.
-// Aufruf (im Repo-Root gemountet): bun run scraper-ts/src/main.ts [configPath] [templatePath]
+// Aufruf (im Repo-Root gemountet): bun run src/scraper/main.ts [configPath] [templatePath]
 
-import { loadConfig } from "./config.ts";
-import { FupaAdapter } from "./adapters/fupa.ts";
-import { FussballAdapter } from "./adapters/fussball.ts";
-import { generateLeague } from "./generate.ts";
-import { injectLeagues, injectLogos, assertInjectedValid } from "./inject.ts";
-import { loadLogoPool } from "./logos.ts";
-import type { LeagueData } from "./types.ts";
+import { loadConfig } from "../config.ts";
+import { FupaAdapter } from "../adapters/fupa.ts";
+import { FussballAdapter } from "../adapters/fussball.ts";
+import { generateLeague } from "../pipeline/generate.ts";
+import { injectLeagues, injectLogos, assertInjectedValid } from "../pipeline/inject.ts";
+import { loadLogoPool } from "../pipeline/logos.ts";
+import type { LeagueData } from "../types.ts";
 
-const configPath = Bun.argv[2] ?? "src/scraper/config.json";
+const configPath = Bun.argv[2] ?? "scraper.config.json";
 const templatePath = Bun.argv[3] ?? "src/template.html";
 
 const cfg = await loadConfig(configPath);

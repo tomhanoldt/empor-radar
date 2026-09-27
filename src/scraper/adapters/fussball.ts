@@ -4,9 +4,9 @@
 // Reine Parser (parseMatchplanGames/parseMatchplan/parseScore/parseLocation/cleanVenueName/
 // extractTeamIds) sind ohne Netz testbar.
 
-import type { ScheduleAdapter, RawScheduleGame, RawResultGame, MatchVenue, ScraperConfig } from "../types.ts";
-import { getText, sleep } from "../http.ts";
-import { FontDecoder } from "../fontdecode.ts";
+import type { ScheduleAdapter, RawScheduleGame, RawLeagueGame, MatchVenue, ScraperConfig } from "../types.ts";
+import { getText, sleep } from "../io/http.ts";
+import { FontDecoder } from "../io/fontdecode.ts";
 
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const detailUrl = (spielId: string): string => `https://www.fussball.de/spiel/-/spiel/${spielId}`;
@@ -166,14 +166,14 @@ export class FussballAdapter implements ScheduleAdapter {
   }
 
   /**
-   * Frische Ergebnisse ALLER Liga-Teams: der Seed-Matchplan (Empor) verlinkt jeden Gegner mit
-   * Team-ID; über deren Matchpläne kommen alle Liga-Spiele (dedupliziert per Spiel-ID). Scores
-   * werden mit dem jeweils response-eigenen WOFF dekodiert. Nur gespielte Spiele.
+   * ALLE Liga-Spiele (gespielt + angesetzt) ALLER Teams: der Seed-Matchplan (Empor) verlinkt jeden
+   * Gegner mit Team-ID; über deren Matchpläne kommen alle Liga-Spiele (dedupliziert per Spiel-ID).
+   * Scores werden mit dem jeweils response-eigenen WOFF dekodiert (null = noch nicht gespielt).
    */
-  async fetchLeagueResults(seedTeamId: string, leagueLabel: string): Promise<RawResultGame[]> {
+  async fetchLeagueGames(seedTeamId: string, leagueLabel: string): Promise<RawLeagueGame[]> {
     const seedHtml = await this.matchplanHtml(seedTeamId);
     const teamIds = new Set<string>([seedTeamId, ...extractTeamIds(seedHtml)]);
-    const bySpiel = new Map<string, RawResultGame>();
+    const bySpiel = new Map<string, RawLeagueGame>();
 
     for (const id of teamIds) {
       const html = id === seedTeamId ? seedHtml : await this.matchplanHtml(id).catch(() => "");
@@ -183,8 +183,7 @@ export class FussballAdapter implements ScheduleAdapter {
       for (const g of games) {
         if (!g.spielId || bySpiel.has(g.spielId)) continue;
         const score = parseScore(await this.dec.decode(font, g.scoreCell));
-        if (!score) continue; // nur gespielte
-        bySpiel.set(g.spielId, { date: g.date, homeName: g.homeName, awayName: g.awayName, score });
+        bySpiel.set(g.spielId, { date: g.date, time: g.time, homeName: g.homeName, awayName: g.awayName, score });
       }
     }
     return [...bySpiel.values()];

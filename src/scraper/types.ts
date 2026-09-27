@@ -170,12 +170,13 @@ export interface MatchVenue {
   address: string; // z.B. "Rennbahnstr. 45, 13086 Berlin" (für Route + Geocoding)
 }
 
-/** Ein gespieltes Liga-Spiel (fussball.de, name-basiert) – für frische Ergebnisse ALLER Teams. */
-export interface RawResultGame {
+/** Ein Liga-Spiel (fussball.de, name-basiert) ALLER Teams – gespielt (score) oder angesetzt (score=null). */
+export interface RawLeagueGame {
   date: string;         // YYYY-MM-DD
+  time: string;         // "HH:MM" ("" wenn unbekannt)
   homeName: string;     // fussball.de-Name (roh)
   awayName: string;
-  score: [number, number];
+  score: [number, number] | null; // null = noch nicht gespielt (künftige Ansetzung)
 }
 
 /** Quelle für den vollständigen, aktuellen Empor-Spielplan – heute: fussball.de.
@@ -183,8 +184,8 @@ export interface RawResultGame {
 export interface ScheduleAdapter {
   /** Empors Spiele (Termine + font-dekodierte Ergebnisse + Spielort) für eine Liga. */
   fetchSchedule(teamId: string, leagueLabel: string): Promise<RawScheduleGame[]>;
-  /** Frische Ergebnisse ALLER Liga-Teams: über die im Seed-Matchplan verlinkten Team-IDs. */
-  fetchLeagueResults?(seedTeamId: string, leagueLabel: string): Promise<RawResultGame[]>;
+  /** ALLE Liga-Spiele (gespielt + angesetzt) über die im Seed-Matchplan verlinkten Team-IDs. */
+  fetchLeagueGames?(seedTeamId: string, leagueLabel: string): Promise<RawLeagueGame[]>;
   /** Optional: offizielle Tabelle als unabhängiger Cross-Check (WP1). */
   fetchTable?(teamId: string): Promise<TableRow[] | null>;
 }

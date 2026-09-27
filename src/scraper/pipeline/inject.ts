@@ -1,7 +1,7 @@
 // Injiziert die generierten Ligen als JSON-Array in den Marker AUTO:leagues in template.html.
 // (Später alternativ: als data.json schreiben, wenn die App self-hosted lädt.)
 
-import type { LeagueData, TeamKey } from "./types.ts";
+import type { LeagueData, TeamKey } from "../types.ts";
 import { LEAGUES_MARKER, LOGOS_MARKER, leaguesBlockRe, leaguesInnerRe, logosBlockRe } from "./markers.ts";
 
 export function injectLeagues(template: string, leagues: LeagueData[]): string {

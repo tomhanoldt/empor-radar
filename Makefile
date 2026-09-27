@@ -40,7 +40,7 @@ scrape-ts:
 # Vereinswappen einmalig von fupa in den Store (public/logos) holen – nur fehlende.
 # Neuen Verein/geändertes Wappen: einmal ausführen (ARGS=--force lädt alle neu), dann committen.
 import-logos:
-	docker compose run --rm import-logos bun run src/scraper/import-logos.ts $(ARGS)
+	docker compose run --rm import-logos bun run src/scraper/cli/import-logos.ts $(ARGS)
 
 # dist/index.html aus src/template.html + districts.json bauen (ohne Netz)
 build:
@@ -63,7 +63,7 @@ check: lint typecheck test build
 
 # Backtest der Prognosemodelle. Alle Modelle, oder eine Auswahl: make backtest ARGS=adj-negbinom
 backtest:
-	$(BUN) bun run src/scraper/backtest.ts $(ARGS)
+	$(BUN) bun run src/scraper/cli/backtest.ts $(ARGS)
 
 # E2E-Tests (Playwright) gegen dist/index.html – Browser im Image, nichts auf dem Host.
 e2e: build

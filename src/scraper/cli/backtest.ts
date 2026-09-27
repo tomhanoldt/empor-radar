@@ -6,12 +6,12 @@
 //   make backtest ARGS=...   -> src/backtest.ts <configPfad> <modelKey,modelKey,...>
 // Nutzt die datierten fupa-Spiele (vollständige Historie aller Teams).
 
-import { loadConfig } from "./config.ts";
-import { FupaAdapter } from "./adapters/fupa.ts";
-import { MODELS, modelByKey, SHIPPED_MODEL_KEY, buildTable } from "./models/index.ts";
-import type { FitContext, PredictionModel } from "./models/index.ts";
-import { outcome, rps, brier, logloss } from "./metrics.ts";
-import type { ScraperConfig, LeagueConfig, TeamKey } from "./types.ts";
+import { loadConfig } from "../config.ts";
+import { FupaAdapter } from "../adapters/fupa.ts";
+import { MODELS, modelByKey, SHIPPED_MODEL_KEY, buildTable } from "../models/index.ts";
+import type { FitContext, PredictionModel } from "../models/index.ts";
+import { outcome, rps, brier, logloss } from "../models/metrics.ts";
+import type { ScraperConfig, LeagueConfig, TeamKey } from "../types.ts";
 
 interface DatedGame {
   date: string;
@@ -81,7 +81,7 @@ async function backtestLeague(
 
 // Args positionsunabhängig: das *.json-Argument ist die Config, der Rest die Modell-Key-Liste.
 const args = Bun.argv.slice(2);
-const cfgPath = args.find((a) => a.endsWith(".json")) ?? "src/scraper/config.json";
+const cfgPath = args.find((a) => a.endsWith(".json")) ?? "scraper.config.json";
 const cfg = await loadConfig(cfgPath);
 const keys = args.filter((a) => a !== cfgPath).flatMap((a) => a.split(",")).map((s) => s.trim()).filter(Boolean);
 const models: PredictionModel[] = keys.length

@@ -60,7 +60,7 @@ export function validateConfig(cfg: unknown): ScraperConfig {
   return cfg as ScraperConfig;
 }
 
-/** Lädt und validiert die (mit dem Python-Scraper geteilte) config.json. */
+/** Lädt und validiert die scraper.config.json (Liga-Liste + Globals). */
 export async function loadConfig(path: string): Promise<ScraperConfig> {
   const text = await Bun.file(path).text();
   return validateConfig(JSON.parse(text));

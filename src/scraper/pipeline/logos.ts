@@ -4,8 +4,8 @@
 // - loadLogoPool: liest die vorhandenen Wappen als data:-URIs (für den Scrape/Embed-Schritt).
 // - importLogos: holt FEHLENDE Wappen von fupa und legt sie ab (Import-Task, nicht bei jedem Scrape).
 
-import type { TeamKey } from "./types.ts";
-import type { FupaAdapter } from "./adapters/fupa.ts";
+import type { TeamKey } from "../types.ts";
+import type { FupaAdapter } from "../adapters/fupa.ts";
 
 const logoPath = (dir: string, key: TeamKey): string => `${dir.replace(/\/+$/, "")}/${key}.png`;
 

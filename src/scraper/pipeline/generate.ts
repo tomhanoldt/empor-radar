@@ -13,10 +13,10 @@ import type {
   MatchVenue,
   TeamKey,
   CompetitionMeta,
-} from "./types.ts";
-import type { FupaAdapter } from "./adapters/fupa.ts";
-import type { FussballAdapter } from "./adapters/fussball.ts";
-import { Geocoder } from "./geocode.ts";
+} from "../types.ts";
+import type { FupaAdapter } from "../adapters/fupa.ts";
+import type { FussballAdapter } from "../adapters/fussball.ts";
+import { Geocoder } from "../io/geocode.ts";
 
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const GEOCODER_UA = "empor-d2-radar-scraper/1.0";
@@ -174,19 +174,29 @@ export async function generateLeague(
   }
   matches.sort((a, b) => a.date.localeCompare(b.date));
 
-  // Ergebnisse der übrigen Teams (mit Datum, fürs Modell + Ligaspiele-Browser): PRIMÄR frisch von
-  // fussball.de (DFB, kein fupa-Verzug), fupa nur als Sicherheitsnetz, falls fussball nichts liefert.
+  // Alle Liga-Spiele der übrigen Teams (ohne Empor) frisch von fussball.de: gespielte -> results[]
+  // (Modell + Ligaspiele), angesetzte -> fixtures[] (kommende Spiele im Ligaspiele-Browser). Die
+  // fussball.de-Matchpläne reichen bis Saisonende, also mehr Vorlauf als fupas kurze PRE-Liste.
   // Die Tabelle wird NICHT mehr hier gebaut – der Client berechnet sie aus results[]+matches[].
   const results: ResultGame[] = [];
-  const fresh = await fussball.fetchLeagueResults(lg.fussballTeamId, leagueLabel);
-  for (const r of fresh) {
-    const home = matchKeyByName(r.homeName, lg.nameToKey ?? {}, nameOf);
-    const away = matchKeyByName(r.awayName, lg.nameToKey ?? {}, nameOf);
+  const fixtures: Fixture[] = [];
+  const leagueGames = fussball.fetchLeagueGames ? await fussball.fetchLeagueGames(lg.fussballTeamId, leagueLabel) : [];
+  for (const g of leagueGames) {
+    const home = matchKeyByName(g.homeName, lg.nameToKey ?? {}, nameOf);
+    const away = matchKeyByName(g.awayName, lg.nameToKey ?? {}, nameOf);
     if (!home || !away || home === empor || away === empor) continue; // Empor kommt aus matches[]
     if (!(home in teams) || !(away in teams)) continue;
-    if (r.date && r.date > today) continue;
-    results.push({ home, away, hs: r.score[0], as: r.score[1], date: r.date });
+    if (g.score) {
+      if (g.date && g.date > today) continue; // gespielt, aber in der Zukunft datiert -> unplausibel
+      results.push({ home, away, hs: g.score[0], as: g.score[1], date: g.date });
+    } else {
+      if (g.date && g.date < today) continue; // vergangenes Spiel ohne Ergebnis (unberichtet) -> keine Ansetzung
+      const fx: Fixture = { home, away, date: g.date };
+      if (g.time) fx.time = g.time;
+      fixtures.push(fx);
+    }
   }
+  // Sicherheitsnetz: liefert fussball keine Ergebnisse, fupa als Fallback (Struktur, kann verzögert sein).
   if (results.length === 0) {
     console.warn(`  ! ${lg.key}: fussball-Ergebnisse leer -> Fallback fupa`);
     for (const g of fupaGames) {
@@ -197,20 +207,16 @@ export async function generateLeague(
       results.push({ home: g.home, away: g.away, hs: g.homeGoals, as: g.awayGoals, date: g.date });
     }
   }
-
-  // Künftige Ansetzungen der übrigen Teams (fupa PRE, ohne Empor) – nur fürs Popover.
-  const fixSeen = new Set<string>();
-  const fixtures: Fixture[] = [];
-  for (const g of fupaGames) {
-    if (g.played || !g.date) continue;
-    if (g.home === empor || g.away === empor) continue;
-    if (!(g.home in teams) || !(g.away in teams)) continue;
-    const sig = `${g.date}|${g.home}|${g.away}`;
-    if (fixSeen.has(sig)) continue;
-    fixSeen.add(sig);
-    const fx: Fixture = { home: g.home, away: g.away, date: g.date };
-    if (g.time) fx.time = g.time;
-    fixtures.push(fx);
+  if (fixtures.length === 0) {
+    console.warn(`  ! ${lg.key}: fussball-Ansetzungen leer -> Fallback fupa (PRE)`);
+    for (const g of fupaGames) {
+      if (g.played || !g.date) continue;
+      if (g.home === empor || g.away === empor) continue;
+      if (!(g.home in teams) || !(g.away in teams)) continue;
+      const fx: Fixture = { home: g.home, away: g.away, date: g.date };
+      if (g.time) fx.time = g.time;
+      fixtures.push(fx);
+    }
   }
   fixtures.sort((a, b) => a.date.localeCompare(b.date) || a.home.localeCompare(b.home));
 

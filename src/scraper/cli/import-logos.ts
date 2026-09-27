@@ -4,14 +4,14 @@
 //
 // Aufruf (Repo-Root gemountet):  bun run src/scraper/import-logos.ts [--force] [configPath]
 
-import { loadConfig } from "./config.ts";
-import { FupaAdapter } from "./adapters/fupa.ts";
-import { importLogos } from "./logos.ts";
-import type { TeamKey } from "./types.ts";
+import { loadConfig } from "../config.ts";
+import { FupaAdapter } from "../adapters/fupa.ts";
+import { importLogos } from "../pipeline/logos.ts";
+import type { TeamKey } from "../types.ts";
 
 const args = Bun.argv.slice(2);
 const force = args.includes("--force");
-const configPath = args.find((a) => !a.startsWith("--")) ?? "src/scraper/config.json";
+const configPath = args.find((a) => !a.startsWith("--")) ?? "scraper.config.json";
 
 const cfg = await loadConfig(configPath);
 const fupa = new FupaAdapter(cfg);

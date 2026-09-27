@@ -10,7 +10,7 @@ import type {
   ScraperConfig,
   TeamKey,
 } from "../types.ts";
-import { getJson, getBytes, sleep } from "../http.ts";
+import { getJson, getBytes, sleep } from "../io/http.ts";
 
 interface FupaSide {
   clubSlug?: string;
