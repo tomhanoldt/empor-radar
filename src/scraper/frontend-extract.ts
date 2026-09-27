@@ -1,15 +1,15 @@
-// Test-Helfer: extrahiert Funktionen aus dem ausgelieferten template.html (per Klammer-Matching,
-// formatierungs-unabhängig) und baut daraus ein lauffähiges Frontend-Modell. Damit lässt sich das
-// Vanilla-JS im Artefakt direkt gegen die TS-Implementierung testen (Parity + Verhalten).
+// Test helper: extracts functions from the shipped template.html (via brace matching,
+// format-independent) and builds a runnable frontend model from them. This lets us test the
+// vanilla JS in the artifact directly against the TS implementation (parity + behaviour).
 
 import { buildTable } from "./models/ratings.ts";
 import type { PlayedGame } from "./models/types.ts";
 import type { ModelConfig } from "./types.ts";
 
-/** Extrahiert `function name(...) { ... }` aus dem Quelltext per Klammer-Zählung. */
+/** Extracts `function name(...) { ... }` from the source via brace counting. */
 export function extractFn(src: string, name: string): string {
   const start = src.indexOf(`function ${name}(`);
-  if (start < 0) throw new Error(`function ${name}() nicht in template.html gefunden`);
+  if (start < 0) throw new Error(`function ${name}() not found in template.html`);
   const open = src.indexOf("{", start);
   let depth = 0;
   for (let j = open; j < src.length; j++) {
@@ -20,10 +20,10 @@ export function extractFn(src: string, name: string): string {
       if (depth === 0) return src.slice(start, j + 1);
     }
   }
-  throw new Error(`unbalancierte Klammern bei ${name}()`);
+  throw new Error(`unbalanced braces at ${name}()`);
 }
 
-/** Lädt das ausgelieferte template.html (Repo-Root, relativ zum scraper-ts-Arbeitsverzeichnis). */
+/** Loads the shipped template.html (repo root, relative to the scraper working directory). */
 export function loadTemplate(): Promise<string> {
   return Bun.file("src/template.html").text();
 }
@@ -69,7 +69,7 @@ const MODEL_FNS = [
   "emporView",
 ];
 
-/** Baut ein lauffähiges Frontend-Modell aus den extrahierten Funktionen und synthetischen Daten. */
+/** Builds a runnable frontend model from the extracted functions and synthetic data. */
 export function buildFrontendModel(
   html: string,
   games: PlayedGame[],

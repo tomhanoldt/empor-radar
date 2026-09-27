@@ -1,6 +1,6 @@
-// Domain- und Config-Typen für den (neuen) TypeScript-Scraper.
-// Runtime-unabhängig (Bun oder Node) – reine Typen, keine I/O.
-// Spiegelt das Datenmodell aus CLAUDE.md / template.html (AUTO:leagues).
+// Domain and config types for the TypeScript scraper.
+// Runtime-independent (Bun or Node) - pure types, no I/O.
+// Mirrors the data model from CLAUDE.md / template.html (AUTO:leagues).
 
 // ---------------------------------------------------------------- Config -------
 export interface ModelConfig {
@@ -10,18 +10,18 @@ export interface ModelConfig {
   maxGoals: number;
 }
 
-/** Ein Liga-Eintrag in config.leagues[] – minimal für den Menschen. */
+/** One league entry in config.leagues[] - minimal for the human. */
 export interface LeagueConfig {
-  key: string;              // interner Key, z.B. "d1"
-  switchLabel: string;      // Titel-Umschalter, z.B. "D I"
-  competitionSlug: string;  // fupa-Wettbewerb (Hinrunde)
-  fussballTeamId: string;   // fussball.de-Team-ID
-  // optionale Overrides (sonst aus fupa abgeleitet):
+  key: string;              // internal key, e.g. "d1"
+  switchLabel: string;      // title switcher, e.g. "D I"
+  competitionSlug: string;  // fupa competition (Hinrunde)
+  fussballTeamId: string;   // fussball.de team id
+  // optional overrides (otherwise derived from fupa):
   title?: string;
   kicker?: string;
   leagueLabel?: string;
   palette?: string[];
-  nameToKey?: Record<string, string>; // fussball.de-Gegnername -> fupa-clubSlug
+  nameToKey?: Record<string, string>; // fussball.de opponent name -> fupa clubSlug
 }
 
 export interface ScraperConfig {
@@ -30,7 +30,7 @@ export interface ScraperConfig {
   matchPath: string;        // "/matches/{id}"
   fussballMatchplan: string;
   logoSize: string;
-  logoDir: string;          // Verein-Logo-Store (eine PNG je clubSlug, dedupliziert)
+  logoDir: string;          // club-crest store (one PNG per clubSlug, deduplicated)
   templateFile: string;
   userAgent: string;
   requestDelaySeconds: number;
@@ -46,33 +46,33 @@ export interface ScraperConfig {
 }
 
 // ---------------------------------------------------------------- Domain -------
-export type TeamKey = string; // = fupa clubSlug, unser Verein -> emporKey ("empor")
+export type TeamKey = string; // = fupa clubSlug, our club -> emporKey ("empor")
 
 export interface Team {
   name: string;
   short: string;
   color: string;
-  us?: boolean;      // nur unser Verein
-  logo?: string;     // data:-URI (zur Laufzeit gemischt)
-  link?: string;     // fupa-Team-Seite
+  us?: boolean;      // our club only
+  logo?: string;     // data: URI (merged in at runtime)
+  link?: string;     // fupa team page
 }
 
 export interface Venue {
   name: string;
-  address: string;   // exakt, für Google-Maps-Route
+  address: string;   // exact, for the Google-Maps route
   lat: number;
   lng: number;
 }
 
-/** Empors eigenes Spiel. score/venue können fehlen (noch nicht bekannt). */
+/** Empor's own game. score/venue may be missing (not known yet). */
 export interface Match {
   date: string;                 // YYYY-MM-DD
-  time: string;                 // "HH:MM" oder ""
+  time: string;                 // "HH:MM" or ""
   home: TeamKey;
   away: TeamKey;
-  venue: string | null;         // Venue-Slug
-  score: [number, number] | null; // [heim, gast]
-  st: number | null;            // Spieltag (optional)
+  venue: string | null;         // venue slug
+  score: [number, number] | null; // [home, away]
+  st: number | null;            // matchday (optional)
   url: string;
   rueck?: boolean;              // Rückrunde (dormant)
 }
@@ -82,13 +82,13 @@ export interface TableRow {
   sp: number; g: number; u: number; v: number; gf: number; ga: number;
 }
 
-/** Ergebnis eines übrigen Liga-Spiels (ohne Empor) – fürs Modell UND den Ligaspiele-Browser. */
+/** A result of another league game (without Empor) - for the model AND the Ligaspiele browser. */
 export interface ResultGame { home: TeamKey; away: TeamKey; hs: number; as: number; date: string; url?: string }
 
-/** Künftige Ansetzung der übrigen Teams – nur fürs Popover. */
+/** An upcoming fixture of the other teams - only for the popover. */
 export interface Fixture { home: TeamKey; away: TeamKey; date: string; time?: string; url?: string }
 
-/** Ein fertiges Liga-Objekt (landet als Element in AUTO:leagues). */
+/** A finished league object (becomes an element in AUTO:leagues). */
 export interface LeagueData {
   ready: true;
   key: string;
@@ -99,104 +99,104 @@ export interface LeagueData {
   config: ModelConfig;
   teams: Record<TeamKey, Team>;
   venues: Record<string, Venue>;
-  teamVenues: Record<TeamKey, string>; // Team -> Heim-Venue-Slug (fürs Popover)
-  // table[] entfällt bewusst: die Tabelle wird client-seitig aus results[]+matches[] berechnet.
+  teamVenues: Record<TeamKey, string>; // team -> home-venue slug (for the popover)
+  // table[] is intentionally omitted: the table is computed client-side from results[]+matches[].
   matches: Match[];
   results: ResultGame[];
   fixtures: Fixture[];
-  // logos entfallen hier bewusst: Vereinswappen liegen als geteilter Pool (SCRAPED_LOGOS,
-  // eine data:-URI je clubSlug) außerhalb der Ligen, damit Clubs in beiden Ligen nicht doppeln.
-  links: Record<TeamKey, string>;       // fupa-Teamseite je Team
-  fussball: Record<TeamKey, string>;    // fussball.de-Teamseite je Team
+  // logos are intentionally omitted here: crests live in a shared pool (SCRAPED_LOGOS, one data:
+  // URI per clubSlug) outside the leagues, so clubs in both leagues don't duplicate them.
+  links: Record<TeamKey, string>;       // fupa team page per team
+  fussball: Record<TeamKey, string>;    // fussball.de team page per team
 }
 
 // ---------------------------------------------------------------- Adapters -----
-// Ein "rohes" gespieltes/angesetztes Liga-Spiel, quelle-neutral.
+// A "raw" played/scheduled league game, source-neutral.
 export interface RawGame {
-  date: string;              // YYYY-MM-DD ("" wenn unbekannt)
-  time: string;              // "HH:MM" ("" wenn unbekannt)
+  date: string;              // YYYY-MM-DD ("" if unknown)
+  time: string;              // "HH:MM" ("" if unknown)
   home: TeamKey;
   away: TeamKey;
-  homeGoals: number | null;  // null = noch nicht gespielt
+  homeGoals: number | null;  // null = not played yet
   awayGoals: number | null;
-  played: boolean;           // fupa "POST" bzw. Ergebnis vorhanden
+  played: boolean;           // fupa "POST" i.e. result present
 }
 
 export interface RawTeam {
   key: TeamKey;
   name: string;
   short: string;
-  logoBase: string;          // fupa-Bildpfad ohne Größe
+  logoBase: string;          // fupa image path without the size
   link: string;
 }
 
 export interface CompetitionMeta {
-  name: string;              // z.B. "D-Juniorinnen Landesliga St. 1 Hinrunde"
-  region: string;            // z.B. "Berlin"
+  name: string;              // e.g. "D-Juniorinnen Landesliga St. 1 Hinrunde"
+  region: string;            // e.g. "Berlin"
 }
 
-/** Venue inkl. Slug (Key im venues-Dict). */
+/** Venue including its slug (key in the venues dict). */
 export type KeyedVenue = Venue & { slug: string };
 
-/** Quelle für Struktur/Ergebnisse/Orte/Logos/Meta – heute: fupa. */
+/** Source for structure/results/venues/logos/meta - today: fupa. */
 export interface StructureAdapter {
-  /** Alle Spiele (gespielt + angesetzt) eines Wettbewerbs. */
+  /** All games (played + scheduled) of a competition. */
   fetchGames(slug: string): Promise<RawGame[]>;
-  /** Teams (Name/Kürzel/Logo/Link) eines Wettbewerbs. */
+  /** Teams (name/short/logo/link) of a competition. */
   fetchTeams(slug: string): Promise<RawTeam[]>;
-  /** Wettbewerbs-Metadaten (für abgeleitete Texte). */
+  /** Competition metadata (for derived text). */
   fetchMeta(slug: string): Promise<CompetitionMeta | null>;
-  /** Heim-Spielort je Team (Koordinaten aus dem Match-Detail). */
+  /** Home venue per team (coordinates from the match detail). */
   fetchVenueMap(slug: string): Promise<Map<TeamKey, KeyedVenue>>;
-  /** Vereinswappen als rohe PNG-Bytes (für den Logo-Store). null bei Fehler/fehlendem Pfad. */
+  /** Club crest as raw PNG bytes (for the logo store). null on error/missing path. */
   fetchLogoBytes(logoBase: string): Promise<Uint8Array | null>;
 }
 
-/** Empor-Spiel wie fussball.de es liefert: Gegner als ROHER NAME (Key-Mapping erst im
- *  generate-Schritt, da dafür die fupa-Teammenge nötig ist), Score font-dekodiert. */
+/** An Empor game as fussball.de delivers it: opponent as a RAW NAME (key mapping happens in the
+ *  generate step, since it needs the fupa team set), score font-decoded. */
 export interface RawScheduleGame {
   date: string;                    // YYYY-MM-DD
   time: string;                    // "HH:MM"
-  oppName: string;                 // fussball.de-Gegnername (roh)
+  oppName: string;                 // fussball.de opponent name (raw)
   empHome: boolean;
-  score: [number, number] | null;  // [heim, gast] oder null
-  spielId: string;                 // fussball.de-Spiel-ID (Detailseite /spiel/{id})
-  // Spielort PRO SPIEL aus der fussball.de-Detailseite (DFB-offiziell, nicht das Heimstadion):
+  score: [number, number] | null;  // [home, away] or null
+  spielId: string;                 // fussball.de match id (detail page /spiel/{id})
+  // per-match venue from the fussball.de detail page (DFB-official, not the home stadium):
   venue: MatchVenue | null;
 }
 
-/** Spielort eines einzelnen Spiels (fussball.de-Detailseite). Koordinaten kommen erst
- *  beim Geocoding (generate-Schritt) dazu – hier nur Name + Adresse. */
+/** Venue of a single game (fussball.de detail page). Coordinates are added later at geocoding
+ *  time (generate step) - here just name + address. */
 export interface MatchVenue {
-  name: string;    // z.B. "Kunstrasenplatz, Rennbahnstraße KR1"
-  address: string; // z.B. "Rennbahnstr. 45, 13086 Berlin" (für Route + Geocoding)
+  name: string;    // e.g. "Kunstrasenplatz, Rennbahnstraße KR1"
+  address: string; // e.g. "Rennbahnstr. 45, 13086 Berlin" (for route + geocoding)
 }
 
-/** Ein Liga-Spiel (fussball.de, name-basiert) ALLER Teams – gespielt (score) oder angesetzt (score=null). */
+/** A league game (fussball.de, name-based) of ALL teams - played (score) or scheduled (score=null). */
 export interface RawLeagueGame {
   date: string;         // YYYY-MM-DD
-  time: string;         // "HH:MM" ("" wenn unbekannt)
-  homeName: string;     // fussball.de-Name (roh)
+  time: string;         // "HH:MM" ("" if unknown)
+  homeName: string;     // fussball.de name (raw)
   awayName: string;
-  score: [number, number] | null; // null = noch nicht gespielt (künftige Ansetzung)
-  spielId: string;      // fussball.de-Spiel-ID (Detailseite /spiel/{id})
+  score: [number, number] | null; // null = not played yet (upcoming fixture)
+  spielId: string;      // fussball.de match id (detail page /spiel/{id})
 }
 
-/** Team-Name (roh) -> fussball.de-Teamseite (aus dem Matchplan-Widget). */
+/** Team name (raw) -> fussball.de team page (from the matchplan widget). */
 export interface RawTeamLink { name: string; url: string; }
 
-/** Eine Zeile der offiziellen fussball.de-Tabelle (Zweitquelle für den Cross-Check). */
+/** One row of the official fussball.de table (second source for the cross-check). */
 export interface OfficialStanding { rank: number; name: string; points: number; }
 
-/** Quelle für den vollständigen, aktuellen Empor-Spielplan – heute: fussball.de.
- *  Implementierungen: Matchplan-Widget (+Font-Decode) | Playwright | api-fussball.de. */
+/** Source for the complete, current Empor schedule - today: fussball.de.
+ *  Implementations: matchplan widget (+font decode) | Playwright | api-fussball.de. */
 export interface ScheduleAdapter {
-  /** Empors Spiele (Termine + font-dekodierte Ergebnisse + Spielort) für eine Liga. */
+  /** Empor's games (dates + font-decoded results + venue) for a league. */
   fetchSchedule(teamId: string, leagueLabel: string): Promise<RawScheduleGame[]>;
-  /** ALLE Liga-Spiele (gespielt + angesetzt) über die im Seed-Matchplan verlinkten Team-IDs. */
+  /** ALL league games (played + scheduled) via the team ids linked in the seed matchplan. */
   fetchLeagueGames?(seedTeamId: string, leagueLabel: string): Promise<RawLeagueGame[]>;
-  /** fussball.de-Teamseiten der Liga (Name -> URL) aus dem Seed-Matchplan. */
+  /** The league's fussball.de team pages (name -> URL) from the seed matchplan. */
   fetchTeamLinks?(seedTeamId: string): Promise<RawTeamLink[]>;
-  /** Offizielle fussball.de-Tabelle (Rang/Name/Punkte) als unabhängiger Cross-Check (WP1). */
+  /** Official fussball.de table (rank/name/points) as an independent cross-check (WP1). */
   fetchTable?(seedTeamId: string): Promise<OfficialStanding[] | null>;
 }

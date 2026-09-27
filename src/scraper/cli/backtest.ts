@@ -1,10 +1,10 @@
-// Backtest/Validierung der Prognosemodelle (TODO.md · WP2/WP3), TS-Port.
-// Walk-forward: je Spiel nur mit Spielen FRÜHERER Spieltage vorhersagen, dann gegen das echte
-// Ergebnis scoren. Läuft GENERISCH über die Modell-Registry (models/adapters.ts) – neue Modelle
-// werden automatisch mitverglichen. Aufruf:
-//   make backtest            (alle Modelle)
-//   make backtest ARGS=...   -> src/backtest.ts <configPfad> <modelKey,modelKey,...>
-// Nutzt die datierten fupa-Spiele (vollständige Historie aller Teams).
+// Backtest/validation of the prediction models (TODO.md), TS port.
+// Walk-forward: predict each game using only games from EARLIER matchdays, then score against the
+// real result. Runs GENERICALLY over the model registry (models/adapters.ts) - new models are
+// compared automatically. Usage:
+//   make backtest            (all models)
+//   make backtest ARGS=...   -> backtest.ts <configPath> <modelKey,modelKey,...>
+// Uses the dated fupa games (full history of all teams).
 
 import { loadConfig } from "../config.ts";
 import { FupaAdapter } from "../adapters/fupa.ts";
@@ -23,9 +23,9 @@ interface DatedGame {
 type Pred = { p: [number, number, number]; y: number; lh: number; la: number; hg: number; ag: number };
 
 function summarize(m: PredictionModel, preds: Pred[]): void {
-  const tag = `${m.label}${m.key === SHIPPED_MODEL_KEY ? " *" : ""}${m.baseline ? " (Baseline)" : ""}`;
+  const tag = `${m.label}${m.key === SHIPPED_MODEL_KEY ? " *" : ""}${m.baseline ? " (baseline)" : ""}`;
   if (preds.length === 0) {
-    console.log(`  ${tag.padEnd(28)} (keine Vorhersagen)`);
+    console.log(`  ${tag.padEnd(28)} (no predictions)`);
     return;
   }
   const n = preds.length;
@@ -35,7 +35,7 @@ function summarize(m: PredictionModel, preds: Pred[]): void {
   console.log(
     `  ${tag.padEnd(28)} n=${String(n).padEnd(3)} RPS=${avg((x) => rps(x.p, x.y)).toFixed(3)}  ` +
       `Brier=${avg((x) => brier(x.p, x.y)).toFixed(3)}  LogLoss=${avg((x) => logloss(x.p, x.y)).toFixed(3)}  ` +
-      `Top1=${(100 * acc).toFixed(0)}%  Tor-MAE=${mae.toFixed(2)}`,
+      `Top1=${(100 * acc).toFixed(0)}%  Goal-MAE=${mae.toFixed(2)}`,
   );
 }
 
@@ -54,18 +54,18 @@ async function backtestLeague(
     .map((g) => ({ date: g.date, home: g.home, away: g.away, hg: g.homeGoals as number, ag: g.awayGoals as number }))
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  console.log(`\n=== ${lg.key.toUpperCase()}: ${played.length} gespielte Spiele, ${teamKeys.length} Teams ===`);
+  console.log(`\n=== ${lg.key.toUpperCase()}: ${played.length} played games, ${teamKeys.length} teams ===`);
   const out = new Map<string, Pred[]>(models.map((m) => [m.key, []]));
 
   for (const g of played) {
-    const known = played.filter((x) => x.date < g.date); // nur frühere Spieltage
+    const known = played.filter((x) => x.date < g.date); // only earlier matchdays
     if (known.length === 0) continue;
     const ctx: FitContext = {
       cm: cfg.modelConfig,
       games: known,
       teamKeys,
       table: buildTable(known, teamKeys),
-      asOf: g.date, // Stichtag für die Zeitgewichtung
+      asOf: g.date, // cutoff for the time-weighting
     };
     const y = outcome(g.hg, g.ag);
     for (const m of models) {
@@ -74,18 +74,18 @@ async function backtestLeague(
     }
   }
 
-  console.log("  -- Ergebnis-Prognose (1/X/2), * = ausgeliefert --");
+  console.log("  -- result forecast (1/X/2), * = shipped --");
   for (const m of models) summarize(m, out.get(m.key)!);
   return out;
 }
 
-// Args positionsunabhängig: das *.json-Argument ist die Config, der Rest die Modell-Key-Liste.
+// Args are position-independent: the *.json arg is the config, the rest are the model-key list.
 const args = Bun.argv.slice(2);
 const cfgPath = args.find((a) => a.endsWith(".json")) ?? "scraper.config.json";
 const cfg = await loadConfig(cfgPath);
 const keys = args.filter((a) => a !== cfgPath).flatMap((a) => a.split(",")).map((s) => s.trim()).filter(Boolean);
 const models: PredictionModel[] = keys.length
-  ? keys.map((k) => modelByKey.get(k) ?? (() => { throw new Error(`Unbekanntes Modell: ${k} (bekannt: ${[...modelByKey.keys()].join(", ")})`); })())
+  ? keys.map((k) => modelByKey.get(k) ?? (() => { throw new Error(`Unknown model: ${k} (known: ${[...modelByKey.keys()].join(", ")})`); })())
   : MODELS;
 
 const fupa = new FupaAdapter(cfg);
@@ -95,11 +95,11 @@ for (const lg of cfg.leagues) {
     const res = await backtestLeague(cfg, lg, fupa, models);
     for (const m of models) total.get(m.key)!.push(...res.get(m.key)!);
   } catch (e) {
-    console.error(`  ! ${lg.key} fehlgeschlagen: ${(e as Error).message}`);
+    console.error(`  ! ${lg.key} failed: ${(e as Error).message}`);
   }
 }
 
-console.log("\n=== GESAMT ===");
+console.log("\n=== TOTAL ===");
 for (const m of models) summarize(m, total.get(m.key)!);
 const n = total.get(models[0]?.key ?? "")?.length ?? 0;
-if (n < 15) console.log(`\nHinweis: nur ${n} Vorhersagen – stark verrauscht, Aussagekraft wächst über die Saison.`);
+if (n < 15) console.log(`\nNote: only ${n} predictions - very noisy, significance grows over the season.`);

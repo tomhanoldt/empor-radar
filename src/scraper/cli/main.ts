@@ -1,5 +1,5 @@
-// Entrypoint des TS/Bun-Scrapers: alle Ligen generieren und in template.html injizieren.
-// Aufruf (im Repo-Root gemountet): bun run src/scraper/main.ts [configPath] [templatePath]
+// Entry point of the TS/Bun scraper: generate all leagues and inject them into template.html.
+// Run (mounted at the repo root): bun run src/scraper/cli/main.ts [configPath] [templatePath]
 
 import { loadConfig } from "../config.ts";
 import { FupaAdapter } from "../adapters/fupa.ts";
@@ -22,40 +22,40 @@ for (const lg of cfg.leagues) {
     const data = await generateLeague(cfg, lg, fupa, fussball);
     const played = data.matches.filter((m) => m.score).length;
     console.log(
-      `· ${lg.key}: ${Object.keys(data.teams).length} Teams, ${data.matches.length} Spiele ` +
-        `(${played} mit Ergebnis), ${Object.keys(data.venues).length} Orte`,
+      `· ${lg.key}: ${Object.keys(data.teams).length} teams, ${data.matches.length} games ` +
+        `(${played} with a result), ${Object.keys(data.venues).length} venues`,
     );
     generated.push(data);
   } catch (e) {
-    console.error(`  ! Liga '${lg.key}' fehlgeschlagen: ${(e as Error).message}`);
+    console.error(`  ! league '${lg.key}' failed: ${(e as Error).message}`);
   }
 }
 if (generated.length === 0) {
-  console.error("Keine Liga generiert – template.html NICHT verändert.");
+  console.error("No league generated - template.html NOT changed.");
   process.exit(1);
 }
 
-// Geteilter Wappen-Pool: je clubSlug EINE data:-URI aus dem Store (public/logos), über alle
-// Ligen geteilt. Fehlende Wappen -> Hinweis auf `make import-logos` (holt sie von fupa).
+// Shared crest pool: ONE data: URI per clubSlug from the store (public/logos), shared across all
+// leagues. Missing crests -> point at `make import-logos` (fetches them from fupa).
 const usedKeys = new Set<string>();
 for (const g of generated) for (const k of Object.keys(g.teams)) usedKeys.add(k);
 const { logos, missing } = await loadLogoPool(cfg.logoDir, [...usedKeys]);
 if (missing.length) {
-  console.warn(`  ! Kein Wappen im Store für: ${missing.join(", ")} → 'make import-logos' ausführen`);
+  console.warn(`  ! no crest in the store for: ${missing.join(", ")} → run 'make import-logos'`);
 }
 
 const tpl = await Bun.file(templatePath).text();
 const patched = injectLogos(injectLeagues(tpl, generated), logos);
 
-// Regressions-Guard: der injizierte Block muss ein valides JSON-Array sein.
+// Regression guard: the injected block must be a valid JSON array.
 try {
   assertInjectedValid(patched);
 } catch (e) {
-  console.error(`${(e as Error).message} – template.html NICHT geschrieben.`);
+  console.error(`${(e as Error).message} - template.html NOT written.`);
   process.exit(1);
 }
 
 await Bun.write(templatePath, patched);
 console.log(
-  `template.html gepatcht · ${generated.map((g) => g.key).join(", ")} · ${Object.keys(logos).length} Wappen`,
+  `template.html patched · ${generated.map((g) => g.key).join(", ")} · ${Object.keys(logos).length} crests`,
 );
