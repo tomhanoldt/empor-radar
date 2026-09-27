@@ -1,5 +1,5 @@
-// fupa-Adapter: Struktur (Teams), Ergebnisse/Ansetzungen, Spielorte, Logos, Metadaten.
-// Quelle: öffentliche fupa.net-API (sauberes JSON, Tore NICHT font-verschleiert).
+// fupa adapter: structure (teams), results/fixtures, venues, logos, metadata.
+// Source: the public fupa.net API (clean JSON, goals NOT font-obfuscated).
 
 import type {
   StructureAdapter,
@@ -22,7 +22,7 @@ interface FupaMatch {
   id?: string;
   homeTeam?: FupaSide;
   awayTeam?: FupaSide;
-  section?: string; // "POST" = gespielt, "PRE" = angesetzt
+  section?: string; // "POST" = played, "PRE" = scheduled
   homeGoal?: number | null;
   awayGoal?: number | null;
   kickoff?: string; // ISO
@@ -41,27 +41,27 @@ interface FupaVenue {
   long?: number | string;
 }
 
-// -------------------------------------------------- reine Helfer (testbar) -------
+// -------------------------------------------------- pure helpers (testable) -------
 
-/** fupa-Vereinsslug -> interner Key; unser Verein -> emporKey. */
+/** fupa club slug -> internal key; our club -> emporKey. */
 export function resolveTeamKey(clubSlug: string | undefined, emporClubSlug: string, emporKey: string): TeamKey {
   const slug = clubSlug ?? "";
   return slug === emporClubSlug ? emporKey : slug;
 }
 
-/** fupa-Spielort-Name säubern (Quotes, Mehrfach-/Randleerzeichen); Fallback "Sportplatz". */
+/** Clean a fupa venue name (quotes, multiple/edge whitespace); fallback "Sportplatz". */
 export function cleanVenueName(raw: string | undefined): string {
   return (raw ?? "").trim().replace(/^"+|"+$/g, "").trim().replace(/\s+/g, " ") || "Sportplatz";
 }
 
-/** Adresse aus Straße/PLZ/Stadt zusammensetzen (leere Teile weglassen). */
+/** Join an address from street/postcode/city (dropping empty parts). */
 export function joinAddress(parts: { street?: string; postcode?: string; city?: string }): string {
   return [parts.street, parts.postcode, parts.city].filter(Boolean).join(" ").trim();
 }
 
 /**
- * fupa-Spielfelder -> RawGame. `played` = section "POST" mit beiden Toren gesetzt; Datum/Zeit aus
- * dem ISO-kickoff. null, wenn ein Team-Key fehlt. Rein – ohne API testbar.
+ * fupa match fields -> RawGame. `played` = section "POST" with both goals set; date/time from the
+ * ISO kickoff. null if a team key is missing. Pure - testable without the API.
  */
 export function toRawGame(
   home: TeamKey,
@@ -94,7 +94,7 @@ export class FupaAdapter implements StructureAdapter {
     return resolveTeamKey(side?.clubSlug, this.cfg.emporClubSlug, this.cfg.emporKey);
   }
 
-  /** Ein Fetch pro Wettbewerb, geteilt zwischen fetchGames/fetchTeams/fetchVenueMap. */
+  /** One fetch per competition, shared between fetchGames/fetchTeams/fetchVenueMap. */
   private matches(slug: string): Promise<FupaMatch[]> {
     let p = this.cache.get(slug);
     if (!p) {
@@ -157,7 +157,7 @@ export class FupaAdapter implements StructureAdapter {
     return { slug: v.slug ?? name, name, address: joinAddress(v), lat: Number(v.lat), lng: Number(v.long) };
   }
 
-  /** Ein Heimspiel-Venue je Team (sucht weiter, bis Koordinaten gefunden sind). */
+  /** One home venue per team (keeps looking until coordinates are found). */
   async fetchVenueMap(slug: string): Promise<Map<TeamKey, KeyedVenue>> {
     const ms = await this.matches(slug);
     const out = new Map<TeamKey, KeyedVenue>();
@@ -176,7 +176,7 @@ export class FupaAdapter implements StructureAdapter {
     return out;
   }
 
-  /** Vereinswappen als rohe PNG-Bytes (fupa-Bild). null bei Fehler/fehlendem Pfad. */
+  /** Club crest as raw PNG bytes (fupa image). null on error/missing path. */
   async fetchLogoBytes(logoBase: string): Promise<Uint8Array | null> {
     if (!logoBase) return null;
     try {

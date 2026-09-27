@@ -1,28 +1,28 @@
-// fussball.de-Adapter: kompletter Empor-Spielplan + frische, font-dekodierte Ergebnisse +
-// der SPIELORT PRO SPIEL (DFB-offiziell, aus der Spiel-Detailseite – NICHT das Heimstadion) +
-// frische Ergebnisse ALLER Liga-Teams (über die im Matchplan verlinkten Team-IDs).
-// Reine Parser (parseMatchplanGames/parseMatchplan/parseScore/parseLocation/cleanVenueName/
-// extractTeamIds) sind ohne Netz testbar.
+// fussball.de adapter: the complete Empor schedule + fresh, font-decoded results +
+// the PER-MATCH VENUE (DFB-official, from the match detail page - NOT the home stadium) +
+// fresh results of ALL league teams (via the team ids linked in the matchplan).
+// The pure parsers (parseMatchplanGames/parseMatchplan/parseScore/parseLocation/cleanVenueName/
+// extractTeamIds) are testable without the network.
 
 import type { ScheduleAdapter, RawScheduleGame, RawLeagueGame, RawTeamLink, OfficialStanding, MatchVenue, ScraperConfig } from "../types.ts";
 import { getText, sleep } from "../io/http.ts";
 import { FontDecoder } from "../io/fontdecode.ts";
 
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-/** fussball.de-Detailseite (= Spielort + offizielle Spieldaten) zu einer Spiel-ID. */
+/** fussball.de detail page (= venue + official match data) for a match id. */
 export const spielUrl = (spielId: string): string => `https://www.fussball.de/spiel/-/spiel/${spielId}`;
 
-/** Ein Liga-Spiel aus dem Matchplan-Widget (beide Namen, Score noch font-obfuskiert). */
+/** One league game from the matchplan widget (both names, score still font-obfuscated). */
 export interface MatchplanGame {
   date: string; // YYYY-MM-DD
   time: string; // HH:MM
   homeName: string;
   awayName: string;
-  scoreCell: string; // font-obfuskiert, Tags entfernt
-  spielId: string; // fussball.de-Spiel-ID (Detailseite = Spielort)
+  scoreCell: string; // font-obfuscated, tags removed
+  spielId: string; // fussball.de match id (detail page = venue)
 }
 
-/** Eine geparste Empor-Matchplan-Zeile (Gegner-Sicht). */
+/** A parsed Empor matchplan row (opponent view). */
 export interface ParsedRow {
   date: string;
   time: string;
@@ -32,7 +32,7 @@ export interface ParsedRow {
   spielId: string;
 }
 
-/** Rein: alle Liga-Spiele eines Matchplan-Widgets (kein Team-Filter). Font-Name aus data-obfuscation. */
+/** Pure: all league games of a matchplan widget (no team filter). Font name from data-obfuscation. */
 export function parseMatchplanGames(html: string, leagueLabel: string): { font: string; games: MatchplanGame[] } {
   const font = html.match(/data-obfuscation="([^"]+)"/)?.[1] ?? "";
   const trs = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => m[1] ?? "");
@@ -59,13 +59,13 @@ export function parseMatchplanGames(html: string, leagueLabel: string): { font: 
   return { font, games };
 }
 
-/** Rein: Empor-Zeilen (Gegner-Sicht) aus dem Matchplan – baut auf parseMatchplanGames auf. */
+/** Pure: Empor rows (opponent view) from the matchplan - builds on parseMatchplanGames. */
 export function parseMatchplan(html: string, leagueLabel: string): { font: string; rows: ParsedRow[] } {
   const { font, games } = parseMatchplanGames(html, leagueLabel);
   const rows: ParsedRow[] = [];
   for (const g of games) {
     const empHome = norm(g.homeName).includes("empor");
-    if (!empHome && !norm(g.awayName).includes("empor")) continue; // kein Empor-Spiel
+    if (!empHome && !norm(g.awayName).includes("empor")) continue; // not an Empor game
     rows.push({
       date: g.date,
       time: g.time,
@@ -78,33 +78,33 @@ export function parseMatchplan(html: string, leagueLabel: string): { font: strin
   return { font, rows };
 }
 
-/** Rein: alle im Matchplan verlinkten Team-IDs (eindeutig) – die Gegner-Teams der Liga. */
+/** Pure: all team ids linked in the matchplan (unique) - the league's opponent teams. */
 export function extractTeamIds(html: string): string[] {
   return [...new Set([...html.matchAll(/team-id\/([0-9A-Z]+)/g)].map((m) => m[1]!))];
 }
 
-/** Rein: "N:M" (nach Whitespace-Entfernung) -> [heim, gast], sonst null (nicht gespielt). */
+/** Pure: "N:M" (after removing whitespace) -> [home, away], otherwise null (not played). */
 export function parseScore(decoded: string): [number, number] | null {
   const sm = decoded.replace(/\s+/g, "").match(/^(\d+):(\d+)$/);
   return sm ? [Number(sm[1]), Number(sm[2])] : null;
 }
 
 /**
- * Rein: säubert den fussball.de-Ortsnamen zu einem aussagekräftigen Anzeigenamen. fussball.de
- * liefert "<Platztyp>, <Ort> <Platz-Code>" (z.B. "Kunstrasenplatz, Rennbahnstraße KR1"). Der
- * Platztyp ("Kunstrasenplatz") ist für alle Plätze gleich – wir zeigen den ORT ("Rennbahnstraße").
+ * Pure: cleans the fussball.de venue name into a meaningful display name. fussball.de returns
+ * "<pitch type>, <place> <court code>" (e.g. "Kunstrasenplatz, Rennbahnstraße KR1"). The pitch
+ * type ("Kunstrasenplatz") is the same for all pitches - we show the PLACE ("Rennbahnstraße").
  */
 export function cleanVenueName(raw: string): string {
   const segs = raw.split(/,\s*/).map((s) => s.trim()).filter(Boolean);
-  const pitch = /platz$|^rasen$|^kunstrasen$/i; // führender Platztyp: Kunstrasenplatz, Rasenplatz, …
+  const pitch = /platz$|^rasen$|^kunstrasen$/i; // leading pitch type: Kunstrasenplatz, Rasenplatz, …
   const parts = segs.length > 1 && pitch.test(segs[0]!) ? segs.slice(1) : segs;
-  const name = parts.join(", ").replace(/\s+[A-Z]{1,3}\d+$/, "").trim(); // Platz-Code "KR1" entfernen
+  const name = parts.join(", ").replace(/\s+[A-Z]{1,3}\d+$/, "").trim(); // remove court code "KR1"
   return name || raw;
 }
 
 /**
- * Rein: liest den Spielort aus einer fussball.de-Spiel-Detailseite. Der Ort steht in
- * `<a class="location" href="…maps?q=ADRESSE"> NAME, ADRESSE </a>`. Name = Text vor der Adresse.
+ * Pure: reads the venue from a fussball.de match detail page. The venue is in
+ * `<a class="location" href="…maps?q=ADDRESS"> NAME, ADDRESS </a>`. Name = text before the address.
  */
 export function parseLocation(detailHtml: string): MatchVenue | null {
   const a = detailHtml.match(/<a\b([^>]*\bclass="location"[^>]*)>([\s\S]*?)<\/a>/);
@@ -120,8 +120,8 @@ export function parseLocation(detailHtml: string): MatchVenue | null {
 }
 
 /**
- * Rein: Team-Name -> fussball.de-Teamseite aus dem Matchplan-Widget. Jeder Verein ist als
- * `<a class="club-wrapper" href="…/team-id/…"> … class="club-name">NAME< … </a>` verlinkt.
+ * Pure: team name -> fussball.de team page from the matchplan widget. Each club is linked as
+ * `<a class="club-wrapper" href="…/team-id/…"> … class="club-name">NAME< … </a>`.
  */
 export function parseTeamLinks(html: string): RawTeamLink[] {
   const out: RawTeamLink[] = [];
@@ -137,8 +137,8 @@ export function parseTeamLinks(html: string): RawTeamLink[] {
 }
 
 /**
- * Rein: liest die offizielle fussball.de-Tabelle (Zweitquelle). Jede Zeile hat Rang, Vereinsname
- * und Punkte (Widget ist NICHT font-obfuskiert). Reihenfolge der Spalten: rank, club, points.
+ * Pure: reads the official fussball.de table (second source). Each row has rank, club name and
+ * points (the widget is NOT font-obfuscated). Column order: rank, club, points.
  */
 export function parseStandings(html: string): OfficialStanding[] {
   const out: OfficialStanding[] = [];
@@ -148,16 +148,16 @@ export function parseStandings(html: string): OfficialStanding[] {
 }
 
 /**
- * Rein: dedupliziert Liga-Spiele je `spielId`, bevorzugt aber den Eintrag MIT Ergebnis. Verlegte
- * Spiele stehen im Matchplan doppelt unter EINER spielId: ein leerer Verlegungs-Zeiger am alten
- * Termin und das echte Ergebnis am neuen. First-wins würde den Score verlieren.
+ * Pure: deduplicates league games by `spielId`, but prefers the entry WITH a result. Rescheduled
+ * games appear twice in the matchplan under ONE spielId: an empty reschedule pointer at the old
+ * date and the real result at the new one. First-wins would lose the score.
  */
 export function dedupBySpielId(games: RawLeagueGame[]): RawLeagueGame[] {
   const by = new Map<string, RawLeagueGame>();
   for (const g of games) {
     if (!g.spielId) continue;
     const prev = by.get(g.spielId);
-    if (prev && !(g.score && !prev.score)) continue; // nur ersetzen, wenn neu ein Ergebnis bringt
+    if (prev && !(g.score && !prev.score)) continue; // only replace if the new one adds a result
     by.set(g.spielId, g);
   }
   return [...by.values()];
@@ -165,7 +165,7 @@ export function dedupBySpielId(games: RawLeagueGame[]): RawLeagueGame[] {
 
 export class FussballAdapter implements ScheduleAdapter {
   private readonly dec: FontDecoder;
-  private readonly mpCache = new Map<string, Promise<string>>(); // Matchplan je Team-ID nur einmal holen
+  private readonly mpCache = new Map<string, Promise<string>>(); // fetch the matchplan per team id only once
 
   constructor(private readonly cfg: ScraperConfig) {
     this.dec = new FontDecoder(cfg.userAgent);
@@ -187,14 +187,14 @@ export class FussballAdapter implements ScheduleAdapter {
     return p;
   }
 
-  /** fussball.de-Teamseiten der Liga (aus Empors Matchplan – dort sind alle Gegner + Empor verlinkt). */
+  /** The league's fussball.de team pages (from Empor's matchplan - all opponents + Empor are linked there). */
   async fetchTeamLinks(seedTeamId: string): Promise<RawTeamLink[]> {
     return parseTeamLinks(await this.matchplanHtml(seedTeamId));
   }
 
   /**
-   * Offizielle fussball.de-Tabelle der Liga: Empors Teamseite verlinkt das Tabellen-Widget
-   * (ajax.team.table mit Staffel-ID). null, wenn die Kette (Teamseite -> Tabellen-URL) nicht auflösbar ist.
+   * The league's official fussball.de table: Empor's team page links the table widget
+   * (ajax.team.table with the staffel id). null if the chain (team page -> table URL) can't be resolved.
    */
   async fetchTable(seedTeamId: string): Promise<OfficialStanding[] | null> {
     try {
@@ -225,7 +225,7 @@ export class FussballAdapter implements ScheduleAdapter {
     const out: RawScheduleGame[] = [];
     for (const r of rows) {
       const decoded = await this.dec.decode(font, r.scoreCell);
-      const venue = await this.fetchVenue(r.spielId); // DFB-offizieller Spielort (auch für kommende Spiele)
+      const venue = await this.fetchVenue(r.spielId); // DFB-official venue (also for upcoming games)
       await sleep(this.cfg.requestDelaySeconds);
       out.push({
         date: r.date,
@@ -241,9 +241,9 @@ export class FussballAdapter implements ScheduleAdapter {
   }
 
   /**
-   * ALLE Liga-Spiele (gespielt + angesetzt) ALLER Teams: der Seed-Matchplan (Empor) verlinkt jeden
-   * Gegner mit Team-ID; über deren Matchpläne kommen alle Liga-Spiele (dedupliziert per Spiel-ID).
-   * Scores werden mit dem jeweils response-eigenen WOFF dekodiert (null = noch nicht gespielt).
+   * ALL league games (played + scheduled) of ALL teams: the seed matchplan (Empor) links every
+   * opponent by team id; their matchplans yield all league games (deduplicated by match id).
+   * Scores are decoded with each response's own WOFF (null = not played yet).
    */
   async fetchLeagueGames(seedTeamId: string, leagueLabel: string): Promise<RawLeagueGame[]> {
     const seedHtml = await this.matchplanHtml(seedTeamId);
@@ -261,6 +261,6 @@ export class FussballAdapter implements ScheduleAdapter {
         decoded.push({ date: g.date, time: g.time, homeName: g.homeName, awayName: g.awayName, score, spielId: g.spielId });
       }
     }
-    return dedupBySpielId(decoded); // je spielId das Spiel MIT Ergebnis bevorzugen (verlegte Spiele)
+    return dedupBySpielId(decoded); // per spielId prefer the game WITH a result (rescheduled games)
   }
 }
