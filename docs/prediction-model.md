@@ -49,9 +49,11 @@ parity test does the same for `computeStandings` vs the TS `buildTable` (see
     make backtest ARGS=adj-negbinom     # a subset
 
 `src/scraper/cli/backtest.ts` walk-forward evaluates each model and reports **RPS / Brier / LogLoss**
-against the baselines. NegBinom is the current winner (RPS 0.258 vs Poisson 0.284, LogLoss 0.963 vs
-1.084 at n=18). **Only port a model into `src/template.html` once the backtest confirms it over more
-matches**, and update the parity test in the same change.
+against the baselines. NegBinom is the current winner (2026-09-28, n=32: RPS 0.231 / LogLoss 0.891,
+clearly ahead of adj-Poisson 0.238 / 0.926, Dixon-Coles 0.239 / 0.935 and time-weighting 0.237 /
+0.919). Dixon-Coles with the fixed ρ actually **hurts**, and a ρ-sweep showed only overfitting on
+this small sample (see [TODO.md](TODO.md)). **Only port a model into `src/template.html` once the
+backtest confirms it over more matches**, and update the parity test in the same change.
 
-Open model ideas (Dixon-Coles with a fitted ρ, longer-season time-weighting, bivariate/hierarchical)
-are tracked in [TODO.md](TODO.md).
+Open model ideas (Dixon-Coles with a fitted ρ once there is more data, longer-season time-weighting,
+bivariate/hierarchical) are tracked in [TODO.md](TODO.md).
