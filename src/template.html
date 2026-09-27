@@ -1835,7 +1835,6 @@ const MONTH=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov",
 const DOW=["So","Mo","Di","Mi","Do","Fr","Sa"];
 const today = new Date(); today.setHours(0,0,0,0);
 const parseDate = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
-const parseDT = m => { const [y,mo,d]=m.date.split("-").map(Number); const [h,mi]=(m.time||"0:0").split(":").map(Number); return new Date(y,mo-1,d,h||0,mi||0,0,0); };
 const pad2 = n => String(n).padStart(2,"0");
 
 /* --- Negative-Binomial-Prognose mit gegner-adjustierter Stärke (Fallback Poisson) --- */
@@ -1966,7 +1965,7 @@ const pct=x=>Math.round(x*100);
 /* --- Status pro Spiel (zeit-basiert; "nächstes" wechselt automatisch ~3 h nach Anpfiff) --- */
 function decorateMatches(){
   const now=Date.now();
-  const list = DATA.matches.map(m=>({...m,dt:parseDate(m.date),kt:parseDT(m).getTime()})).sort((a,b)=>a.kt-b.kt);
+  const list = DATA.matches.map(m=>({...m,dt:parseDate(m.date),kt:matchInstant(m.date,m.time).getTime()})).sort((a,b)=>a.kt-b.kt);
   let nextIdx=-1;
   list.forEach((m,i)=>{
     m.played = !!m.score;
@@ -2053,7 +2052,7 @@ function renderSpot(){
     <div class="spot-grid">
       <div class="when">
         <span>${ic('cal',15)} ${DOW[d.getDay()]}, ${d.getDate()}. ${MONTH[d.getMonth()]} ${d.getFullYear()}</span>
-        ${next.time?`<span>${ic('clock',15)} ${next.time} Uhr</span>`:""}
+        ${next.time?`<span>${ic('clock',15)} ${localTime(next.date,next.time)}</span>`:""}
         <span class="cd-pill" id="cdPill" hidden></span>
       </div>
       <div class="spot-odds">
@@ -2080,7 +2079,7 @@ function renderCountdown(){
   const next=MATCHES.find(m=>m.status==="next");
   if(!next){ pill.hidden=true; return; }
   pill.hidden=false;
-  const kick=parseDT(next);
+  const kick=matchInstant(next.date,next.time);
   const GAMEDUR=48e5; // 80 min Live-Fenster (Spiel-Ende spätestens), danach "Beendet"
   function tick(){
     const diff=kick.getTime()-Date.now();
@@ -2127,7 +2126,7 @@ function renderList(){
       <div class="mdate"><span class="dow">${DOW[d.getDay()]}</span><span class="d">${d.getDate()}</span><span class="mo">${MONTH[d.getMonth()]}</span></div>
       <div class="mmain">
         <div class="mopp">${logoBadge(opp,24)}<span class="oname tname" data-team="${opp}">${T[opp].name}</span></div>
-        <div class="mmeta"><span class="ha ${emHome?'home':'away'}">${emHome?'Heim':'Auswärts'}</span>${m.time?`<span class="mtime">${ic('clock',13)} ${m.time}</span>`:""}<span class="mvenue">${ic('pin',13)} ${venueLabel(m.venue)}</span></div>
+        <div class="mmeta"><span class="ha ${emHome?'home':'away'}">${emHome?'Heim':'Auswärts'}</span>${m.time?`<span class="mtime">${ic('clock',13)} ${localTime(m.date,m.time)}</span>`:""}<span class="mvenue">${ic('pin',13)} ${venueLabel(m.venue)}</span></div>
       </div>
       <div class="mright">${right}</div>`;
     row.addEventListener("click",e=>{
@@ -2585,7 +2584,7 @@ function openTeam(key){
     const dd=duel.dt;
     duelHtml=`
       <div class="section-t">Empor gegen ${meta.name}</div>
-      <div class="kv"><span>Termin</span><b>${DOW[dd.getDay()]} ${dd.getDate()}.${dd.getMonth()+1}.${dd.getFullYear()}${duel.time?" · "+duel.time:""}</b></div>
+      <div class="kv"><span>Termin</span><b>${DOW[dd.getDay()]} ${dd.getDate()}.${dd.getMonth()+1}.${dd.getFullYear()}${duel.time?" · "+localTime(duel.date,duel.time):""}</b></div>
       <div class="kv"><span>Ort</span><b>${duel.home==="empor"?"Heim":"Auswärts"} · ${venueLink(duel.venue)}</b></div>
       ${duel.score?`<div class="kv"><span>Ergebnis</span><b>${duel.score[0]}:${duel.score[1]}</b></div>`:`
       <div class="section-t" style="margin-top:14px">Gewinnchance (Empor)</div>
@@ -2678,7 +2677,7 @@ function openMatchDetail(m){
   openSheet(`
     <div class="sh"><h3 style="font-size:15.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap">${logoBadge(m.home,22)} ${T[m.home].name} <span class="vs-dash">–</span> ${logoBadge(m.away,22)} ${T[m.away].name}</h3><button class="cx" onclick="closeOv()">×</button></div>
     <div class="body">
-      <div class="kv"><span>Termin</span><b>${DOW[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}${m.time?" · "+m.time:""}</b></div>
+      <div class="kv"><span>Termin</span><b>${DOW[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}${m.time?" · "+localTime(m.date,m.time):""}</b></div>
       ${m.venue?`<div class="kv"><span>Ort</span><b>${venueLink(m.venue)}</b></div>`:""}
       ${mid}
       ${cmp}

@@ -18,6 +18,14 @@ One editable file: HTML + CSS + the JS engine + the injected data. It builds to 
 Four sections. On **desktop** (>820px) they stack and are all visible; on **mobile** the segmented
 nav (`#seg`, `showSec`) shows one at a time.
 
+**Time handling.** Kickoff times are stored as Berlin wall-clock. Every **displayed** time goes
+through `localTime(date, time)` (via `matchInstant`, which resolves the Berlin wall-clock to a real
+instant, DST-aware, then formats in the viewer's browser timezone + locale) — a Berlin viewer sees
+the unchanged Berlin time, a remote viewer their correct local time. Every **comparison** —
+countdown target and next/live/done status (`decorateMatches`), the Ligaspiele boundary and live
+window (`lgDone`/`lgLive`) — uses absolute instants (`matchInstant`) or Berlin wall-clock
+(`berlinNowWall`), so the logic is correct regardless of where the viewer is.
+
 ### Spielplan (schedule)
 Empor's own games (`matches[]`). The next game is highlighted orange (`.mrow.next`) with a live
 countdown badge ("Live" / "Beendet" states). Each row shows the per-match venue; tapping a row
