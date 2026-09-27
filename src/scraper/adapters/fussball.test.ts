@@ -1,5 +1,6 @@
 import { test, expect, describe } from "bun:test";
-import { parseMatchplan, parseMatchplanGames, extractTeamIds, parseScore, parseLocation, cleanVenueName, parseTeamLinks, spielUrl, parseStandings } from "./fussball.ts";
+import { parseMatchplan, parseMatchplanGames, extractTeamIds, parseScore, parseLocation, cleanVenueName, parseTeamLinks, spielUrl, parseStandings, dedupBySpielId } from "./fussball.ts";
+import type { RawLeagueGame } from "../types.ts";
 
 const html = `
 <div data-obfuscation="FontXYZ">
@@ -136,6 +137,32 @@ describe("parseTeamLinks", () => {
 describe("spielUrl", () => {
   test("builds the fussball.de match detail URL from a Spiel-ID", () => {
     expect(spielUrl("02XABC")).toBe("https://www.fussball.de/spiel/-/spiel/02XABC");
+  });
+});
+
+describe("dedupBySpielId", () => {
+  const g = (spielId: string, date: string, score: [number, number] | null): RawLeagueGame => ({
+    date,
+    time: "",
+    homeName: "A",
+    awayName: "B",
+    score,
+    spielId,
+  });
+  test("prefers the scored entry over an empty reschedule pointer (same spielId)", () => {
+    // verlegtes Spiel: alter Termin ohne Ergebnis, neuer Termin mit Ergebnis
+    const out = dedupBySpielId([g("S1", "2026-09-12", null), g("S1", "2026-09-21", [5, 3])]);
+    expect(out).toHaveLength(1);
+    expect(out[0]!.date).toBe("2026-09-21");
+    expect(out[0]!.score).toEqual([5, 3]);
+  });
+  test("does not downgrade a scored entry seen first", () => {
+    const out = dedupBySpielId([g("S1", "2026-09-21", [5, 3]), g("S1", "2026-09-12", null)]);
+    expect(out[0]!.score).toEqual([5, 3]);
+  });
+  test("keeps distinct games and drops entries without a spielId", () => {
+    const out = dedupBySpielId([g("S1", "2026-09-21", [1, 0]), g("S2", "2026-09-21", [2, 2]), g("", "2026-09-21", [9, 9])]);
+    expect(out.map((x) => x.spielId).sort()).toEqual(["S1", "S2"]);
   });
 });
 

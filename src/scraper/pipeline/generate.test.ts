@@ -180,9 +180,9 @@ describe("crossCheckTable", () => {
     expect(msg).toContain("fussball.de");
     expect(msg).toContain("EMP 3≠6");
   });
-  test("no warning when the official table is null or empty", () => {
-    expect(call(null)).toBeUndefined();
-    expect(call([])).toBeUndefined();
+  test("flags 'not verified' when the official table is null or empty", () => {
+    expect(call(null)).toContain("konnte nicht gegen fussball.de geprüft werden");
+    expect(call([])).toContain("konnte nicht gegen fussball.de geprüft werden");
   });
   test("skips official rows that cannot be mapped to a team (no false alarm)", () => {
     expect(call([{ rank: 1, name: "Hertha BSC", points: 99 }])).toBeUndefined();

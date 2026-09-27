@@ -138,7 +138,8 @@ export function crossCheckTable(
   nameOf: Map<TeamKey, string>,
   today: string,
 ): string | undefined {
-  if (!official || official.length === 0) return undefined;
+  // Offizielle Tabelle nicht ladbar -> ehrlich flaggen (gleiches Warn-Icon), statt still zu überspringen.
+  if (!official || official.length === 0) return `Tabelle konnte nicht gegen fussball.de geprüft werden. Stand ${today}.`;
   const pts = new Map<TeamKey, number>();
   const add1 = (k: TeamKey, gf: number, ga: number): void => {
     if (!(k in teams)) return;

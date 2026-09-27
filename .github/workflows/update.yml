@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install deps (bun.lock)
+        run: make install
       - name: make update
         run: make update
       - name: PR bei Datenaenderung

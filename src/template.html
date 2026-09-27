@@ -2569,17 +2569,17 @@ function compareBlock(a,b){
 }
 function teamGames(key){
   const out=[];
-  MATCHES.forEach(m=>{ if(m.home===key||m.away===key) out.push({opp:m.home===key?m.away:m.home, home:m.home===key, score:m.score, dt:m.dt, hasDate:true, played:!!m.score}); });
-  (DATA.results||[]).forEach(r=>{ if(r&&r.hs!=null&&r.as!=null&&(r.home===key||r.away===key)) out.push({opp:r.home===key?r.away:r.home, home:r.home===key, score:[+r.hs,+r.as], dt:r.date?new Date(r.date+"T12:00:00"):null, hasDate:!!r.date, played:true}); });
+  MATCHES.forEach(m=>{ if(m.home===key||m.away===key) out.push({opp:m.home===key?m.away:m.home, home:m.home===key, score:m.score, dt:m.dt, hasDate:true, played:!!m.score, date:m.date, time:m.time, venue:m.venue, url:m.url}); });
+  (DATA.results||[]).forEach(r=>{ if(r&&r.hs!=null&&r.as!=null&&(r.home===key||r.away===key)) out.push({opp:r.home===key?r.away:r.home, home:r.home===key, score:[+r.hs,+r.as], dt:r.date?new Date(r.date+"T12:00:00"):null, hasDate:!!r.date, played:true, date:r.date, url:r.url}); });
   (DATA.fixtures||[]).forEach(f=>{ if(!f||!(f.home===key||f.away===key)) return;
     const opp=f.home===key?f.away:f.home; if(!T[opp]) return;
-    out.push({opp, home:f.home===key, score:null, dt:new Date(f.date+"T12:00:00"), hasDate:true, played:false}); });
+    out.push({opp, home:f.home===key, score:null, dt:new Date(f.date+"T12:00:00"), hasDate:true, played:false, date:f.date, time:f.time, url:f.url}); });
   return out.sort((a,b)=>(a.hasDate?a.dt.getTime():(a.played?0:9e15))-(b.hasDate?b.dt.getTime():(b.played?0:9e15)));
 }
 function gamesBlock(key){
   const gs=teamGames(key); if(!gs.length) return "";
   // Match-Objekte für den Klick aufs Spiel (Name/Logo -> Team, Rest der Zeile -> Match-Detail)
-  SHEETGAMES=gs.map(g=>({home:g.home?key:g.opp, away:g.home?g.opp:key, score:g.score, dt:g.dt}));
+  SHEETGAMES=gs.map(g=>({home:g.home?key:g.opp, away:g.home?g.opp:key, score:g.score, dt:g.dt, date:g.date, time:g.time, venue:g.venue, url:g.url}));
   const rows=gs.map((g,i)=>{
     const kg=g.home?g.score?.[0]:g.score?.[1], og=g.home?g.score?.[1]:g.score?.[0];
     const res=g.played?(kg>og?"S":kg<og?"N":"U"):"up";

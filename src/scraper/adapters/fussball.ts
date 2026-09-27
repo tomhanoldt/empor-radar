@@ -147,6 +147,22 @@ export function parseStandings(html: string): OfficialStanding[] {
   return out;
 }
 
+/**
+ * Rein: dedupliziert Liga-Spiele je `spielId`, bevorzugt aber den Eintrag MIT Ergebnis. Verlegte
+ * Spiele stehen im Matchplan doppelt unter EINER spielId: ein leerer Verlegungs-Zeiger am alten
+ * Termin und das echte Ergebnis am neuen. First-wins würde den Score verlieren.
+ */
+export function dedupBySpielId(games: RawLeagueGame[]): RawLeagueGame[] {
+  const by = new Map<string, RawLeagueGame>();
+  for (const g of games) {
+    if (!g.spielId) continue;
+    const prev = by.get(g.spielId);
+    if (prev && !(g.score && !prev.score)) continue; // nur ersetzen, wenn neu ein Ergebnis bringt
+    by.set(g.spielId, g);
+  }
+  return [...by.values()];
+}
+
 export class FussballAdapter implements ScheduleAdapter {
   private readonly dec: FontDecoder;
   private readonly mpCache = new Map<string, Promise<string>>(); // Matchplan je Team-ID nur einmal holen
@@ -232,7 +248,7 @@ export class FussballAdapter implements ScheduleAdapter {
   async fetchLeagueGames(seedTeamId: string, leagueLabel: string): Promise<RawLeagueGame[]> {
     const seedHtml = await this.matchplanHtml(seedTeamId);
     const teamIds = new Set<string>([seedTeamId, ...extractTeamIds(seedHtml)]);
-    const bySpiel = new Map<string, RawLeagueGame>();
+    const decoded: RawLeagueGame[] = [];
 
     for (const id of teamIds) {
       const html = id === seedTeamId ? seedHtml : await this.matchplanHtml(id).catch(() => "");
@@ -242,14 +258,9 @@ export class FussballAdapter implements ScheduleAdapter {
       for (const g of games) {
         if (!g.spielId) continue;
         const score = parseScore(await this.dec.decode(font, g.scoreCell));
-        // Dedup je Spiel-ID, aber das Spiel MIT Ergebnis bevorzugen: verlegte Spiele stehen doppelt –
-        // einmal am alten Termin als Verlegungs-Zeiger OHNE Ergebnis, einmal am neuen Termin MIT
-        // Ergebnis. First-wins würde sonst das leere behalten und den echten Score verlieren.
-        const prev = bySpiel.get(g.spielId);
-        if (prev && !(score && !prev.score)) continue;
-        bySpiel.set(g.spielId, { date: g.date, time: g.time, homeName: g.homeName, awayName: g.awayName, score, spielId: g.spielId });
+        decoded.push({ date: g.date, time: g.time, homeName: g.homeName, awayName: g.awayName, score, spielId: g.spielId });
       }
     }
-    return [...bySpiel.values()];
+    return dedupBySpielId(decoded); // je spielId das Spiel MIT Ergebnis bevorzugen (verlegte Spiele)
   }
 }
