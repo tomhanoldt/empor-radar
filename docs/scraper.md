@@ -15,7 +15,7 @@ See [data-model.md](data-model.md) for the injected shapes and the markers.
 | --- | --- |
 | `cli/` | The runnable entrypoints: `main.ts` (generate all → inject), `backtest.ts`, `import-logos.ts`. |
 | `pipeline/` | Compose + patch: `generate.ts` (one league from both sources), `inject.ts` + `markers.ts` (the `AUTO:*` blocks), `logos.ts` (crest store, see [Club crests](#club-crests)). |
-| `adapters/` | External data sources: `fupa.ts`, `fussball.ts`, and `openapi.yaml` (fupa endpoint reference). |
+| `adapters/` | External data sources: `fupa.ts`, `fussball.ts` (schedule/results/fixtures, per-match venue, match `/spiel/{id}` URLs via `spielUrl`, team-page links via `fetchTeamLinks`; matchplans cached per team-id), and `openapi.yaml` (fupa endpoint reference). |
 | `io/` | Low-level fetch/decode: `http.ts`, `geocode.ts` (Nominatim), `fontdecode.ts` (fussball's WOFF). |
 | `models/` | Prediction-model adapters, `metrics.ts` + backtest. See [prediction-model.md](prediction-model.md). |
 | `config.ts` · `types.ts` · `frontend-extract.ts` | Config load/validate, shared types, the parity-test harness (stay at the scraper root). |

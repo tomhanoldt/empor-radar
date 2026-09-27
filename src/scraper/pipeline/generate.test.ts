@@ -103,6 +103,7 @@ describe("splitLeagueGames", () => {
     homeName,
     awayName,
     score,
+    spielId: "",
   });
 
   test("played game -> results, unplayed future -> fixtures (with time)", () => {
@@ -139,5 +140,12 @@ describe("splitLeagueGames", () => {
   test("a game today with no result is a fixture (kept)", () => {
     const { fixtures } = splitLeagueGames([lg("Berlin Pandas", "SV Buchholz", "2026-09-27", null, "09:45")], ctx);
     expect(fixtures).toEqual([{ home: "pandas", away: "buchholz", date: "2026-09-27", time: "09:45" }]);
+  });
+  test("carries the fussball match URL from the Spiel-ID", () => {
+    const played = { ...lg("Berlin Pandas", "Pfeffersport", "2026-09-20", [1, 0]), spielId: "SP1" };
+    const upcoming = { ...lg("SV Buchholz", "Berlin Pandas", "2026-10-04", null, "11:00"), spielId: "SP2" };
+    const { results, fixtures } = splitLeagueGames([played, upcoming], ctx);
+    expect(results[0]!.url).toBe("https://www.fussball.de/spiel/-/spiel/SP1");
+    expect(fixtures[0]!.url).toBe("https://www.fussball.de/spiel/-/spiel/SP2");
   });
 });

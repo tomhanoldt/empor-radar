@@ -1,5 +1,5 @@
 import { test, expect, describe } from "bun:test";
-import { parseMatchplan, parseMatchplanGames, extractTeamIds, parseScore, parseLocation, cleanVenueName } from "./fussball.ts";
+import { parseMatchplan, parseMatchplanGames, extractTeamIds, parseScore, parseLocation, cleanVenueName, parseTeamLinks, spielUrl } from "./fussball.ts";
 
 const html = `
 <div data-obfuscation="FontXYZ">
@@ -110,5 +110,31 @@ describe("cleanVenueName", () => {
   });
   test("keeps descriptive words like Stadion", () => {
     expect(cleanVenueName("Kunstrasenplatz, Rennbahnstraße Stadion KR1")).toBe("Rennbahnstraße Stadion");
+  });
+});
+
+describe("parseTeamLinks", () => {
+  const html = `
+    <a href="https://www.fussball.de/mannschaft/sv-empor-berlin/-/saison/2627/team-id/AAA" class="club-wrapper">
+      <div class="club-logo"></div><div class="club-name">SV Empor Berlin</div></a>
+    <a class="club-wrapper" href="https://www.fussball.de/mannschaft/pfeffersport/-/saison/2627/team-id/BBB">
+      <span class="club-name"> Pfeffersport </span></a>
+    <a href="https://www.fussball.de/mannschaft/sv-empor-berlin/-/saison/2627/team-id/AAA" class="club-wrapper">
+      <div class="club-name">SV Empor Berlin</div></a>`;
+  test("extracts unique name -> team-page URL pairs (both attribute orders)", () => {
+    const links = parseTeamLinks(html);
+    expect(links).toEqual([
+      { name: "SV Empor Berlin", url: "https://www.fussball.de/mannschaft/sv-empor-berlin/-/saison/2627/team-id/AAA" },
+      { name: "Pfeffersport", url: "https://www.fussball.de/mannschaft/pfeffersport/-/saison/2627/team-id/BBB" },
+    ]);
+  });
+  test("empty when there are no club-wrapper links", () => {
+    expect(parseTeamLinks("<div>nichts</div>")).toEqual([]);
+  });
+});
+
+describe("spielUrl", () => {
+  test("builds the fussball.de match detail URL from a Spiel-ID", () => {
+    expect(spielUrl("02XABC")).toBe("https://www.fussball.de/spiel/-/spiel/02XABC");
   });
 });

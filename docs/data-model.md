@@ -27,10 +27,10 @@ in: `SCRAPED_LOGOS[clubSlug]` → `teams[clubSlug].logo`, and `links[clubSlug]` 
 | `teams` | Per team: `name`, `short`, `color`, `us:true` (Empor only). `logo` and `fupa` are merged in at runtime (see above). |
 | `venues` | `name`, `address` (for the Google-Maps route), `lat`, `lng` (marker). From fupa match detail + geocoding. |
 | `teamVenues` | Per team → its home-venue slug (for the team sheet's "Heimspielort"). |
-| `matches` | Empor's games: `date`, `time`, `home`, `away`, `venue`, `score`. Dates + per-match venue from fussball.de, results from fupa. |
-| `results` | Other leagues' games (without Empor): `{home, away, hs, as, date}` — feeds the model **and** the Ligaspiele browser. |
-| `fixtures` | Upcoming other-team games `{home, away, date, time?}` (fussball.de, today-or-later; fupa `PRE` as fallback) — for the team sheet's "upcoming opponents" and the Ligaspiele browser; does **not** feed the model. |
-| `links` | fupa team pages, merged into `teams` at runtime. |
+| `matches` | Empor's games: `date`, `time`, `home`, `away`, `venue`, `score`, `url` (fussball.de match page `/spiel/{id}`). Dates + per-match venue from fussball.de, results from fupa. |
+| `results` | Other leagues' games (without Empor): `{home, away, hs, as, date, url?}` — feeds the model **and** the Ligaspiele browser. |
+| `fixtures` | Upcoming other-team games `{home, away, date, time?, url?}` (fussball.de, today-or-later; fupa `PRE` as fallback) — for the team sheet's "upcoming opponents" and the Ligaspiele browser; does **not** feed the model. |
+| `links` / `fussball` | fupa team pages / fussball.de team pages, merged into `teams` (`.fupa` / `.fb`) at runtime; surfaced as the "auf fussball.de" links in the team sheet and match detail. |
 
 Not present anymore (computed client-side instead):
 

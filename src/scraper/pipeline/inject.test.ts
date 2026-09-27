@@ -17,6 +17,7 @@ const lg = (key: string): LeagueData => ({
   results: [],
   fixtures: [],
   links: {},
+  fussball: {},
 });
 
 const tpl = "head\n// >>> AUTO:leagues\nOLD CONTENT\n    // <<< AUTO:leagues\ntail";

@@ -17,6 +17,7 @@ import type {
 } from "../types.ts";
 import type { FupaAdapter } from "../adapters/fupa.ts";
 import type { FussballAdapter } from "../adapters/fussball.ts";
+import { spielUrl } from "../adapters/fussball.ts";
 import { Geocoder } from "../io/geocode.ts";
 
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -42,6 +43,7 @@ export interface KeyedGame {
   empHome: boolean;
   score: [number, number] | null;
   venue: MatchVenue | null; // DFB-offizieller Spielort (fussball.de), pro Spiel
+  spielId?: string;         // fussball.de-Spiel-ID (Detailseite)
 }
 
 /** Dedup je Leg (Gegner + Heim/Auswärts): bei Doppelung das Spiel MIT Ergebnis bevorzugen. */
@@ -104,13 +106,17 @@ export function splitLeagueGames(
     const away = matchKeyByName(g.awayName, ctx.nameToKey, ctx.nameOf);
     if (!home || !away || home === ctx.empor || away === ctx.empor) continue;
     if (!ctx.teams.has(home) || !ctx.teams.has(away)) continue;
+    const url = g.spielId ? spielUrl(g.spielId) : undefined;
     if (g.score) {
       if (g.date && g.date > ctx.today) continue; // gespielt, aber in der Zukunft -> unplausibel
-      results.push({ home, away, hs: g.score[0], as: g.score[1], date: g.date });
+      const r: ResultGame = { home, away, hs: g.score[0], as: g.score[1], date: g.date };
+      if (url) r.url = url;
+      results.push(r);
     } else {
       if (g.date && g.date < ctx.today) continue; // vergangenes Spiel ohne Ergebnis (unberichtet)
       const fx: Fixture = { home, away, date: g.date };
       if (g.time) fx.time = g.time;
+      if (url) fx.url = url;
       fixtures.push(fx);
     }
   }
@@ -175,6 +181,15 @@ export async function generateLeague(
     if (t.link) links[t.key] = t.link;
   }
 
+  // fussball.de-Teamseiten (Name -> URL aus Empors Matchplan), auf die Keys gemappt.
+  const fussballLinks: Record<TeamKey, string> = {};
+  if (fussball.fetchTeamLinks) {
+    for (const tl of await fussball.fetchTeamLinks(lg.fussballTeamId)) {
+      const key = matchKeyByName(tl.name, lg.nameToKey ?? {}, nameOf);
+      if (key && !fussballLinks[key]) fussballLinks[key] = tl.url;
+    }
+  }
+
   // Empor-Spielplan aus fussball.de (frische Scores) -> Key-Mapping, dann Dedup je Leg (|H/|A).
   const schedule = await fussball.fetchSchedule(lg.fussballTeamId, leagueLabel);
   const keyed: KeyedGame[] = [];
@@ -184,7 +199,7 @@ export async function generateLeague(
       console.warn(`  ! ${lg.key}: Gegner nicht zugeordnet: ${s.oppName}`);
       continue;
     }
-    keyed.push({ date: s.date, time: s.time, oppKey: key, empHome: s.empHome, score: s.score, venue: s.venue });
+    keyed.push({ date: s.date, time: s.time, oppKey: key, empHome: s.empHome, score: s.score, venue: s.venue, spielId: s.spielId });
   }
 
   // Spielort PRO SPIEL: fussball.de (Name+Adresse) + Koordinaten via Geocoding. Fällt auf das
@@ -210,7 +225,7 @@ export async function generateLeague(
     const home = g.empHome ? empor : g.oppKey;
     const away = g.empHome ? g.oppKey : empor;
     const venue = await matchVenueSlug(g, home);
-    matches.push({ date: g.date, time: g.time, home, away, venue, score: g.score, st: null, url: "" });
+    matches.push({ date: g.date, time: g.time, home, away, venue, score: g.score, st: null, url: g.spielId ? spielUrl(g.spielId) : "" });
   }
   matches.sort((a, b) => a.date.localeCompare(b.date));
 
@@ -265,5 +280,6 @@ export async function generateLeague(
     results,
     fixtures,
     links,
+    fussball: fussballLinks,
   };
 }

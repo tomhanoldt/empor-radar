@@ -4,12 +4,13 @@
 // Reine Parser (parseMatchplanGames/parseMatchplan/parseScore/parseLocation/cleanVenueName/
 // extractTeamIds) sind ohne Netz testbar.
 
-import type { ScheduleAdapter, RawScheduleGame, RawLeagueGame, MatchVenue, ScraperConfig } from "../types.ts";
+import type { ScheduleAdapter, RawScheduleGame, RawLeagueGame, RawTeamLink, MatchVenue, ScraperConfig } from "../types.ts";
 import { getText, sleep } from "../io/http.ts";
 import { FontDecoder } from "../io/fontdecode.ts";
 
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-const detailUrl = (spielId: string): string => `https://www.fussball.de/spiel/-/spiel/${spielId}`;
+/** fussball.de-Detailseite (= Spielort + offizielle Spieldaten) zu einer Spiel-ID. */
+export const spielUrl = (spielId: string): string => `https://www.fussball.de/spiel/-/spiel/${spielId}`;
 
 /** Ein Liga-Spiel aus dem Matchplan-Widget (beide Namen, Score noch font-obfuskiert). */
 export interface MatchplanGame {
@@ -118,8 +119,26 @@ export function parseLocation(detailHtml: string): MatchVenue | null {
   return { name, address: address || text };
 }
 
+/**
+ * Rein: Team-Name -> fussball.de-Teamseite aus dem Matchplan-Widget. Jeder Verein ist als
+ * `<a class="club-wrapper" href="…/team-id/…"> … class="club-name">NAME< … </a>` verlinkt.
+ */
+export function parseTeamLinks(html: string): RawTeamLink[] {
+  const out: RawTeamLink[] = [];
+  const seen = new Set<string>();
+  for (const m of html.matchAll(/<a\b([^>]*\bclass="club-wrapper"[^>]*)>([\s\S]*?)<\/a>/g)) {
+    const url = m[1]!.match(/href="([^"]+)"/)?.[1] ?? "";
+    const name = (m[2]!.match(/class="club-name">\s*([^<]+?)\s*</)?.[1] ?? "").trim();
+    if (!url || !name || seen.has(name)) continue;
+    seen.add(name);
+    out.push({ name, url });
+  }
+  return out;
+}
+
 export class FussballAdapter implements ScheduleAdapter {
   private readonly dec: FontDecoder;
+  private readonly mpCache = new Map<string, Promise<string>>(); // Matchplan je Team-ID nur einmal holen
 
   constructor(private readonly cfg: ScraperConfig) {
     this.dec = new FontDecoder(cfg.userAgent);
@@ -133,13 +152,23 @@ export class FussballAdapter implements ScheduleAdapter {
   }
 
   private matchplanHtml(teamId: string): Promise<string> {
-    return getText(this.matchplanUrl(teamId), this.cfg.userAgent, { "X-Requested-With": "XMLHttpRequest" });
+    let p = this.mpCache.get(teamId);
+    if (!p) {
+      p = getText(this.matchplanUrl(teamId), this.cfg.userAgent, { "X-Requested-With": "XMLHttpRequest" });
+      this.mpCache.set(teamId, p);
+    }
+    return p;
+  }
+
+  /** fussball.de-Teamseiten der Liga (aus Empors Matchplan – dort sind alle Gegner + Empor verlinkt). */
+  async fetchTeamLinks(seedTeamId: string): Promise<RawTeamLink[]> {
+    return parseTeamLinks(await this.matchplanHtml(seedTeamId));
   }
 
   private async fetchVenue(spielId: string): Promise<MatchVenue | null> {
     if (!spielId) return null;
     try {
-      return parseLocation(await getText(detailUrl(spielId), this.cfg.userAgent));
+      return parseLocation(await getText(spielUrl(spielId), this.cfg.userAgent));
     } catch {
       return null;
     }
@@ -159,6 +188,7 @@ export class FussballAdapter implements ScheduleAdapter {
         oppName: r.oppName,
         empHome: r.empHome,
         score: parseScore(decoded),
+        spielId: r.spielId,
         venue,
       });
     }
@@ -183,7 +213,7 @@ export class FussballAdapter implements ScheduleAdapter {
       for (const g of games) {
         if (!g.spielId || bySpiel.has(g.spielId)) continue;
         const score = parseScore(await this.dec.decode(font, g.scoreCell));
-        bySpiel.set(g.spielId, { date: g.date, time: g.time, homeName: g.homeName, awayName: g.awayName, score });
+        bySpiel.set(g.spielId, { date: g.date, time: g.time, homeName: g.homeName, awayName: g.awayName, score, spielId: g.spielId });
       }
     }
     return [...bySpiel.values()];

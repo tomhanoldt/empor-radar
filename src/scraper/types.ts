@@ -83,10 +83,10 @@ export interface TableRow {
 }
 
 /** Ergebnis eines übrigen Liga-Spiels (ohne Empor) – fürs Modell UND den Ligaspiele-Browser. */
-export interface ResultGame { home: TeamKey; away: TeamKey; hs: number; as: number; date: string }
+export interface ResultGame { home: TeamKey; away: TeamKey; hs: number; as: number; date: string; url?: string }
 
 /** Künftige Ansetzung der übrigen Teams – nur fürs Popover. */
-export interface Fixture { home: TeamKey; away: TeamKey; date: string; time?: string; }
+export interface Fixture { home: TeamKey; away: TeamKey; date: string; time?: string; url?: string }
 
 /** Ein fertiges Liga-Objekt (landet als Element in AUTO:leagues). */
 export interface LeagueData {
@@ -106,7 +106,8 @@ export interface LeagueData {
   fixtures: Fixture[];
   // logos entfallen hier bewusst: Vereinswappen liegen als geteilter Pool (SCRAPED_LOGOS,
   // eine data:-URI je clubSlug) außerhalb der Ligen, damit Clubs in beiden Ligen nicht doppeln.
-  links: Record<TeamKey, string>;
+  links: Record<TeamKey, string>;       // fupa-Teamseite je Team
+  fussball: Record<TeamKey, string>;    // fussball.de-Teamseite je Team
 }
 
 // ---------------------------------------------------------------- Adapters -----
@@ -159,6 +160,7 @@ export interface RawScheduleGame {
   oppName: string;                 // fussball.de-Gegnername (roh)
   empHome: boolean;
   score: [number, number] | null;  // [heim, gast] oder null
+  spielId: string;                 // fussball.de-Spiel-ID (Detailseite /spiel/{id})
   // Spielort PRO SPIEL aus der fussball.de-Detailseite (DFB-offiziell, nicht das Heimstadion):
   venue: MatchVenue | null;
 }
@@ -177,7 +179,11 @@ export interface RawLeagueGame {
   homeName: string;     // fussball.de-Name (roh)
   awayName: string;
   score: [number, number] | null; // null = noch nicht gespielt (künftige Ansetzung)
+  spielId: string;      // fussball.de-Spiel-ID (Detailseite /spiel/{id})
 }
+
+/** Team-Name (roh) -> fussball.de-Teamseite (aus dem Matchplan-Widget). */
+export interface RawTeamLink { name: string; url: string; }
 
 /** Quelle für den vollständigen, aktuellen Empor-Spielplan – heute: fussball.de.
  *  Implementierungen: Matchplan-Widget (+Font-Decode) | Playwright | api-fussball.de. */
@@ -186,6 +192,8 @@ export interface ScheduleAdapter {
   fetchSchedule(teamId: string, leagueLabel: string): Promise<RawScheduleGame[]>;
   /** ALLE Liga-Spiele (gespielt + angesetzt) über die im Seed-Matchplan verlinkten Team-IDs. */
   fetchLeagueGames?(seedTeamId: string, leagueLabel: string): Promise<RawLeagueGame[]>;
+  /** fussball.de-Teamseiten der Liga (Name -> URL) aus dem Seed-Matchplan. */
+  fetchTeamLinks?(seedTeamId: string): Promise<RawTeamLink[]>;
   /** Optional: offizielle Tabelle als unabhängiger Cross-Check (WP1). */
   fetchTable?(teamId: string): Promise<TableRow[] | null>;
 }
