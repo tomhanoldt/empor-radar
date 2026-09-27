@@ -11,6 +11,7 @@ import type {
   Match,
   Venue,
   MatchVenue,
+  RawLeagueGame,
   TeamKey,
   CompetitionMeta,
 } from "../types.ts";
@@ -75,6 +76,45 @@ export function matchKeyByName(
   const c1 = cands[1];
   if (c0 && (cands.length === 1 || (c1 && c0[0] !== c1[0]))) return c0[1];
   return null;
+}
+
+/** Kontext für {@link splitLeagueGames}: bekannte Teams, Empor-Key, Namens-Mapping und heutiges Datum. */
+export interface SplitContext {
+  nameToKey: Record<string, string>;
+  nameOf: Map<TeamKey, string>;
+  empor: TeamKey;
+  teams: Set<TeamKey>;
+  today: string; // YYYY-MM-DD
+}
+
+/**
+ * Rein: teilt die fussball.de-Liga-Spiele (name-basiert) in gespielte -> results[] und angesetzte
+ * -> fixtures[]. Empor-Spiele und unbekannte Teams fallen raus (Empor kommt aus matches[]). Guards:
+ * ein "gespieltes" Spiel in der Zukunft ist unplausibel, ein ungespieltes in der Vergangenheit ist
+ * ein unberichtetes Ergebnis – beide werden verworfen.
+ */
+export function splitLeagueGames(
+  games: RawLeagueGame[],
+  ctx: SplitContext,
+): { results: ResultGame[]; fixtures: Fixture[] } {
+  const results: ResultGame[] = [];
+  const fixtures: Fixture[] = [];
+  for (const g of games) {
+    const home = matchKeyByName(g.homeName, ctx.nameToKey, ctx.nameOf);
+    const away = matchKeyByName(g.awayName, ctx.nameToKey, ctx.nameOf);
+    if (!home || !away || home === ctx.empor || away === ctx.empor) continue;
+    if (!ctx.teams.has(home) || !ctx.teams.has(away)) continue;
+    if (g.score) {
+      if (g.date && g.date > ctx.today) continue; // gespielt, aber in der Zukunft -> unplausibel
+      results.push({ home, away, hs: g.score[0], as: g.score[1], date: g.date });
+    } else {
+      if (g.date && g.date < ctx.today) continue; // vergangenes Spiel ohne Ergebnis (unberichtet)
+      const fx: Fixture = { home, away, date: g.date };
+      if (g.time) fx.time = g.time;
+      fixtures.push(fx);
+    }
+  }
+  return { results, fixtures };
 }
 
 export async function generateLeague(
@@ -178,24 +218,14 @@ export async function generateLeague(
   // (Modell + Ligaspiele), angesetzte -> fixtures[] (kommende Spiele im Ligaspiele-Browser). Die
   // fussball.de-Matchpläne reichen bis Saisonende, also mehr Vorlauf als fupas kurze PRE-Liste.
   // Die Tabelle wird NICHT mehr hier gebaut – der Client berechnet sie aus results[]+matches[].
-  const results: ResultGame[] = [];
-  const fixtures: Fixture[] = [];
   const leagueGames = fussball.fetchLeagueGames ? await fussball.fetchLeagueGames(lg.fussballTeamId, leagueLabel) : [];
-  for (const g of leagueGames) {
-    const home = matchKeyByName(g.homeName, lg.nameToKey ?? {}, nameOf);
-    const away = matchKeyByName(g.awayName, lg.nameToKey ?? {}, nameOf);
-    if (!home || !away || home === empor || away === empor) continue; // Empor kommt aus matches[]
-    if (!(home in teams) || !(away in teams)) continue;
-    if (g.score) {
-      if (g.date && g.date > today) continue; // gespielt, aber in der Zukunft datiert -> unplausibel
-      results.push({ home, away, hs: g.score[0], as: g.score[1], date: g.date });
-    } else {
-      if (g.date && g.date < today) continue; // vergangenes Spiel ohne Ergebnis (unberichtet) -> keine Ansetzung
-      const fx: Fixture = { home, away, date: g.date };
-      if (g.time) fx.time = g.time;
-      fixtures.push(fx);
-    }
-  }
+  const { results, fixtures } = splitLeagueGames(leagueGames, {
+    nameToKey: lg.nameToKey ?? {},
+    nameOf,
+    empor,
+    teams: new Set(Object.keys(teams)),
+    today,
+  });
   // Sicherheitsnetz: liefert fussball keine Ergebnisse, fupa als Fallback (Struktur, kann verzögert sein).
   if (results.length === 0) {
     console.warn(`  ! ${lg.key}: fussball-Ergebnisse leer -> Fallback fupa`);
