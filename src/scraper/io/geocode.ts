@@ -1,6 +1,6 @@
-// Adresse -> Koordinaten via OpenStreetMap Nominatim (offen, kostenlos). Läuft zur SCRAPE-Zeit;
-// die Koordinaten werden fertig ins Artefakt eingebettet (das ausgelieferte Artefakt fetcht nie).
-// Nominatim-Policy: max. 1 Anfrage/s, identifizierender User-Agent, Ergebnisse cachen.
+// Address -> coordinates via OpenStreetMap Nominatim (open, free). Runs at SCRAPE time; the
+// coordinates are embedded into the artifact (the shipped artifact never fetches).
+// Nominatim policy: at most 1 request/s, an identifying User-Agent, cache results.
 
 import { getJson, sleep } from "./http.ts";
 
@@ -19,7 +19,7 @@ export class Geocoder {
     private readonly delaySeconds: number,
   ) {}
 
-  /** Gecachtes Geocoding einer Freitext-Adresse; null bei leerer Adresse/keinem Treffer/Fehler. */
+  /** Cached geocoding of a free-text address; null on empty address / no hit / error. */
   geocode(address: string): Promise<Geo | null> {
     const key = address.trim().toLowerCase();
     if (!key) return Promise.resolve(null);
@@ -32,7 +32,7 @@ export class Geocoder {
   }
 
   private async lookup(address: string): Promise<Geo | null> {
-    await sleep(Math.max(1, this.delaySeconds)); // höflich: mindestens 1 s zwischen Anfragen
+    await sleep(Math.max(1, this.delaySeconds)); // polite: at least 1 s between requests
     try {
       const r = await getJson<Array<{ lat: string; lon: string }>>(NOMINATIM + encodeURIComponent(address), this.ua);
       const first = r[0];

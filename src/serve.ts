@@ -1,5 +1,4 @@
-// Statischer Preview-Server für dist/ (ersetzt python -m http.server). Kein Python mehr.
-// Aufruf: bun run src/serve.ts [port]   (CWD = Repo-Root)
+// Static preview server for dist/. Run: bun run src/serve.ts [port]   (CWD = repo root)
 
 const port = Number(Bun.argv[2] ?? 8137);
 Bun.serve({
@@ -11,4 +10,4 @@ Bun.serve({
     return new Response(Bun.file(`dist${p}`));
   },
 });
-console.log(`Preview: http://127.0.0.1:${port}/index.html  (Strg+C beendet)`);
+console.log(`Preview: http://127.0.0.1:${port}/index.html  (Ctrl+C to stop)`);

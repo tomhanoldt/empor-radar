@@ -1,12 +1,12 @@
 name: Weekly data update
 
-# Scrapt woechentlich frische Ergebnisse/Ansetzungen und oeffnet bei Aenderung einen PR mit dem
-# Daten-Diff (src/template.html). Veroeffentlichen bleibt manuell (dist/index.html -> Artifact-URL).
-# Hinweis: fuer die PR-Erstellung muss in den Repo-Settings "Allow GitHub Actions to create and
-# approve pull requests" aktiviert sein.
+# Scrapes fresh results/fixtures weekly and, on any change, opens a PR with the data diff
+# (src/template.html). Publishing stays manual (dist/index.html -> artifact URL).
+# Note: PR creation needs "Allow GitHub Actions to create and approve pull requests" enabled in the
+# repo settings.
 on:
   schedule:
-    - cron: "0 6 * * 1" # Montag 06:00 UTC
+    - cron: "0 6 * * 1" # Monday 06:00 UTC
   workflow_dispatch:
 
 permissions:
@@ -20,14 +20,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install deps (bun.lock)
         run: make install
-      - name: make update
+      - name: Scrape + build
         run: make update
-      - name: PR bei Datenaenderung
+      - name: Open a PR on data change
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ -z "$(git status --porcelain src/template.html)" ]; then
-            echo "Keine Datenaenderung – nichts zu tun."
+            echo "No data change - nothing to do."
             exit 0
           fi
           day="$(date -u +%Y-%m-%d)"
@@ -39,5 +39,5 @@ jobs:
           git commit -m "chore(data): weekly scrape $day"
           git push -u origin "$branch"
           gh pr create --base main --head "$branch" \
-            --title "Daten-Update $day" \
-            --body "Automatischer woechentlicher Scrape. Diff pruefen, mergen, dann dist/index.html auf die Artifact-URL publishen."
+            --title "Data update $day" \
+            --body "Automated weekly scrape. Review the diff, merge, then publish dist/index.html to the artifact URL."

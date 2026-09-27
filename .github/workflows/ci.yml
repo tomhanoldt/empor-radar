@@ -1,6 +1,6 @@
 name: CI
 
-# Läuft die gleichen Docker-first-Gates wie lokal (make check / make e2e).
+# Runs the same Docker-first gates as locally (make check / make e2e).
 on:
   push:
     branches: [main]
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install deps (bun.lock)
         run: make install
-      - name: make check
+      - name: Quality gates
         run: make check
 
   e2e:

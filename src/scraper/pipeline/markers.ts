@@ -1,13 +1,13 @@
-// Der Marker-Block in template.html, zwischen den die generierten Ligen injiziert werden.
-// Eine Quelle für inject.ts (Ersetzen) und main.ts (Regressions-Guard).
+// The marker block in template.html between which the generated leagues are injected.
+// Single source for inject.ts (replacing) and main.ts (regression guard).
 
 export const LEAGUES_MARKER = {
   start: "// >>> AUTO:leagues",
   end: "// <<< AUTO:leagues",
 } as const;
 
-// Geteilter Vereinswappen-Pool (SCRAPED_LOGOS): eine data:-URI je clubSlug, über alle Ligen
-// geteilt – so doppeln Clubs in mehreren Ligen ihre base64-Logos nicht.
+// Shared club-crest pool (SCRAPED_LOGOS): one data: URI per clubSlug, shared across all leagues,
+// so clubs in several leagues don't duplicate their base64 crests.
 export const LOGOS_MARKER = {
   start: "// >>> AUTO:logos",
   end: "// <<< AUTO:logos",
@@ -15,14 +15,14 @@ export const LOGOS_MARKER = {
 
 const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Matcht den kompletten Marker-Block inklusive der Marker selbst. */
+/** Matches the whole marker block including the markers themselves. */
 export const leaguesBlockRe = (): RegExp =>
   new RegExp(`${esc(LEAGUES_MARKER.start)}[\\s\\S]*?${esc(LEAGUES_MARKER.end)}`);
 
-/** Matcht den Inhalt ZWISCHEN den Markern (Gruppe 1) – für den JSON-Guard. */
+/** Matches the content BETWEEN the markers (group 1) - for the JSON guard. */
 export const leaguesInnerRe = (): RegExp =>
   new RegExp(`${esc(LEAGUES_MARKER.start)}\\n([\\s\\S]*?)\\n\\s*${esc(LEAGUES_MARKER.end)}`);
 
-/** Matcht den kompletten AUTO:logos-Block inklusive der Marker selbst. */
+/** Matches the whole AUTO:logos block including the markers themselves. */
 export const logosBlockRe = (): RegExp =>
   new RegExp(`${esc(LOGOS_MARKER.start)}[\\s\\S]*?${esc(LOGOS_MARKER.end)}`);

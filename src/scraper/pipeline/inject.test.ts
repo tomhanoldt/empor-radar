@@ -91,10 +91,10 @@ describe("assertInjectedValid", () => {
     expect(() => assertInjectedValid(out)).not.toThrow();
   });
   test("throws when the block is missing", () => {
-    expect(() => assertInjectedValid("no markers, no leagues")).toThrow(/fehlt oder ist leer/);
+    expect(() => assertInjectedValid("no markers, no leagues")).toThrow(/missing or empty/);
   });
   test("throws when the block is not valid JSON", () => {
     const broken = `x\n// >>> AUTO:leagues\n {"ready":true, oops }\n    // <<< AUTO:leagues\ny`;
-    expect(() => assertInjectedValid(broken)).toThrow(/kein valides JSON/);
+    expect(() => assertInjectedValid(broken)).toThrow(/not valid JSON/);
   });
 });

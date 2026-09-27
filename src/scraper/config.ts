@@ -21,46 +21,46 @@ const LEAGUE_STRINGS: (keyof LeagueConfig)[] = ["key", "switchLabel", "competiti
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.length > 0;
 
 /**
- * Prüft die geladene Config auf genau die Felder, deren Fehlen sonst tief/kryptisch im Scraper
- * knallt (URL-Templates, Empor-Keys, Saison-Fenster, modelConfig, leagues[]). Sammelt ALLE Fehler
- * und wirft einmal mit lesbarer Liste. Gibt bei Erfolg die typisierte Config zurück.
+ * Validates the loaded config for exactly the fields whose absence would otherwise blow up deep and
+ * cryptically in the scraper (URL templates, Empor keys, season window, modelConfig, leagues[]).
+ * Collects ALL errors and throws once with a readable list. Returns the typed config on success.
  */
 export function validateConfig(cfg: unknown): ScraperConfig {
   const errors: string[] = [];
-  if (!cfg || typeof cfg !== "object") throw new Error("Ungültige config.json: kein Objekt");
+  if (!cfg || typeof cfg !== "object") throw new Error("Invalid config.json: not an object");
   const c = cfg as Partial<ScraperConfig>;
 
   for (const k of REQUIRED_STRINGS) {
-    if (!nonEmpty(c[k])) errors.push(`Feld "${k}" fehlt oder ist leer`);
+    if (!nonEmpty(c[k])) errors.push(`field "${k}" missing or empty`);
   }
 
   const mc = c.modelConfig;
-  if (!mc || typeof mc !== "object") errors.push('Feld "modelConfig" fehlt');
+  if (!mc || typeof mc !== "object") errors.push('field "modelConfig" missing');
   else for (const k of MODEL_NUMBERS) {
-    if (typeof mc[k] !== "number") errors.push(`modelConfig.${k} fehlt oder ist keine Zahl`);
+    if (typeof mc[k] !== "number") errors.push(`modelConfig.${k} missing or not a number`);
   }
 
   const leagues = c.leagues;
   if (!Array.isArray(leagues) || leagues.length === 0) {
-    errors.push("leagues[] fehlt oder ist leer");
+    errors.push("leagues[] missing or empty");
   } else {
     const keys = new Set<string>();
     leagues.forEach((lg: Partial<LeagueConfig>, i) => {
       for (const k of LEAGUE_STRINGS) {
-        if (!nonEmpty(lg[k])) errors.push(`leagues[${i}].${k} fehlt oder ist leer`);
+        if (!nonEmpty(lg[k])) errors.push(`leagues[${i}].${k} missing or empty`);
       }
       if (nonEmpty(lg.key)) {
-        if (keys.has(lg.key)) errors.push(`doppelter league-Key "${lg.key}"`);
+        if (keys.has(lg.key)) errors.push(`duplicate league key "${lg.key}"`);
         keys.add(lg.key);
       }
     });
   }
 
-  if (errors.length) throw new Error(`Ungültige config.json:\n- ${errors.join("\n- ")}`);
+  if (errors.length) throw new Error(`Invalid config.json:\n- ${errors.join("\n- ")}`);
   return cfg as ScraperConfig;
 }
 
-/** Lädt und validiert die scraper.config.json (Liga-Liste + Globals). */
+/** Loads and validates scraper.config.json (league list + globals). */
 export async function loadConfig(path: string): Promise<ScraperConfig> {
   const text = await Bun.file(path).text();
   return validateConfig(JSON.parse(text));

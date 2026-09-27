@@ -1,7 +1,7 @@
-// Dekodiert die font-verschleierten Ziffern von fussball.de.
-// fussball.de liefert Scores als HTML-Entities (&#xE6xx;), die per response-eigener WOFF
-// auf echte Ziffern gemappt werden. Die Ziffern-Glyphen sind benannt ("zero".."nine") –
-// die lesen wir mit fontkit aus der cmap. (Kein Browser/Playwright, kein Python nötig.)
+// Decodes fussball.de's font-obfuscated digits.
+// fussball.de serves scores as HTML entities (&#xE6xx;) that map to real digits via a
+// response-specific WOFF. The digit glyphs are named ("zero".."nine") - we read them from the
+// font cmap with fontkit. (No browser/Playwright, no Python needed.)
 
 import { create } from "fontkit";
 import { getBytes } from "./http.ts";
@@ -12,9 +12,9 @@ const DIGIT: Record<string, string> = {
 };
 
 /**
- * Löst HTML-Entities (&#xNNNN; / &#DDDD;) auf und mappt obfuskierte Ziffern-Codepoints über
- * die font-cmap: bekannte Ziffern -> "0".."9", gewöhnliche Zeichen (":", Leerzeichen, ASCII)
- * bleiben, unbekannte PUA-Zeichen (>= U+E000) werden verworfen. Rein – ohne Netz, testbar.
+ * Resolves HTML entities (&#xNNNN; / &#DDDD;) and maps obfuscated digit code points via the font
+ * cmap: known digits -> "0".."9", ordinary characters (":", space, ASCII) are kept, unknown PUA
+ * characters (>= U+E000) are dropped. Pure - no network, testable.
  */
 export function applyDigitMap(map: Map<number, string>, htmlFragment: string): string {
   const decoded = htmlFragment
@@ -25,8 +25,8 @@ export function applyDigitMap(map: Map<number, string>, htmlFragment: string): s
     const cp = ch.codePointAt(0)!;
     const digit = map.get(cp);
     if (digit !== undefined) out += digit;
-    else if (cp < 0xe000) out += ch; // ":", Leerzeichen, ASCII behalten
-    // sonst: unbekanntes PUA-Zeichen -> verwerfen
+    else if (cp < 0xe000) out += ch; // keep ":", space, ASCII
+    // otherwise: unknown PUA character -> drop
   }
   return out;
 }
@@ -61,7 +61,7 @@ export class FontDecoder {
     return m;
   }
 
-  /** Lädt (gecacht) die cmap der response-eigenen WOFF und dekodiert den HTML-Schnipsel. */
+  /** Loads (cached) the cmap of the response-specific WOFF and decodes the HTML fragment. */
   async decode(fontName: string, htmlFragment: string): Promise<string> {
     return applyDigitMap(await this.mapFor(fontName), htmlFragment);
   }

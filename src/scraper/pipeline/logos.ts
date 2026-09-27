@@ -1,8 +1,8 @@
-// Verein-Wappen-Store: eine PNG je clubSlug unter logoDir (public/logos), im Repo eingecheckt
-// und dedupliziert (Team-Key = clubSlug, Clubs in mehreren Ligen teilen sich eine Datei).
+// Club-crest store: one PNG per clubSlug under logoDir (public/logos), committed to the repo and
+// deduplicated (team key = clubSlug, clubs in several leagues share one file).
 //
-// - loadLogoPool: liest die vorhandenen Wappen als data:-URIs (für den Scrape/Embed-Schritt).
-// - importLogos: holt FEHLENDE Wappen von fupa und legt sie ab (Import-Task, nicht bei jedem Scrape).
+// - loadLogoPool: reads the existing crests as data: URIs (for the scrape/embed step).
+// - importLogos: fetches MISSING crests from fupa and stores them (import task, not on every scrape).
 
 import type { TeamKey } from "../types.ts";
 import type { FupaAdapter } from "../adapters/fupa.ts";
@@ -10,8 +10,8 @@ import type { FupaAdapter } from "../adapters/fupa.ts";
 const logoPath = (dir: string, key: TeamKey): string => `${dir.replace(/\/+$/, "")}/${key}.png`;
 
 /**
- * Liest die im Store abgelegten Wappen der angefragten Keys als `data:image/png;base64`-URIs.
- * `missing` listet Keys ohne Datei (der Aufrufer weist dann auf `make import-logos` hin).
+ * Reads the stored crests for the requested keys as `data:image/png;base64` URIs.
+ * `missing` lists keys without a file (the caller then points at `make import-logos`).
  */
 export async function loadLogoPool(
   dir: string,
@@ -32,14 +32,14 @@ export async function loadLogoPool(
 }
 
 export interface ImportResult {
-  imported: TeamKey[]; // neu geholt und abgelegt
-  skipped: TeamKey[];  // schon im Store (oder ohne force übersprungen)
-  failed: TeamKey[];   // fupa lieferte kein Wappen / kein logoBase
+  imported: TeamKey[]; // newly fetched and stored
+  skipped: TeamKey[];  // already in the store (or skipped without force)
+  failed: TeamKey[];   // fupa returned no crest / no logoBase
 }
 
 /**
- * Holt für die übergebenen Clubs (Key -> fupa-logoBase) die Wappen von fupa und legt sie im Store
- * ab – standardmäßig nur die, die noch fehlen. `force` lädt alle neu (z. B. für geänderte Logos).
+ * Fetches the crests for the given clubs (key -> fupa logoBase) from fupa and stores them - by
+ * default only the missing ones. `force` refetches all (e.g. for changed crests).
  */
 export async function importLogos(
   fupa: FupaAdapter,

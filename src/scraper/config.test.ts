@@ -39,22 +39,22 @@ describe("validateConfig", () => {
   });
   test("reports an empty leagues array", () => {
     const c = { ...valid(), leagues: [] };
-    expect(() => validateConfig(c)).toThrow(/leagues\[\] fehlt oder ist leer/);
+    expect(() => validateConfig(c)).toThrow(/leagues\[\] missing or empty/);
   });
   test("reports a league missing a required field", () => {
     const c = valid();
-    // @ts-expect-error – absichtlich unvollständig
+    // @ts-expect-error - intentionally incomplete
     c.leagues = [{ key: "d1", switchLabel: "D I" }];
     expect(() => validateConfig(c)).toThrow(/leagues\[0\]\.competitionSlug/);
   });
   test("reports duplicate league keys", () => {
     const c = valid();
     c.leagues = [c.leagues[0]!, { ...c.leagues[0]! }];
-    expect(() => validateConfig(c)).toThrow(/doppelter league-Key "d1"/);
+    expect(() => validateConfig(c)).toThrow(/duplicate league key "d1"/);
   });
   test("reports a non-numeric modelConfig field", () => {
     const c = valid();
-    // @ts-expect-error – absichtlich falscher Typ
+    // @ts-expect-error - intentionally wrong type
     c.modelConfig.iters = "40";
     expect(() => validateConfig(c)).toThrow(/modelConfig\.iters/);
   });

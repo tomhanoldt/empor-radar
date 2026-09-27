@@ -1,6 +1,6 @@
-// Kleine typisierte fetch-Helfer (Bun/Node haben global fetch).
+// Small typed fetch helpers (Bun/Node have a global fetch).
 
-/** Gemeinsamer GET: setzt User-Agent, wirft bei Nicht-2xx. */
+/** Shared GET: sets the User-Agent, throws on non-2xx. */
 async function request(url: string, ua: string, headers: Record<string, string> = {}): Promise<Response> {
   const res = await fetch(url, { headers: { "User-Agent": ua, ...headers } });
   if (!res.ok) throw new Error(`GET ${url} -> ${res.status}`);

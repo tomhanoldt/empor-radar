@@ -1,13 +1,13 @@
-# Docker-first, alles TypeScript/Bun – kein Python.
+# Docker-first, all TypeScript/Bun - no Python.
 #
-#   docker compose run --rm scrape-ts                # fussball.de + fupa -> patcht src/template.html
-#   docker compose run --rm build                    # baut dist/index.html aus src/template.html + districts.json
-#   docker compose run --rm test                     # Unit-Tests (bun:test)
-#   docker compose run --rm --service-ports preview  # dist/ lokal servieren (Port 8137)
+#   docker compose run --rm scrape-ts                # fussball.de + fupa -> patches src/template.html
+#   docker compose run --rm build                    # builds dist/index.html from src/template.html + districts.json
+#   docker compose run --rm test                     # unit tests (bun:test)
+#   docker compose run --rm --service-ports preview  # serve dist/ locally (port 8137)
 #
-# Ein Bun-Image, exakt gepinnt (Tag + Digest). 'build'/'test' ohne Netz; scrape-ts braucht Netz.
+# One Bun image, exactly pinned (tag + digest). 'build'/'test' run without network; scrape-ts needs network.
 services:
-  # dist/index.html aus src/template.html + districts.json bauen (reine lokale Transformation).
+  # Build dist/index.html from src/template.html + districts.json (pure local transform).
   build:
     image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
     working_dir: /repo
@@ -16,8 +16,8 @@ services:
       - ./:/repo
     command: ["bun", "run", "src/build.ts"]
 
-  # Typsicherer Scraper (TS/Bun): fussball.de primär (frische, font-dekodierte Ergebnisse + Spielorte)
-  # + fupa für Struktur/Logos/Meta. Patcht src/template.html (AUTO:leagues).
+  # Type-safe scraper (TS/Bun): fussball.de primary (fresh, font-decoded results + venues)
+  # + fupa for structure/logos/meta. Patches src/template.html (AUTO:leagues).
   scrape-ts:
     image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
     working_dir: /repo
@@ -25,8 +25,8 @@ services:
       - ./:/repo
     command: ["bun", "run", "src/scraper/cli/main.ts"]
 
-  # Import-Task: Vereinswappen von fupa in den Store (public/logos) holen – nur fehlende
-  # (bzw. mit `--force` alle neu). Läuft nicht bei jedem Scrape, nur bei neuem Verein/Wappen.
+  # Import task: fetch club crests from fupa into the store (public/logos) - only the missing ones
+  # (or all with `--force`). Not run on every scrape, only for a new club/crest.
   import-logos:
     image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
     working_dir: /repo
@@ -34,7 +34,7 @@ services:
       - ./:/repo
     command: ["bun", "run", "src/scraper/cli/import-logos.ts"]
 
-  # Unit-Tests (bun:test, netzfrei) – schneller Regressionsschutz fürs Modell.
+  # Unit tests (bun:test, network-free) - fast regression guard for the model.
   test:
     image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
     working_dir: /repo
@@ -43,7 +43,7 @@ services:
       - ./:/repo
     command: ["bun", "test", "src/scraper"]
 
-  # dist/index.html lokal servieren (Bun-Server). Mit `--service-ports` wird der Port veröffentlicht.
+  # Serve dist/index.html locally (Bun server). With `--service-ports` the port is published.
   preview:
     image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
     working_dir: /repo

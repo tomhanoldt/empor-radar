@@ -8,6 +8,9 @@ parents. **UI language is German** (keep all user-facing strings German).
 Published as a Claude artifact: https://claude.ai/artifact/RPGqwngFbJAqTEdjqN5Qvc
 
 ## Golden rules (do not violate)
+- **Code and docs are always English; user-facing UI strings stay German.** Comments, identifiers,
+  logs, commit messages and everything in `docs/` are English; the strings the audience sees in
+  `src/template.html` stay German. See [AGENTS.md](AGENTS.md).
 - **Docker-first, all TypeScript/Bun — no Python.** One `package.json` for the whole repo (deps via
   the root `bun.lock`); one pinned Bun image. **Never install anything without asking.**
 - Pin images by **tag + digest**.
