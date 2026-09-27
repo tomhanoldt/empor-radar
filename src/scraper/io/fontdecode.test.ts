@@ -1,7 +1,7 @@
 import { test, expect, describe } from "bun:test";
 import { applyDigitMap } from "./fontdecode.ts";
 
-// Beispiel-cmap: zwei PUA-Codepoints stehen (laut Glyph-Namen) für "2" und "1".
+// Example cmap: two PUA code points stand (per their glyph names) for "2" and "1".
 const map = new Map<number, string>([
   [0xe601, "2"],
   [0xe602, "1"],

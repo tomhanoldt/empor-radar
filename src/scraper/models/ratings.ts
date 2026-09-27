@@ -1,6 +1,6 @@
-// Gemeinsame Bausteine der Modelle: Tabelle bauen + Stärken schätzen.
-// Diese Ratings sind verteilungs-UNABHÄNGIG: Poisson- und NegBinom-Adapter teilen sie sich,
-// nur die ScoreDist (dists.ts) unterscheidet sich.
+// Shared building blocks of the models: build the table + estimate strengths.
+// These ratings are distribution-INDEPENDENT: the Poisson and NegBinom adapters share them,
+// only the ScoreDist (dists.ts) differs.
 
 import type { ModelConfig, TableRow, TeamKey } from "../types.ts";
 import type { PlayedGame, Ratings } from "./types.ts";
@@ -40,7 +40,7 @@ export function leagueAvg(table: Map<TeamKey, TableRow>): number {
   return g > 0 ? goals / g : 3;
 }
 
-/** Flache Stärken (att=def=1) auf Basis des Ligaschnitts – für die Liga-Ø-Baseline. */
+/** Flat strengths (att=def=1) based on the league average - for the league-average baseline. */
 export function flatRatings(cm: ModelConfig, teamKeys: TeamKey[], tableRows: TableRow[]): Ratings {
   const mu = leagueAvg(new Map(tableRows.map((r) => [r.team, r] as const)));
   return {
@@ -52,8 +52,8 @@ export function flatRatings(cm: ModelConfig, teamKeys: TeamKey[], tableRows: Tab
 }
 
 /**
- * Exponentielle Zeitgewichtung (Dixon-Coles): ein Spiel `d` Tage vor dem Stichtag zählt
- * 0.5^(d/halfLifeDays). Ohne Datum/gültigen Stichtag = Gewicht 1 (ungewichtet).
+ * Exponential time-weighting (Dixon-Coles): a game `d` days before the cutoff counts
+ * 0.5^(d/halfLifeDays). Without a date / valid cutoff = weight 1 (unweighted).
  */
 export function decayWeights(games: PlayedGame[], asOf: string, halfLifeDays: number): number[] {
   const t0 = Date.parse(asOf);
@@ -64,7 +64,7 @@ export function decayWeights(games: PlayedGame[], asOf: string, halfLifeDays: nu
   });
 }
 
-/** Gegner-adjustierte Angriffs-/Abwehrstärke, gemischt mit Tabellen-Stärke (Port aus template.html). */
+/** Opponent-adjusted attack/defense strength, blended with table strength (port from template.html). */
 export function computeRatings(
   cm: ModelConfig,
   games: PlayedGame[],

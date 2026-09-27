@@ -1,11 +1,10 @@
-// Parity-Guard: das im Artefakt (template.html, Vanilla-JS) AUSGELIEFERTE Prognosemodell muss mit
-// dem TS-Adapter `adj-poisson` (der im Backtest bewertet wird) übereinstimmen. Sonst driften
-// „analysiert" und „ausgeliefert" auseinander (relevant spätestens bei WP3.6, wenn ein Gewinner
-// nach template.html portiert wird). Wir extrahieren die Shipped-Funktionen (frontend-extract.ts),
-// füttern beide Seiten mit identischen Daten und vergleichen 1X2.
+// Parity guard: the prediction model SHIPPED in the artifact (template.html, vanilla JS) must match
+// the TS adapter (evaluated in the backtest). Otherwise "analysed" and "shipped" drift apart
+// (relevant when a winner is ported into template.html). We extract the shipped functions
+// (frontend-extract.ts), feed both sides identical data and compare 1X2.
 //
-// Schlägt dieser Test fehl, nachdem das Shipped-Modell bewusst geändert wurde (z. B. NegBinom
-// portiert), dann ist der Vergleich hier auf das neue Modell umzustellen – nicht wegwerfen.
+// If this test fails after the shipped model was changed on purpose (e.g. NegBinom ported), switch
+// the comparison here to the new model - don't throw it away.
 
 import { test, expect, describe } from "bun:test";
 import { modelByKey, SHIPPED_MODEL_KEY } from "./models/adapters.ts";
@@ -15,11 +14,11 @@ import type { FitContext, PlayedGame } from "./models/types.ts";
 import type { ModelConfig } from "./types.ts";
 
 const html = await loadTemplate();
-// Immer gegen das AKTUELL ausgelieferte Modell vergleichen (SHIPPED_MODEL_KEY).
+// Always compare against the CURRENTLY shipped model (SHIPPED_MODEL_KEY).
 const shipped = modelByKey.get(SHIPPED_MODEL_KEY)!;
 
-// Bewusst ÜBERDISPERS (Blowouts + viele 0:0), damit der NegBinom-Pfad (Dispersion r gültig)
-// wirklich getestet wird – nicht der Poisson-Fallback.
+// Deliberately OVERDISPERSED (blowouts + many 0:0), so the NegBinom path (dispersion r valid) is
+// actually tested - not the Poisson fallback.
 const games: PlayedGame[] = [
   { home: "a", away: "b", hg: 6, ag: 0 },
   { home: "b", away: "c", hg: 0, ag: 0 },
@@ -62,7 +61,7 @@ describe("computeStandings (shipped) == TS buildTable", () => {
 });
 
 describe("emporView (shipped) keeps home:away order", () => {
-  // Datensatz mit "empor": ein Heim- und ein Auswärtsspiel.
+  // Dataset with "empor": one home and one away game.
   const eg: PlayedGame[] = [
     { home: "empor", away: "x", hg: 2, ag: 1 },
     { home: "y", away: "empor", hg: 0, ag: 3 },

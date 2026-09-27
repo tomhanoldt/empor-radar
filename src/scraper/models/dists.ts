@@ -1,5 +1,5 @@
-// Zähl-Verteilungen (ScoreDist) + das gemeinsame Score-Matrix-Verfahren, das aus Ratings + einer
-// Verteilung eine 1X2-Prognose macht. Der Wechsel Poisson <-> NegBinom ist nur ein Wechsel der PMF.
+// Count distributions (ScoreDist) + the shared score-matrix method that turns ratings + a
+// distribution into a 1X2 prediction. Switching Poisson <-> NegBinom is just a swap of the PMF.
 
 import type { ModelConfig, TeamKey } from "../types.ts";
 import type { Outcome1x2, PlayedGame, Ratings, ScoreDist } from "./types.ts";
@@ -12,14 +12,14 @@ function factorial(n: number): number {
 
 export const poisPmf: ScoreDist = (k, lam) => (Math.exp(-lam) * lam ** k) / factorial(k);
 
-/** Negative-Binomial-PMF (Mittel lam, Dispersion r; r->inf ~ Poisson). */
+/** Negative-Binomial PMF (mean lam, dispersion r; r->inf ~ Poisson). */
 export function nbPmf(k: number, lam: number, r: number): number {
   const p = r / (r + lam);
   const lg = lgamma(k + r) - lgamma(r) - lgamma(k + 1);
   return Math.exp(lg + r * Math.log(p) + k * Math.log(1 - p));
 }
 
-/** Dispersion r aus Toren je Team/Spiel (Momentenmethode); null wenn nicht überdispersed. */
+/** Dispersion r from goals per team/game (method of moments); null if not overdispersed. */
 export function estimateR(games: PlayedGame[]): number | null {
   const goals: number[] = [];
   for (const g of games) goals.push(g.hg, g.ag);
@@ -30,7 +30,7 @@ export function estimateR(games: PlayedGame[]): number | null {
   return (m * m) / (v - m);
 }
 
-/** Erwartete Tore (home:away) aus Ratings. */
+/** Expected goals (home:away) from ratings. */
 export function lambdas(R: Ratings, home: TeamKey, away: TeamKey): [number, number] {
   const L = R.mu;
   const lh = Math.max(0.12, L * (R.att.get(home) ?? 1) * (R.def.get(away) ?? 1) * R.H);
@@ -38,7 +38,7 @@ export function lambdas(R: Ratings, home: TeamKey, away: TeamKey): [number, numb
   return [lh, la];
 }
 
-/** Unabhängige Score-Matrix über eine ScoreDist -> P(Heim/Remis/Auswärts). */
+/** Independent score matrix over a ScoreDist -> P(home/draw/away). */
 export function scoreMatrix(
   cm: ModelConfig,
   R: Ratings,
@@ -65,9 +65,9 @@ export function scoreMatrix(
 }
 
 /**
- * Score-Matrix mit Dixon-Coles Low-Score-Korrektur: der τ-Faktor koppelt die vier 0/1-Tor-Zellen
- * (dämpft/verstärkt 0:0, 1:0, 0:1, 1:1 je nach ρ). ρ<0 ~ mehr enge Ergebnisse. Zellen werden
- * bei ≥0 gekappt und am Ende renormiert. ρ=0 ist identisch zu scoreMatrix.
+ * Score matrix with the Dixon-Coles low-score correction: the tau factor couples the four 0/1-goal
+ * cells (damps/boosts 0:0, 1:0, 0:1, 1:1 depending on rho). rho<0 ~ more close results. Cells are
+ * clamped at >=0 and renormalized at the end. rho=0 is identical to scoreMatrix.
  */
 export function scoreMatrixDC(
   cm: ModelConfig,
@@ -105,7 +105,7 @@ export function scoreMatrixDC(
   return { lh, la, pH: pH / s, pD: pD / s, pA: pA / s };
 }
 
-// stdlib hat kein lgamma -> Lanczos-Approximation (für NegBinom-PMF)
+// the stdlib has no lgamma -> Lanczos approximation (for the NegBinom PMF)
 export function lgamma(x: number): number {
   const g = 7;
   const c = [

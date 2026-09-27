@@ -29,8 +29,8 @@ describe("parseMatchplan", () => {
     expect(r.time).toBe("11:30");
     expect(r.empHome).toBe(true);
     expect(r.oppName).toBe("FC Concordia");
-    expect(r.scoreCell).toBe("3:0"); // Tags entfernt
-    expect(r.spielId).toBe("ABC123DEF456"); // aus dem /-/spiel/{id}-Link
+    expect(r.scoreCell).toBe("3:0"); // tags removed
+    expect(r.spielId).toBe("ABC123DEF456"); // from the /-/spiel/{id} link
   });
   test("second row: Empor away at Pfeffersport", () => {
     const r = rows[1]!;
@@ -83,7 +83,7 @@ describe("parseScore", () => {
 });
 
 describe("parseLocation", () => {
-  // fussball.de-Detailseite: href VOR class, Name + Adresse als Text.
+  // fussball.de detail page: href BEFORE class, name + address as text.
   const detail = `<div><a href="https://www.google.de/maps?q=Rennbahnstr.+45%2C+13086+Berlin" class="location" target="_blank"> Kunstrasenplatz, Rennbahnstraße KR1, Rennbahnstr. 45, 13086 Berlin <span class="icon-location"></span> </a></div>`;
 
   test("splits name and address, showing the street (not the pitch type)", () => {
@@ -135,7 +135,7 @@ describe("parseTeamLinks", () => {
 });
 
 describe("spielUrl", () => {
-  test("builds the fussball.de match detail URL from a Spiel-ID", () => {
+  test("builds the fussball.de match detail URL from a match id", () => {
     expect(spielUrl("02XABC")).toBe("https://www.fussball.de/spiel/-/spiel/02XABC");
   });
 });
@@ -150,7 +150,7 @@ describe("dedupBySpielId", () => {
     spielId,
   });
   test("prefers the scored entry over an empty reschedule pointer (same spielId)", () => {
-    // verlegtes Spiel: alter Termin ohne Ergebnis, neuer Termin mit Ergebnis
+    // rescheduled game: old date without a result, new date with a result
     const out = dedupBySpielId([g("S1", "2026-09-12", null), g("S1", "2026-09-21", [5, 3])]);
     expect(out).toHaveLength(1);
     expect(out[0]!.date).toBe("2026-09-21");

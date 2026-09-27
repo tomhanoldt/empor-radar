@@ -1,5 +1,5 @@
-// Testet reine, ausgelieferte UI-Logik direkt aus template.html (difficulty/confLabel),
-// damit sich die Schwellen nicht unbemerkt verschieben.
+// Tests pure, shipped UI logic directly from template.html (difficulty/confLabel),
+// so the thresholds don't shift unnoticed.
 
 import { test, expect, describe } from "bun:test";
 import { extractFn, loadTemplate } from "./frontend-extract.ts";

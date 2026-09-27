@@ -141,7 +141,7 @@ describe("splitLeagueGames", () => {
     const { fixtures } = splitLeagueGames([lg("Berlin Pandas", "SV Buchholz", "2026-09-27", null, "09:45")], ctx);
     expect(fixtures).toEqual([{ home: "pandas", away: "buchholz", date: "2026-09-27", time: "09:45" }]);
   });
-  test("carries the fussball match URL from the Spiel-ID", () => {
+  test("carries the fussball match URL from the match id", () => {
     const played = { ...lg("Berlin Pandas", "Pfeffersport", "2026-09-20", [1, 0]), spielId: "SP1" };
     const upcoming = { ...lg("SV Buchholz", "Berlin Pandas", "2026-10-04", null, "11:00"), spielId: "SP2" };
     const { results, fixtures } = splitLeagueGames([played, upcoming], ctx);
@@ -161,7 +161,7 @@ describe("crossCheckTable", () => {
     pandas: { name: "Berlin Pandas", short: "PAN", color: "#2" },
     pfeffer: { name: "Pfeffersport", short: "PFE", color: "#3" },
   };
-  // Empor 3:0 Pfeffer (Empor 3 Pkt), Pandas 1:1 Pfeffer (je 1 Pkt).
+  // Empor 3:0 Pfeffer (Empor 3 pts), Pandas 1:1 Pfeffer (1 pt each).
   const matches: Match[] = [{ date: "2026-09-20", time: "", home: "empor", away: "pfeffer", venue: null, score: [3, 0], st: null, url: "" }];
   const results: ResultGame[] = [{ home: "pandas", away: "pfeffer", hs: 1, as: 1, date: "2026-09-20" }];
   const call = (official: OfficialStanding[] | null) => crossCheckTable(official, results, matches, teams, {}, nameOf, "2026-09-27");

@@ -1,8 +1,8 @@
-// Bewertungsmetriken für 1X2-Prognosen (modell-unabhängig). y: 0=Heim, 1=Remis, 2=Auswärts.
+// Scoring metrics for 1X2 predictions (model-independent). y: 0=home, 1=draw, 2=away.
 
 export const outcome = (hg: number, ag: number): 0 | 1 | 2 => (hg > ag ? 0 : hg === ag ? 1 : 2);
 
-/** Ranked Probability Score (ordinale Metrik – bestraft „weit daneben" stärker). */
+/** Ranked Probability Score (ordinal metric - penalizes "far off" more strongly). */
 export function rps(p: [number, number, number], y: number): number {
   const c1p = p[0];
   const c2p = p[0] + p[1];

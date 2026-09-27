@@ -1,12 +1,12 @@
-// Modell-Adapter: eine austauschbare Prognose-„Engine". Analog zu den Datenquellen-Adaptern
-// (StructureAdapter/ScheduleAdapter) kapselt jede Variante (Poisson, NegBinom, Baselines, später
-// Dixon-Coles/Zeitgewichtung) hinter EINER Schnittstelle → im Backtest vergleichbar, per Key
-// umschaltbar, ohne dass das Wissen über die Alternativen verloren geht.
+// Model adapter: a swappable prediction "engine". Like the data-source adapters
+// (StructureAdapter/ScheduleAdapter), each variant (Poisson, NegBinom, baselines, later
+// Dixon-Coles/time-weighting) is wrapped behind ONE interface -> comparable in the backtest,
+// switchable by key, without losing the knowledge about the alternatives.
 
 import type { ModelConfig, TableRow, TeamKey } from "../types.ts";
 
-/** Ein gespieltes Spiel (Tore bekannt) – Trainingsinput fürs Modell.
- *  `date` optional, nur für die Zeitgewichtung nötig. */
+/** A played game (goals known) - training input for the model.
+ *  `date` optional, only needed for the time-weighting. */
 export interface PlayedGame {
   home: TeamKey;
   away: TeamKey;
@@ -15,7 +15,7 @@ export interface PlayedGame {
   date?: string; // YYYY-MM-DD
 }
 
-/** Gegner-adjustierte Stärken + Heimvorteil + Ligaschnitt (λ-Basis). */
+/** Opponent-adjusted strengths + home advantage + league average (lambda base). */
 export interface Ratings {
   att: Map<TeamKey, number>;
   def: Map<TeamKey, number>;
@@ -23,7 +23,7 @@ export interface Ratings {
   mu: number;
 }
 
-/** 1X2-Prognose inkl. erwarteter Tore (home:away). */
+/** 1X2 prediction incl. expected goals (home:away). */
 export interface Outcome1x2 {
   lh: number;
   la: number;
@@ -32,30 +32,31 @@ export interface Outcome1x2 {
   pA: number;
 }
 
-/** Zähl-Verteilung P(k Tore | Erwartung lam). Poisson, NegBinom, … */
+/** Count distribution P(k goals | expectation lam). Poisson, NegBinom, … */
 export type ScoreDist = (k: number, lam: number) => number;
 
-/** Alles, was ein Modell zum „Fitten" (auf bekannten Spielen) braucht. */
+/** Everything a model needs to "fit" (on known games). */
 export interface FitContext {
   cm: ModelConfig;
-  games: PlayedGame[]; // bekannte Spiele (Backtest: nur frühere Spieltage)
+  games: PlayedGame[]; // known games (backtest: only earlier matchdays)
   teamKeys: TeamKey[];
-  table: TableRow[]; // Tabelle aus genau diesen Spielen
-  asOf?: string; // Stichtag (YYYY-MM-DD) für die Zeitgewichtung; sonst ungewichtet
+  table: TableRow[]; // table built from exactly these games
+  asOf?: string; // cutoff (YYYY-MM-DD) for the time-weighting; otherwise unweighted
 }
 
-/** Auf konkrete Daten trainiertes Modell → sagt einzelne Paarungen vorher. */
+/** A model trained on concrete data -> predicts individual pairings. */
 export interface FittedModel {
   predict(home: TeamKey, away: TeamKey): Outcome1x2;
 }
 
-/** Austauschbares Prognosemodell (der „Adapter"). */
+/** A swappable prediction model (the "adapter"). */
 export interface PredictionModel {
-  key: string; // stabile ID, z.B. "adj-negbinom"
-  label: string; // menschenlesbar, z.B. "Gegner-adj. NegBinom"
-  baseline?: boolean; // true = triviale Messlatte, kein echtes Modell
-  /** Ein-Satz-Beschreibung fürs UI ("Wie wird die Gewinnchance berechnet?"). Quelle der Wahrheit:
-   *  das ausgelieferte Modell liefert den Text; ein Test erzwingt, dass template.html ihn trägt. */
+  key: string; // stable id, e.g. "adj-negbinom"
+  label: string; // human-readable, e.g. "Gegner-adj. NegBinom"
+  baseline?: boolean; // true = trivial benchmark, not a real model
+  /** One-sentence description for the UI ("Wie wird die Gewinnchance berechnet?"). Source of truth:
+   *  the shipped model provides the text; a test enforces that template.html carries it.
+   *  The blurb itself is a German UI string (see the adapters). */
   blurb: string;
   fit(ctx: FitContext): FittedModel;
 }
