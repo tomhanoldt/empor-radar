@@ -327,6 +327,9 @@ details.explain .ex b{color:var(--ink)}
 .lgfilter{display:flex;gap:6px;margin:2px 16px 14px;flex-wrap:wrap}
 .lgfilter button{font:600 12px Inter,sans-serif;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
 .lgfilter button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.lg-search{align-self:center;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:9px;padding:6px 11px;font:500 13px Inter,sans-serif;width:min(210px,44vw);outline:none}
+.lg-search:focus{border-color:var(--brand);background:var(--surface)}
+.lg-search::placeholder{color:var(--muted)}
 /* gleicher UI-Stil wie die Tabelle: dünne Zeilen-Trennlinien, gleiche Paddings/Fonts/Hover */
 .lg-day{font:600 11.5px Inter,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;padding:14px 16px 6px}
 .lg-day:first-child{padding-top:4px}
@@ -451,7 +454,7 @@ details.explain .ex b{color:var(--ink)}
 
   <section data-sec="ligaspiele" class="tablewrap">
     <div class="panel">
-      <div class="ph"><h2>Ligaspiele</h2><span class="hint">Alle Spiele der Liga · Prognosen</span></div>
+      <div class="ph"><h2>Ligaspiele</h2><input id="lgSearch" class="lg-search" type="search" placeholder="Team suchen…" autocomplete="off" aria-label="Nach Team filtern"></div>
       <div class="lgfilter" id="lgFilter">
         <button data-f="all" class="on">Alle</button>
         <button data-f="upcoming">Kommend</button>
@@ -2263,7 +2266,12 @@ function renderTable(){
 }
 
 /* ============================ Ligaspiele (alle Liga-Spiele + Prognosen) ============================ */
-let LGFILTER="all", LGGAMES=[];
+let LGFILTER="all", LGQUERY="", LGGAMES=[];
+// Fuzzy: normalisiert (klein, ohne Diakritika/Sonderzeichen) und prüft, ob die Suche als
+// Teilsequenz im Namen vorkommt (z. B. „bpankow“ -> „Borussia Pankow 1960“).
+const lgNorm=s=>(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
+function lgFuzzy(name,q){ if(!q) return true; const h=lgNorm(name), n=lgNorm(q); if(!n) return true; let i=0; for(const c of h){ if(c===n[i]&&++i>=n.length) return true; } return false; }
+function lgMatchTeam(key,q){ const t=T[key]; return lgFuzzy(t.name,q)||lgFuzzy(t.short,q); }
 function fmtDay(ds){ if(!ds) return ""; const d=parseDate(ds); return `${DOW[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`; }
 function leagueGamesList(){
   const out=[], played=new Set(); // Paarung home|away der schon gespielten Spiele (Hinrunde: je Paarung 1x)
@@ -2321,6 +2329,7 @@ function renderLeagueGames(jump=true){
   let list=leagueGamesList();
   if(LGFILTER==="upcoming") list=list.filter(g=>!g.played);
   else if(LGFILTER==="played") list=list.filter(g=>g.played);
+  if(LGQUERY) list=list.filter(g=>lgMatchTeam(g.home,LGQUERY)||lgMatchTeam(g.away,LGQUERY));
   LGGAMES=list;
   // Übergang „erledigt → kommend“: Marker vor dem ersten noch nicht erledigten Spiel.
   // Liste ist bereits erledigt-zuerst sortiert, also ist das ein sauberer Schnitt. Nur „Alle“-Filter.
@@ -2604,6 +2613,7 @@ function renderChrome(){
 $("#seg").addEventListener("click",e=>{ if(e.target.dataset.go) showSec(e.target.dataset.go); });
 $("#lgMount").addEventListener("click",e=>{ const r=e.target.closest(".lg-row"); if(r&&LGGAMES[+r.dataset.i]) openMatchDetail(LGGAMES[+r.dataset.i]); });
 $("#lgFilter").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; LGFILTER=b.dataset.f; $("#lgFilter").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); renderLeagueGames(); });
+$("#lgSearch").addEventListener("input",e=>{ LGQUERY=e.target.value; renderLeagueGames(); });
 function applyTheme(v){ if(v==="dark"||v==="light") document.documentElement.setAttribute("data-theme",v); else document.documentElement.removeAttribute("data-theme"); }
 (function initTheme(){ try{ const v=localStorage.getItem("empor-theme"); if(v) applyTheme(v); }catch(e){} })();
 $("#themeBtn").addEventListener("click",()=>{

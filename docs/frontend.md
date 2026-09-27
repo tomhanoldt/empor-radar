@@ -42,23 +42,29 @@ mobile.
 (played) + `fixtures[]` (upcoming) — grouped by date, styled like the standings table. Because
 `predict(home, away)` is general, every pairing gets a forecast for free:
 
-- **Played** games show the real score; **upcoming** games show a compact 1X2 percentage bar + the
-  expected result inline. Clicking a row opens the match detail (`openMatchDetail`), which is general
-  (Empor games keep the Empor view; opponent-vs-opponent games use a neutral 1X2 view).
-- A filter toggles **Alle / Kommend / Gespielt**.
+- **Played** games show the real score; **upcoming** games show the **kickoff time** (in the
+  viewer's browser timezone + locale — Berlin viewers unchanged, others correctly converted) plus a
+  compact 1X2 percentage bar + the expected result. A game that is **live** (kickoff reached, not yet
+  finished) shows a red blinking **"Live"** with a red edge stripe. Clicking a row opens the match
+  detail (`openMatchDetail`), general (Empor games keep the Empor view; opponent-vs-opponent use a
+  neutral 1X2 view).
+- Filters: **Alle / Kommend / Gespielt** buttons **and** a **fuzzy team search** in the header
+  (`lgFuzzy` — subsequence match on normalized names, e.g. "bpankow" → "Borussia Pankow 1960").
 - The list is a **capped, scrollable** container and **auto-jumps to the "now" transition** — an
   orange pulsing node on a fading hairline (the same accent as the next-game marker), with the
-  chevrons pointing down to the upcoming games.
+  chevrons pointing down to the upcoming games. A 60 s timer re-renders the list only when a game's
+  live/done state flips (scroll position preserved).
 
-Two rules make that transition correct:
+Rules that keep the transition correct:
 
 1. **Dedup** — a game should never appear as both a result and a fixture. `leagueGamesList()` drops a
    fixture whose pairing already has a result (guards against a stale fupa-fallback fixture or any
    source overlap), so no game shows twice.
-2. **"Done" = result exists OR kickoff + `MATCH_DURATION_MIN` (80) is past** (`lgDone`); date-only
-   games count as done once their day is over. The list is sorted **done-first, then upcoming**
-   (each chronological), so the single marker is a clean cut even when a matchday has both finished
-   and pending games.
+2. **"Done" = result exists OR kickoff + `MATCH_DURATION_MIN` (80) is past**, compared in **Berlin
+   wall-clock time** (`lgDone` via `berlinNowWall`/`wallMs`, so the boundary is correct regardless of
+   the viewer's timezone); date-only games count as done once their Berlin day is over. The list is
+   sorted **done-first, then upcoming** (each chronological), so the single marker is a clean cut even
+   when a matchday has both finished and pending games. `lgLive` marks the in-progress window.
 
 ## Design
 
