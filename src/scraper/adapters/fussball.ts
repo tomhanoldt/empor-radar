@@ -168,7 +168,7 @@ export class FussballAdapter implements ScheduleAdapter {
   private readonly mpCache = new Map<string, Promise<string>>(); // fetch the matchplan per team id only once
 
   constructor(private readonly cfg: ScraperConfig) {
-    this.dec = new FontDecoder(cfg.userAgent);
+    this.dec = new FontDecoder(cfg.browserUserAgent);
   }
 
   private matchplanUrl(teamId: string): string {
@@ -181,7 +181,7 @@ export class FussballAdapter implements ScheduleAdapter {
   private matchplanHtml(teamId: string): Promise<string> {
     let p = this.mpCache.get(teamId);
     if (!p) {
-      p = getText(this.matchplanUrl(teamId), this.cfg.userAgent, { "X-Requested-With": "XMLHttpRequest" });
+      p = getText(this.matchplanUrl(teamId), this.cfg.browserUserAgent, { "X-Requested-With": "XMLHttpRequest" });
       this.mpCache.set(teamId, p);
     }
     return p;
@@ -200,10 +200,10 @@ export class FussballAdapter implements ScheduleAdapter {
     try {
       const own = parseTeamLinks(await this.matchplanHtml(seedTeamId)).find((l) => l.url.includes(seedTeamId));
       if (!own) return null;
-      const page = await getText(own.url, this.cfg.userAgent);
+      const page = await getText(own.url, this.cfg.browserUserAgent);
       const tableUrl = page.match(/https:\/\/www\.fussball\.de\/ajax\.team\.table\/-\/[^"'\s<]+/)?.[0];
       if (!tableUrl) return null;
-      const rows = parseStandings(await getText(tableUrl, this.cfg.userAgent, { "X-Requested-With": "XMLHttpRequest" }));
+      const rows = parseStandings(await getText(tableUrl, this.cfg.browserUserAgent, { "X-Requested-With": "XMLHttpRequest" }));
       return rows.length ? rows : null;
     } catch {
       return null;
@@ -213,7 +213,7 @@ export class FussballAdapter implements ScheduleAdapter {
   private async fetchVenue(spielId: string): Promise<MatchVenue | null> {
     if (!spielId) return null;
     try {
-      return parseLocation(await getText(spielUrl(spielId), this.cfg.userAgent));
+      return parseLocation(await getText(spielUrl(spielId), this.cfg.browserUserAgent));
     } catch {
       return null;
     }

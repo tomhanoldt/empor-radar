@@ -10,7 +10,7 @@ const valid = (): ScraperConfig => ({
   logoSize: "3",
   logoDir: "public/logos",
   templateFile: "template.html",
-  userAgent: "ua",
+  browserUserAgent: "ua",
   requestDelaySeconds: 1,
   emporKey: "empor",
   emporClubSlug: "sv-empor-berlin",

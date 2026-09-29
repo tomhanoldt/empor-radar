@@ -247,7 +247,7 @@ export async function generateLeague(
 
   // Per-match venue: fussball.de (name+address) + coordinates via geocoding. Falls back to the
   // fupa home stadium if fussball has no location or geocoding comes back empty.
-  const geo = new Geocoder(cfg.userAgent, cfg.requestDelaySeconds);
+  const geo = new Geocoder(cfg.browserUserAgent, cfg.requestDelaySeconds);
   const matchVenueSlug = async (g: KeyedGame, homeKey: TeamKey): Promise<string | null> => {
     if (!g.venue || !g.venue.address) return venueKeyFor(homeKey);
     // Address-based slug, "str."/"straße" normalized so the same pitch doesn't land twice.

@@ -1,7 +1,6 @@
 {
-  "_comment": "Konfiguration des fupa-Scrapers. Quelle: öffentliche fupa.net-API (privat genutzt).",
-
-  "_global_comment": "Für alle Ligen gemeinsam.",
+  "_comment": "Configuration of the scraper. Sources: fussball.de (schedule/results/venues/table) + fupa.net (structure/crests/meta).",
+  "_global_comment": "Shared across all leagues.",
   "apiBase": "https://api.fupa.net/v1",
   "matchesPath": "/competitions/{slug}/seasons/current/matches",
   "matchPath": "/matches/{id}",
@@ -9,30 +8,47 @@
   "logoSize": "64x64",
   "logoDir": "public/logos",
   "templateFile": "template.html",
-  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+  "browserUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
   "requestDelaySeconds": 0.4,
   "emporKey": "empor",
   "emporClubSlug": "sv-empor-berlin",
   "season": "2026/27",
   "seasonVon": "01.08.2026",
   "seasonBis": "30.06.2027",
-  "modelConfig": {"pseudoGames": 4, "iters": 80, "homeAdvFallback": 1.15, "maxGoals": 9},
-  "palette": ["#2464c9", "#d0342c", "#1f8a4c", "#e0a100", "#1565c0", "#e5561d", "#0f9488", "#6d4c41", "#7c3aed", "#0891b2", "#be185d", "#4d7c0f"],
-
-  "_venueNames_comment": "Optionale Korrektur unschöner/abgeschnittener fupa-Spielortnamen (fupa-Name -> sauberer Name). Nur eintragen, was fupa schlecht liefert; alles andere bleibt automatisch.",
+  "modelConfig": {
+    "pseudoGames": 4,
+    "iters": 80,
+    "homeAdvFallback": 1.15,
+    "maxGoals": 9
+  },
+  "palette": [
+    "#2464c9",
+    "#d0342c",
+    "#1f8a4c",
+    "#e0a100",
+    "#1565c0",
+    "#e5561d",
+    "#0f9488",
+    "#6d4c41",
+    "#7c3aed",
+    "#0891b2",
+    "#be185d",
+    "#4d7c0f"
+  ],
+  "_venueNames_comment": "Optional cleanup of ugly/truncated fupa venue names (fupa name -> clean name). Only add what fupa delivers badly; everything else stays automatic.",
   "venueNames": {
     "Bero": "Sportplatz Kleine Hamburger Straße",
     "Tesch - Sportplatz": "Tesch-Sportplatz",
     "Stadion Rennbahnstrasse": "Stadion Rennbahnstraße"
   },
-
-  "_leagues_comment": "Vollständig generierte Ligen. Neue Mannschaft = neuer Eintrag mit NUR: key, switchLabel, competitionSlug (fupa), fussballTeamId (fussball.de). title/kicker/leagueLabel werden aus den fupa-Metadaten abgeleitet (bei Bedarf hier überschreibbar). nameToKey nur für Gegner, die der Fuzzy-Abgleich nicht trifft (der Scraper meldet welche).",
+  "_leagues_comment": "Fully generated leagues. New team = a new entry with: key, switchLabel, competitionSlug (fupa), fussballTeamId (fussball.de), leagueLabel (matchplan filter). title/kicker overridable here. nameToKey only for opponents the fuzzy matcher misses (the scraper logs which).",
   "leagues": [
     {
       "key": "d1",
       "switchLabel": "D I",
       "competitionSlug": "d-juniorinnen-landesliga-staffel-1-hinrunde",
       "fussballTeamId": "02M9GHQ7K4000000VS5489B1VV4JLPLE",
+      "leagueLabel": "Landesliga",
       "nameToKey": {
         "VfB Einheit zu Pankow": "vfb-einheit-zu-pankow-1893",
         "BSC Rehberge": "bsc-rehberge-1945",
@@ -51,6 +67,7 @@
       "switchLabel": "D II",
       "competitionSlug": "d-juniorinnen-bl-1-hinrunde",
       "fussballTeamId": "031A75T708000000VS5489BRVVNAT1LG",
+      "leagueLabel": "Bezirksliga",
       "nameToKey": {
         "Berolina Mitte II": "sv-bw-berolina-mitte-49",
         "Borussia Pankow II": "borussia-pankow-1960"

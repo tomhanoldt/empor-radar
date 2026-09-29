@@ -99,7 +99,7 @@ export class FupaAdapter implements StructureAdapter {
     let p = this.cache.get(slug);
     if (!p) {
       const url = this.cfg.apiBase + this.cfg.matchesPath.replace("{slug}", slug);
-      p = getJson<FupaMatch[]>(url, this.cfg.userAgent);
+      p = getJson<FupaMatch[]>(url, this.cfg.browserUserAgent);
       this.cache.set(slug, p);
     }
     return p;
@@ -140,7 +140,7 @@ export class FupaAdapter implements StructureAdapter {
     try {
       const d = await getJson<FupaMeta>(
         `${this.cfg.apiBase}/competitions/${slug}/seasons/current`,
-        this.cfg.userAgent,
+        this.cfg.browserUserAgent,
       );
       return { name: (d.name ?? "").trim(), region: (d.district?.region?.name ?? "").trim() };
     } catch {
@@ -150,7 +150,7 @@ export class FupaAdapter implements StructureAdapter {
 
   private async fetchVenue(matchId: string): Promise<KeyedVenue | null> {
     const url = this.cfg.apiBase + this.cfg.matchPath.replace("{id}", matchId);
-    const d = await getJson<{ venue?: FupaVenue }>(url, this.cfg.userAgent);
+    const d = await getJson<{ venue?: FupaVenue }>(url, this.cfg.browserUserAgent);
     const v = d.venue;
     if (!v || v.lat == null || v.long == null) return null;
     const name = cleanVenueName(v.name);
@@ -180,7 +180,7 @@ export class FupaAdapter implements StructureAdapter {
   async fetchLogoBytes(logoBase: string): Promise<Uint8Array | null> {
     if (!logoBase) return null;
     try {
-      return await getBytes(`${logoBase}/${this.cfg.logoSize}.png`, this.cfg.userAgent);
+      return await getBytes(`${logoBase}/${this.cfg.logoSize}.png`, this.cfg.browserUserAgent);
     } catch {
       return null;
     }

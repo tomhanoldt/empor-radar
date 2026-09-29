@@ -32,7 +32,7 @@ export interface ScraperConfig {
   logoSize: string;
   logoDir: string;          // club-crest store (one PNG per clubSlug, deduplicated)
   templateFile: string;
-  userAgent: string;
+  browserUserAgent: string; // browser-like UA for all fussball.de/fupa requests
   requestDelaySeconds: number;
   emporKey: string;
   emporClubSlug: string;
