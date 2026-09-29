@@ -1,6 +1,7 @@
 // Address -> coordinates via OpenStreetMap Nominatim (open, free). Runs at SCRAPE time; the
 // coordinates are embedded into the artifact (the shipped artifact never fetches).
-// Nominatim policy: at most 1 request/s, an identifying User-Agent, cache results.
+// Nominatim policy: at most 1 request/s, cache results. We send the configured (browser-like)
+// User-Agent, the same one used for the fussball.de/fupa requests.
 
 import { getJson, sleep } from "./http.ts";
 

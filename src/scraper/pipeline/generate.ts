@@ -22,7 +22,6 @@ import { spielUrl } from "../adapters/fussball.ts";
 import { Geocoder } from "../io/geocode.ts";
 
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-const GEOCODER_UA = "empor-d2-radar-scraper/1.0";
 
 /** Derive kicker + leagueLabel from the fupa metadata (otherwise a config override). */
 export function deriveLabels(meta: CompetitionMeta | null): { leagueLabel?: string; kicker?: string } {
@@ -248,7 +247,7 @@ export async function generateLeague(
 
   // Per-match venue: fussball.de (name+address) + coordinates via geocoding. Falls back to the
   // fupa home stadium if fussball has no location or geocoding comes back empty.
-  const geo = new Geocoder(GEOCODER_UA, cfg.requestDelaySeconds);
+  const geo = new Geocoder(cfg.userAgent, cfg.requestDelaySeconds);
   const matchVenueSlug = async (g: KeyedGame, homeKey: TeamKey): Promise<string | null> => {
     if (!g.venue || !g.venue.address) return venueKeyFor(homeKey);
     // Address-based slug, "str."/"straße" normalized so the same pitch doesn't land twice.

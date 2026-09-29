@@ -9,7 +9,7 @@
   "logoSize": "64x64",
   "logoDir": "public/logos",
   "templateFile": "template.html",
-  "userAgent": "empor-d2-radar/1.0 (privater Vereins-Spielplan; Kontakt via GitHub)",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
   "requestDelaySeconds": 0.4,
   "emporKey": "empor",
   "emporClubSlug": "sv-empor-berlin",
