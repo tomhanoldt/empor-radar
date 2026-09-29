@@ -27,7 +27,6 @@ export interface LeagueConfig {
 export interface ScraperConfig {
   apiBase: string;
   matchesPath: string;      // "/competitions/{slug}/seasons/current/matches"
-  matchPath: string;        // "/matches/{id}"
   fussballMatchplan: string;
   logoSize: string;
   logoDir: string;          // club-crest store (one PNG per clubSlug, deduplicated)
@@ -135,19 +134,13 @@ export interface CompetitionMeta {
   region: string;            // e.g. "Berlin"
 }
 
-/** Venue including its slug (key in the venues dict). */
-export type KeyedVenue = Venue & { slug: string };
-
-/** Source for structure/results/venues/logos/meta - today: fupa. */
+/** Source for team identity + crests, plus a results/fixtures fallback - today: fupa.
+ *  (Labels come from fussball.de's matchplan header, venues from its per-match detail pages.) */
 export interface StructureAdapter {
-  /** All games (played + scheduled) of a competition. */
+  /** All games (played + scheduled) of a competition - only a fallback for results[]/fixtures[]. */
   fetchGames(slug: string): Promise<RawGame[]>;
-  /** Teams (name/short/logo/link) of a competition. */
+  /** Teams (name/short/logo/link) of a competition - the source of truth for team identity. */
   fetchTeams(slug: string): Promise<RawTeam[]>;
-  /** Competition metadata (for derived text). */
-  fetchMeta(slug: string): Promise<CompetitionMeta | null>;
-  /** Home venue per team (coordinates from the match detail). */
-  fetchVenueMap(slug: string): Promise<Map<TeamKey, KeyedVenue>>;
   /** Club crest as raw PNG bytes (for the logo store). null on error/missing path. */
   fetchLogoBytes(logoBase: string): Promise<Uint8Array | null>;
 }
@@ -191,8 +184,8 @@ export interface OfficialStanding { rank: number; name: string; points: number; 
 /** Source for the complete, current Empor schedule - today: fussball.de.
  *  Implementations: matchplan widget (+font decode) | Playwright | api-fussball.de. */
 export interface ScheduleAdapter {
-  /** Empor's games (dates + font-decoded results + venue) for a league. */
-  fetchSchedule(teamId: string, leagueLabel: string): Promise<RawScheduleGame[]>;
+  /** Empor's games (dates + font-decoded results + venue) + the full league header (for the kicker). */
+  fetchSchedule(teamId: string, leagueLabel: string): Promise<{ games: RawScheduleGame[]; league: string }>;
   /** ALL league games (played + scheduled) via the team ids linked in the seed matchplan. */
   fetchLeagueGames?(seedTeamId: string, leagueLabel: string): Promise<RawLeagueGame[]>;
   /** The league's fussball.de team pages (name -> URL) from the seed matchplan. */

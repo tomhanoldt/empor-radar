@@ -1,9 +1,8 @@
 {
-  "_comment": "Configuration of the scraper. Sources: fussball.de (schedule/results/venues/table) + fupa.net (structure/crests/meta).",
+  "_comment": "Configuration of the scraper. Sources: fussball.de (schedule/results/venues/labels/table) + fupa.net (team identity/crests + a results fallback).",
   "_global_comment": "Shared across all leagues.",
   "apiBase": "https://api.fupa.net/v1",
   "matchesPath": "/competitions/{slug}/seasons/current/matches",
-  "matchPath": "/matches/{id}",
   "fussballMatchplan": "https://www.fussball.de/ajax.team.matchplan/-/team-id/{id}/max/100/offset/0/datum-von/{von}/datum-bis/{bis}",
   "logoSize": "64x64",
   "logoDir": "public/logos",

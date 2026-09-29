@@ -32,8 +32,9 @@ export interface ParsedRow {
   spielId: string;
 }
 
-/** Pure: all league games of a matchplan widget (no team filter). Font name from data-obfuscation. */
-export function parseMatchplanGames(html: string, leagueLabel: string): { font: string; games: MatchplanGame[] } {
+/** Pure: all league games of a matchplan widget (no team filter). Font name from data-obfuscation.
+ *  `leagueName` is the full matched header (e.g. "D-Juniorinnen Bezirksliga St. 1"), for the kicker. */
+export function parseMatchplanGames(html: string, leagueLabel: string): { font: string; games: MatchplanGame[]; leagueName: string } {
   const font = html.match(/data-obfuscation="([^"]+)"/)?.[1] ?? "";
   const trs = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => m[1] ?? "");
   const headRe = /[A-Za-zä]+, (\d{2})\.(\d{2})\.(\d{4}) - (\d{2}:\d{2}) Uhr \| ([^<]+?)</;
@@ -41,6 +42,7 @@ export function parseMatchplanGames(html: string, leagueLabel: string): { font: 
 
   let head: { date: string; time: string; league: string } | null = null;
   const games: MatchplanGame[] = [];
+  let leagueName = "";
 
   for (const tr of trs) {
     const h = tr.match(headRe);
@@ -52,16 +54,17 @@ export function parseMatchplanGames(html: string, leagueLabel: string): { font: 
     if (names.length < 2 || !head) continue;
     if (!head.league.toLowerCase().includes(label)) continue;
 
+    if (!leagueName) leagueName = head.league;
     const scoreCell = (tr.match(/<td class="column-score">([\s\S]*?)<\/td>/)?.[1] ?? "").replace(/<[^>]+>/g, "");
     const spielId = tr.match(/\/-\/spiel\/([0-9A-Z]+)/)?.[1] ?? "";
     games.push({ date: head.date, time: head.time, homeName: names[0]!, awayName: names[1]!, scoreCell, spielId });
   }
-  return { font, games };
+  return { font, games, leagueName };
 }
 
 /** Pure: Empor rows (opponent view) from the matchplan - builds on parseMatchplanGames. */
-export function parseMatchplan(html: string, leagueLabel: string): { font: string; rows: ParsedRow[] } {
-  const { font, games } = parseMatchplanGames(html, leagueLabel);
+export function parseMatchplan(html: string, leagueLabel: string): { font: string; rows: ParsedRow[]; leagueName: string } {
+  const { font, games, leagueName } = parseMatchplanGames(html, leagueLabel);
   const rows: ParsedRow[] = [];
   for (const g of games) {
     const empHome = norm(g.homeName).includes("empor");
@@ -75,7 +78,7 @@ export function parseMatchplan(html: string, leagueLabel: string): { font: strin
       spielId: g.spielId,
     });
   }
-  return { font, rows };
+  return { font, rows, leagueName };
 }
 
 /** Pure: all team ids linked in the matchplan (unique) - the league's opponent teams. */
@@ -210,7 +213,8 @@ export class FussballAdapter implements ScheduleAdapter {
     }
   }
 
-  private async fetchVenue(spielId: string): Promise<MatchVenue | null> {
+  /** The DFB-official venue of a single game (match detail page). null on error/missing location. */
+  async fetchVenue(spielId: string): Promise<MatchVenue | null> {
     if (!spielId) return null;
     try {
       return parseLocation(await getText(spielUrl(spielId), this.cfg.browserUserAgent));
@@ -219,9 +223,9 @@ export class FussballAdapter implements ScheduleAdapter {
     }
   }
 
-  async fetchSchedule(teamId: string, leagueLabel: string): Promise<RawScheduleGame[]> {
+  async fetchSchedule(teamId: string, leagueLabel: string): Promise<{ games: RawScheduleGame[]; league: string }> {
     const html = await this.matchplanHtml(teamId);
-    const { font, rows } = parseMatchplan(html, leagueLabel);
+    const { font, rows, leagueName } = parseMatchplan(html, leagueLabel);
     const out: RawScheduleGame[] = [];
     for (const r of rows) {
       const decoded = await this.dec.decode(font, r.scoreCell);
@@ -237,7 +241,7 @@ export class FussballAdapter implements ScheduleAdapter {
         venue,
       });
     }
-    return out;
+    return { games: out, league: leagueName };
   }
 
   /**

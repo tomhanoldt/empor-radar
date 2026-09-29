@@ -1,4 +1,5 @@
-// Composition: fupa (structure/venues/logos/meta) + fussball.de (schedule + fresh scores)
+// Composition: fupa (team identity + crests, plus a results/fixtures fallback) + fussball.de
+// (schedule, fresh scores, per-match venues, league labels, official table)
 // -> a finished LeagueData per league (element in AUTO:leagues).
 
 import type {
@@ -20,6 +21,7 @@ import type { FupaAdapter } from "../adapters/fupa.ts";
 import type { FussballAdapter } from "../adapters/fussball.ts";
 import { spielUrl } from "../adapters/fussball.ts";
 import { Geocoder } from "../io/geocode.ts";
+import { sleep } from "../io/http.ts";
 
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -176,17 +178,13 @@ export async function generateLeague(
   const empor = cfg.emporKey;
   const today = new Date().toISOString().slice(0, 10);
 
-  const [rawTeams, fupaGames, meta] = await Promise.all([
-    fupa.fetchTeams(slug),
-    fupa.fetchGames(slug),
-    fupa.fetchMeta(slug),
-  ]);
+  // fupa: only team identity (keys/names/logoBase) + results/fixtures fallback. Labels come from
+  // fussball.de (matchplan header, see below); no fupa.fetchMeta anymore.
+  const [rawTeams, fupaGames] = await Promise.all([fupa.fetchTeams(slug), fupa.fetchGames(slug)]);
 
-  const derived = deriveLabels(meta);
-  const leagueLabel = lg.leagueLabel ?? derived.leagueLabel;
-  const kicker = lg.kicker ?? derived.kicker ?? "";
+  const leagueLabel = lg.leagueLabel; // filter for the matchplan; required in the config
   const title = lg.title ?? `SV Empor Berlin ${lg.switchLabel}`;
-  if (!leagueLabel) throw new Error(`${lg.key}: leagueLabel not derivable (fupa name=${meta?.name})`);
+  if (!leagueLabel) throw new Error(`${lg.key}: leagueLabel missing in config`);
 
   // Teams: colors from the palette; our club is special.
   const palette = lg.palette ?? cfg.palette;
@@ -196,25 +194,25 @@ export async function generateLeague(
     if (t.key === empor) teams[t.key] = { name: "SV Empor Berlin", short: t.short, color: "#1b4fd8", us: true };
     else teams[t.key] = { name: t.name, short: t.short, color: palette[ci++ % palette.length] ?? "#666" };
   }
-  const teamKeys = Object.keys(teams);
   const nameOf = new Map(Object.entries(teams).map(([k, t]) => [k, t.name] as const));
 
-  // Venues (fupa). venueKeyFor adds the venue to the venues dict and returns the slug.
-  const vmap = await fupa.fetchVenueMap(slug);
+  // Venues come entirely from fussball.de now (per-match detail pages), geocoded on demand -
+  // no fupa home-stadium map anymore. venueSlugFor turns a match venue into a slug and fills the
+  // venues dict (once per pitch, so a shared pitch doesn't get geocoded twice).
   const venues: Record<string, Venue> = {};
-  const venueKeyFor = (teamKey: TeamKey): string | null => {
-    const v = vmap.get(teamKey);
-    if (!v) return null;
-    venues[v.slug] = { name: cfg.venueNames[v.name] ?? v.name, address: v.address, lat: v.lat, lng: v.lng };
-    return v.slug;
+  const geo = new Geocoder(cfg.browserUserAgent, cfg.requestDelaySeconds);
+  const venueSlugFor = async (mv: MatchVenue | null): Promise<string | null> => {
+    if (!mv?.address) return null;
+    // Address-based slug, "str."/"straße" normalized so the same pitch doesn't land twice.
+    const canon = mv.address.replace(/stra(ße|sse)|str\.?/gi, "strasse");
+    const slug = `fb-${norm(canon).slice(0, 48)}`;
+    if (!venues[slug]) {
+      const c = await geo.geocode(mv.address);
+      if (!c) return null; // no coordinates at all -> no venue (rare)
+      venues[slug] = { name: cfg.venueNames[mv.name] ?? mv.name, address: mv.address, lat: c.lat, lng: c.lng };
+    }
+    return slug;
   };
-
-  // Home venue per team (for the team popover) - also fills the venues dict.
-  const teamVenues: Record<TeamKey, string> = {};
-  for (const k of teamKeys) {
-    const s = venueKeyFor(k);
-    if (s) teamVenues[k] = s;
-  }
 
   // Links (fupa). Do NOT fetch logos here: they come from the club store (public/logos, one PNG
   // per clubSlug), populated by the `make import-logos` task, and are embedded in main.ts as a
@@ -234,7 +232,9 @@ export async function generateLeague(
   }
 
   // Empor schedule from fussball.de (fresh scores) -> key mapping, then dedup per leg (|H/|A).
-  const schedule = await fussball.fetchSchedule(lg.fussballTeamId, leagueLabel);
+  // The matchplan header also yields the kicker (label + Staffel), replacing fupa's competition meta.
+  const { games: schedule, league: leagueName } = await fussball.fetchSchedule(lg.fussballTeamId, leagueLabel);
+  const kicker = lg.kicker ?? deriveLabels({ name: leagueName, region: "" }).kicker ?? `D-Juniorinnen · ${leagueLabel}`;
   const keyed: KeyedGame[] = [];
   for (const s of schedule) {
     const key = matchKeyByName(s.oppName, lg.nameToKey ?? {}, nameOf);
@@ -245,29 +245,13 @@ export async function generateLeague(
     keyed.push({ date: s.date, time: s.time, oppKey: key, empHome: s.empHome, score: s.score, venue: s.venue, spielId: s.spielId });
   }
 
-  // Per-match venue: fussball.de (name+address) + coordinates via geocoding. Falls back to the
-  // fupa home stadium if fussball has no location or geocoding comes back empty.
-  const geo = new Geocoder(cfg.browserUserAgent, cfg.requestDelaySeconds);
-  const matchVenueSlug = async (g: KeyedGame, homeKey: TeamKey): Promise<string | null> => {
-    if (!g.venue || !g.venue.address) return venueKeyFor(homeKey);
-    // Address-based slug, "str."/"straße" normalized so the same pitch doesn't land twice.
-    const canon = g.venue.address.replace(/stra(ße|sse)|str\.?/gi, "strasse");
-    const slug = `fb-${norm(canon).slice(0, 48)}`;
-    if (!venues[slug]) {
-      const geoc = await geo.geocode(g.venue.address);
-      const fupaHome = vmap.get(homeKey);
-      const c = geoc ?? (fupaHome ? { lat: fupaHome.lat, lng: fupaHome.lng } : null);
-      if (!c) return venueKeyFor(homeKey); // no coordinates at all -> old logic
-      venues[slug] = { name: cfg.venueNames[g.venue.name] ?? g.venue.name, address: g.venue.address, lat: c.lat, lng: c.lng };
-    }
-    return slug;
-  };
-
+  // Per-match venue: fussball.de (name+address) + coordinates via geocoding. No venue if fussball
+  // has no location or geocoding comes back empty (rare) - matches[].venue may be null.
   const matches: Match[] = [];
   for (const g of dedupLegs(keyed)) {
     const home = g.empHome ? empor : g.oppKey;
     const away = g.empHome ? g.oppKey : empor;
-    const venue = await matchVenueSlug(g, home);
+    const venue = await venueSlugFor(g.venue);
     matches.push({ date: g.date, time: g.time, home, away, venue, score: g.score, st: null, url: g.spielId ? spielUrl(g.spielId) : "" });
   }
   matches.sort((a, b) => a.date.localeCompare(b.date));
@@ -277,6 +261,29 @@ export async function generateLeague(
   // fussball.de matchplans reach season-end, so more lead time than fupa's short PRE list.
   // The table is NOT built here anymore - the client computes it from results[]+matches[].
   const leagueGames = fussball.fetchLeagueGames ? await fussball.fetchLeagueGames(lg.fussballTeamId, leagueLabel) : [];
+
+  // Home venue per team (for the team popover), now from fussball.de instead of the fupa map:
+  // Empor's own games already give Empor's ground + every opponent Empor plays AWAY at (that game
+  // is at the opponent's home). For the rest (Empor plays them at home) we fetch one of their own
+  // home league games' detail page. One extra fetch per still-missing team, not per team.
+  const homeVenueOf = new Map<TeamKey, MatchVenue>();
+  for (const g of keyed) {
+    const hk = g.empHome ? empor : g.oppKey;
+    if (g.venue?.address && !homeVenueOf.has(hk)) homeVenueOf.set(hk, g.venue);
+  }
+  for (const g of leagueGames) {
+    const hk = matchKeyByName(g.homeName, lg.nameToKey ?? {}, nameOf);
+    if (!hk || homeVenueOf.has(hk) || !g.spielId) continue;
+    const mv = await fussball.fetchVenue(g.spielId);
+    await sleep(cfg.requestDelaySeconds);
+    if (mv?.address) homeVenueOf.set(hk, mv);
+  }
+  const teamVenues: Record<TeamKey, string> = {};
+  for (const [k, mv] of homeVenueOf) {
+    const s = await venueSlugFor(mv); // reuses the slug/coords already geocoded for Empor's games
+    if (s) teamVenues[k] = s;
+  }
+
   const { results, fixtures } = splitLeagueGames(leagueGames, {
     nameToKey: lg.nameToKey ?? {},
     nameOf,

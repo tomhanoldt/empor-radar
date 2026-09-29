@@ -5,7 +5,6 @@ import type { ScraperConfig } from "./types.ts";
 const valid = (): ScraperConfig => ({
   apiBase: "https://api.example",
   matchesPath: "/c/{slug}/matches",
-  matchPath: "/m/{id}",
   fussballMatchplan: "https://fb/{id}/{von}/{bis}",
   logoSize: "3",
   logoDir: "public/logos",

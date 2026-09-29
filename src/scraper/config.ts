@@ -3,7 +3,6 @@ import type { ScraperConfig, LeagueConfig, ModelConfig } from "./types.ts";
 const REQUIRED_STRINGS: (keyof ScraperConfig)[] = [
   "apiBase",
   "matchesPath",
-  "matchPath",
   "fussballMatchplan",
   "logoSize",
   "logoDir",

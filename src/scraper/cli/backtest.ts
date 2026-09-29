@@ -4,10 +4,12 @@
 // compared automatically. Usage:
 //   make backtest            (all models)
 //   make backtest ARGS=...   -> backtest.ts <configPath> <modelKey,modelKey,...>
-// Uses the dated fupa games (full history of all teams).
+// Uses the dated fussball.de league games (full history of all teams); fupa only for team identity.
 
 import { loadConfig } from "../config.ts";
 import { FupaAdapter } from "../adapters/fupa.ts";
+import { FussballAdapter } from "../adapters/fussball.ts";
+import { matchKeyByName } from "../pipeline/generate.ts";
 import { MODELS, modelByKey, SHIPPED_MODEL_KEY, buildTable } from "../models/index.ts";
 import type { FitContext, PredictionModel } from "../models/index.ts";
 import { outcome, rps, brier, logloss } from "../models/metrics.ts";
@@ -43,16 +45,28 @@ async function backtestLeague(
   cfg: ScraperConfig,
   lg: LeagueConfig,
   fupa: FupaAdapter,
+  fussball: FussballAdapter,
   models: PredictionModel[],
 ): Promise<Map<string, Pred[]>> {
   const today = new Date().toISOString().slice(0, 10);
-  const [teams, games] = await Promise.all([fupa.fetchTeams(lg.competitionSlug), fupa.fetchGames(lg.competitionSlug)]);
+  const leagueLabel = lg.leagueLabel;
+  if (!leagueLabel) throw new Error(`${lg.key}: leagueLabel missing in config`);
+  // fupa: team identity only (keys + names, for the name -> key mapping); games come from fussball.de.
+  const teams = await fupa.fetchTeams(lg.competitionSlug);
   const teamKeys: TeamKey[] = teams.map((t) => t.key);
+  const nameOf = new Map(teams.map((t) => [t.key, t.name] as const));
 
-  const played: DatedGame[] = games
-    .filter((g) => g.played && g.homeGoals != null && g.awayGoals != null && (!g.date || g.date <= today))
-    .map((g) => ({ date: g.date, home: g.home, away: g.away, hg: g.homeGoals as number, ag: g.awayGoals as number }))
-    .sort((a, b) => a.date.localeCompare(b.date));
+  const raw = await fussball.fetchLeagueGames(lg.fussballTeamId, leagueLabel);
+  const played: DatedGame[] = [];
+  for (const g of raw) {
+    if (!g.score) continue;                         // not played yet
+    if (g.date && g.date > today) continue;         // played but dated in the future -> implausible
+    const home = matchKeyByName(g.homeName, lg.nameToKey ?? {}, nameOf);
+    const away = matchKeyByName(g.awayName, lg.nameToKey ?? {}, nameOf);
+    if (!home || !away) continue;                   // unmappable name -> skip
+    played.push({ date: g.date, home, away, hg: g.score[0], ag: g.score[1] });
+  }
+  played.sort((a, b) => a.date.localeCompare(b.date));
 
   console.log(`\n=== ${lg.key.toUpperCase()}: ${played.length} played games, ${teamKeys.length} teams ===`);
   const out = new Map<string, Pred[]>(models.map((m) => [m.key, []]));
@@ -89,10 +103,11 @@ const models: PredictionModel[] = keys.length
   : MODELS;
 
 const fupa = new FupaAdapter(cfg);
+const fussball = new FussballAdapter(cfg);
 const total = new Map<string, Pred[]>(models.map((m) => [m.key, []]));
 for (const lg of cfg.leagues) {
   try {
-    const res = await backtestLeague(cfg, lg, fupa, models);
+    const res = await backtestLeague(cfg, lg, fupa, fussball, models);
     for (const m of models) total.get(m.key)!.push(...res.get(m.key)!);
   } catch (e) {
     console.error(`  ! ${lg.key} failed: ${(e as Error).message}`);

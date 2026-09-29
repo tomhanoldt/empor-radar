@@ -1,16 +1,15 @@
-// fupa adapter: structure (teams), results/fixtures, venues, logos, metadata.
-// Source: the public fupa.net API (clean JSON, goals NOT font-obfuscated).
+// fupa adapter: team identity (names/short/crests/links) + a results/fixtures fallback.
+// Source: the public fupa.net API (clean JSON, goals NOT font-obfuscated). Labels and venues no
+// longer come from here - they are read from fussball.de (matchplan header + per-match details).
 
 import type {
   StructureAdapter,
   RawGame,
   RawTeam,
-  CompetitionMeta,
-  KeyedVenue,
   ScraperConfig,
   TeamKey,
 } from "../types.ts";
-import { getJson, getBytes, sleep } from "../io/http.ts";
+import { getJson, getBytes } from "../io/http.ts";
 
 interface FupaSide {
   clubSlug?: string;
@@ -27,36 +26,12 @@ interface FupaMatch {
   awayGoal?: number | null;
   kickoff?: string; // ISO
 }
-interface FupaMeta {
-  name?: string;
-  district?: { region?: { name?: string } };
-}
-interface FupaVenue {
-  slug?: string;
-  name?: string;
-  street?: string;
-  postcode?: string;
-  city?: string;
-  lat?: number | string;
-  long?: number | string;
-}
-
 // -------------------------------------------------- pure helpers (testable) -------
 
 /** fupa club slug -> internal key; our club -> emporKey. */
 export function resolveTeamKey(clubSlug: string | undefined, emporClubSlug: string, emporKey: string): TeamKey {
   const slug = clubSlug ?? "";
   return slug === emporClubSlug ? emporKey : slug;
-}
-
-/** Clean a fupa venue name (quotes, multiple/edge whitespace); fallback "Sportplatz". */
-export function cleanVenueName(raw: string | undefined): string {
-  return (raw ?? "").trim().replace(/^"+|"+$/g, "").trim().replace(/\s+/g, " ") || "Sportplatz";
-}
-
-/** Join an address from street/postcode/city (dropping empty parts). */
-export function joinAddress(parts: { street?: string; postcode?: string; city?: string }): string {
-  return [parts.street, parts.postcode, parts.city].filter(Boolean).join(" ").trim();
 }
 
 /**
@@ -134,46 +109,6 @@ export class FupaAdapter implements StructureAdapter {
       }
     }
     return [...seen.values()];
-  }
-
-  async fetchMeta(slug: string): Promise<CompetitionMeta | null> {
-    try {
-      const d = await getJson<FupaMeta>(
-        `${this.cfg.apiBase}/competitions/${slug}/seasons/current`,
-        this.cfg.browserUserAgent,
-      );
-      return { name: (d.name ?? "").trim(), region: (d.district?.region?.name ?? "").trim() };
-    } catch {
-      return null;
-    }
-  }
-
-  private async fetchVenue(matchId: string): Promise<KeyedVenue | null> {
-    const url = this.cfg.apiBase + this.cfg.matchPath.replace("{id}", matchId);
-    const d = await getJson<{ venue?: FupaVenue }>(url, this.cfg.browserUserAgent);
-    const v = d.venue;
-    if (!v || v.lat == null || v.long == null) return null;
-    const name = cleanVenueName(v.name);
-    return { slug: v.slug ?? name, name, address: joinAddress(v), lat: Number(v.lat), lng: Number(v.long) };
-  }
-
-  /** One home venue per team (keeps looking until coordinates are found). */
-  async fetchVenueMap(slug: string): Promise<Map<TeamKey, KeyedVenue>> {
-    const ms = await this.matches(slug);
-    const out = new Map<TeamKey, KeyedVenue>();
-    for (const m of ms) {
-      const hk = this.keyOf(m.homeTeam);
-      if (!hk || out.has(hk) || !m.id) continue;
-      let v: KeyedVenue | null = null;
-      try {
-        v = await this.fetchVenue(m.id);
-      } catch {
-        v = null;
-      }
-      await sleep(this.cfg.requestDelaySeconds);
-      if (v) out.set(hk, v);
-    }
-    return out;
   }
 
   /** Club crest as raw PNG bytes (fupa image). null on error/missing path. */
