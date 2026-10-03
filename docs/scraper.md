@@ -51,7 +51,12 @@ key map. Global config keys: `apiBase`, `matchesPath`, `fussballMatchplan`, `log
 
 ### Manual games & tournaments (`leagues[].manualGames`)
 
-For things fussball.de does not list (e.g. tournaments), add entries to a league's `manualGames`.
+For things fussball.de does not list (e.g. tournaments), add manual entries. Two scopes:
+
+- **Club-wide** — the top-level `manualGames` (next to `venueNames`): added to **every** league
+  (D I **and** D II). Use this for events both D squads attend (the two tournaments live here).
+- **Per league** — `leagues[].manualGames`: only that team's schedule.
+
 They show in the **schedule** and the **"next game" box** only — never in the table/model/map/
 Ligaspiele (those stay strictly league-only). A `title` makes an entry a **tournament** (no
 home/away, shown by its title); otherwise it is a **game** against `opponent`. The venue (name +

@@ -40,6 +40,25 @@
     "Tesch - Sportplatz": "Tesch-Sportplatz",
     "Stadion Rennbahnstrasse": "Stadion Rennbahnstraße"
   },
+  "_manualGames_comment": "Club-wide hand-entered games/tournaments shown in the schedule + next-game box of EVERY league (D I and D II). A `title` makes it a tournament (no home/away). Per-league entries go in leagues[].manualGames. Fields: date (req), time, opponent|title, home, comp, venue{name,address}, score, url, note.",
+  "manualGames": [
+    {
+      "date": "2026-10-16",
+      "time": "14:30",
+      "title": "Mossepokal 🏆",
+      "comp": "Turnier",
+      "venue": { "name": "Friedrich-Ludwig-Jahn-Sportpark", "address": "Cantianstraße 24, 10437 Berlin" },
+      "note": "gegen versch. Berliner D-Mannschaften · Treffen 14:00, Ende 18:30"
+    },
+    {
+      "date": "2026-10-31",
+      "time": "17:00",
+      "title": "Halloweenturnier 🎃",
+      "comp": "Turnier",
+      "venue": { "name": "SV Askania Coepenick", "address": "An der Wuhlheide 161, 12459 Berlin" },
+      "note": "bei SV Askania Coepenick · Treffen 16:30, Ende 20:00"
+    }
+  ],
   "_leagues_comment": "Fully generated leagues. New team = a new entry with: key, switchLabel, competitionSlug (fupa), fussballTeamId (fussball.de), leagueLabel (matchplan filter). title/kicker overridable here. nameToKey only for opponents the fuzzy matcher misses (the scraper logs which).",
   "leagues": [
     {
@@ -59,25 +78,7 @@
         "B.W. Hohen Neuendorf": "sv-bw-hohen-neuendorf",
         "Borussia Pankow": "borussia-pankow-1960",
         "FSV Hansa 07": "fsv-hansa-07"
-      },
-      "manualGames": [
-        {
-          "date": "2026-10-16",
-          "time": "14:30",
-          "title": "Mossepokal 🏆",
-          "comp": "Turnier",
-          "venue": { "name": "Friedrich-Ludwig-Jahn-Sportpark", "address": "Cantianstraße 24, 10437 Berlin" },
-          "note": "gegen versch. Berliner D-Mannschaften · Treffen 14:00, Ende 18:30"
-        },
-        {
-          "date": "2026-10-31",
-          "time": "17:00",
-          "title": "Halloweenturnier 🎃",
-          "comp": "Turnier",
-          "venue": { "name": "SV Askania Coepenick", "address": "An der Wuhlheide 161, 12459 Berlin" },
-          "note": "bei SV Askania Coepenick · Treffen 16:30, Ende 20:00"
-        }
-      ]
+      }
     },
     {
       "key": "d2",

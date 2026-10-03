@@ -286,7 +286,8 @@ export async function generateLeague(
     if (src.spielId) eg.url = spielUrl(src.spielId);
     extra.push(eg);
   }
-  for (const mg of lg.manualGames ?? []) {
+  // club-wide manual games (cfg.manualGames, added to every league) + this league's own
+  for (const mg of [...(cfg.manualGames ?? []), ...(lg.manualGames ?? [])]) {
     const venue = mg.venue ? await venueSlugFor({ name: mg.venue.name, address: mg.venue.address }) : null;
     const eg: ExtraGame = {
       date: mg.date,

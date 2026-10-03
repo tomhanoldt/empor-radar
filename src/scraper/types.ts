@@ -58,6 +58,7 @@ export interface ScraperConfig {
   modelConfig: ModelConfig;
   palette: string[];
   venueNames: Record<string, string>;
+  manualGames?: ManualGame[]; // club-wide hand-entered games/tournaments (added to EVERY league)
   leagues: LeagueConfig[];
 }
 
