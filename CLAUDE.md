@@ -14,23 +14,27 @@ Published as a Claude artifact: https://claude.ai/artifact/RPGqwngFbJAqTEdjqN5Qv
 - **Docker-first, all TypeScript/Bun — no Python.** One `package.json` for the whole repo (deps via
   the root `bun.lock`); one pinned Bun image. **Never install anything without asking.**
 - Pin images by **tag + digest**.
-- **`src/template.html` is the source** you edit. **Never hand-edit `dist/index.html`** — it is the
-  build output (`dist/` is gitignored).
-- The shipped **prediction runs client-side in vanilla JS** (strict CSP: no external scripts/images).
-  Any heavy math must be computed offline and only its results embedded.
+- **The sources you edit are `src/template.html`** (page shell + generated data block) **and
+  `src/client/app.ts`** (the app logic, real TypeScript). **Never hand-edit `dist/index.html`** — it
+  is the build output (`dist/` is gitignored).
+- The shipped **client is TypeScript that transpiles to vanilla JS** (types stripped, no bundling)
+  and is inlined into the page (strict CSP: no external scripts/images). Any heavy math must be
+  computed offline and only its results embedded.
 - **Do not commit** until explicitly asked. **No `Co-Authored-By` trailer.**
 - Publishing goes to the **same artifact URL** (keeps the team link stable).
 
 ## How it works (the short version)
 
-    fupa + fussball.de ──scrape──▶ src/template.html ──build──▶ dist/index.html ──publish──▶ artifact
+    fupa + fussball.de ──scrape──▶ src/template.html ─┐
+                                   src/client/app.ts ─┴─build──▶ dist/index.html ──publish──▶ artifact
 
 - **Scrape** patches `src/template.html` (leagues + shared crest pool) — runs in Docker, no Claude.
-- **Build** turns it into the self-contained `dist/index.html` (embeds the map; no network).
+- **Build** transpiles `src/client/app.ts` (types stripped) and inlines it, embeds the map, and
+  writes the self-contained `dist/index.html` (no network).
 - **Publish** is the only manual step: upload `dist/index.html` to the same artifact URL.
 
 Everything ships in one file because the artifact runs under a strict CSP (no external
-scripts/images/fetch) — data, crests and the map are embedded, the model is vanilla JS.
+scripts/images/fetch) — data, crests and the map are embedded, the client is inlined vanilla JS.
 
 ## Commands (all containerised — `make help` lists them)
 
@@ -42,8 +46,9 @@ scripts/images/fetch) — data, crests and the map are embedded, the model is va
 
 **Weekly maintenance:** `make update` → `make check` (optionally `make e2e`) → review the diff →
 publish `dist/index.html` to the same artifact URL. Hand-editing is normally unnecessary — usually
-just a new `leagues[]` entry, a `venueNames` fix, or a `nameToKey` for an unmatched opponent (watch
-the log); run `make import-logos` once when a new club appears.
+just a new `leagues[]` entry, a `venueNames` fix, a `nameToKey` for an unmatched opponent (watch the
+log), or a `manualGames` entry for a tournament fussball.de doesn't list; run `make import-logos`
+once when a new club appears.
 
 ## Documentation (`docs/`)
 
@@ -53,18 +58,20 @@ the log); run `make import-logos` once when a new club appears.
   geocoding, the **club-crest store** + `import-logos`, config-driven leagues, data-integrity guards,
   Rückrunde.
 - **[data-model.md](docs/data-model.md)** — the injected league object + shared crest pool, and the
-  `AUTO:leagues` / `AUTO:logos` / `__DISTRICTS__` markers.
-- **[frontend.md](docs/frontend.md)** — `src/template.html`: the four views (Spielplan, Karte,
-  Tabelle, **Ligaspiele**), the client-side standings, the general match detail, the map, the design.
+  `AUTO:leagues` / `AUTO:logos` / `__DISTRICTS__` / `__CLIENT__` markers.
+- **[frontend.md](docs/frontend.md)** — the TypeScript client (`src/client/`), how it is transpiled
+  and inlined, the four views (Spielplan, Karte, Tabelle, **Ligaspiele**), the client-side standings,
+  the general match detail, the map, the design.
 - **[prediction-model.md](docs/prediction-model.md)** — the NegBinom model, the two implementations
   kept in sync by the parity test, the adapters and the backtest.
 - **[TODO.md](docs/TODO.md)** — open work (model research, Rückrunde, static deployment).
 
 ## Layout at a glance
 
-`src/template.html` (editable source) · `src/build.ts` + `src/serve.ts` · `src/scraper/` (scraper —
+`src/template.html` (page shell + data block) · `src/client/` (the TypeScript client — `app.ts`
++ `types.ts` + `globals.d.ts`) · `src/build.ts` + `src/serve.ts` · `src/scraper/` (scraper —
 `cli/` `pipeline/` `adapters/` `io/` `models/`) · `src/e2e/` (Playwright) · `dist/index.html` (build
 output, gitignored) · `public/` (`districts.json`, `logos/` crest store) · `scraper.config.json` ·
-one `package.json` / `bun.lock` / `tsconfig.json` / `biome.json` · `Makefile` / `docker-compose.yml` ·
-`docs/`. Details in
+one `package.json` / `bun.lock` / `tsconfig.json` (+ `tsconfig.client.json`) / `biome.json` ·
+`Makefile` / `docker-compose.yml` · `docs/`. Details in
 [architecture.md](docs/architecture.md).

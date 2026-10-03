@@ -1,0 +1,18 @@
+{
+  // The shipped client (src/client) runs in the browser, not in Bun: DOM libs, no bun-types.
+  // Inherits the strict base. Two refinements are relaxed for the browser code:
+  //  - noUncheckedIndexedAccess: the client leans on dense dictionary access (T[key], V[key],
+  //    rating maps) over keys it derived from the same object;
+  //  - exactOptionalPropertyTypes: the view rows are built by spreading scraped data whose optional
+  //    fields (time/url/venue) are `string | undefined`.
+  // strict null checks, implicit-any, unused locals/params etc. all stay on.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": [],
+    "noUncheckedIndexedAccess": false,
+    "exactOptionalPropertyTypes": false
+  },
+  "include": ["src/client"],
+  "exclude": ["node_modules"]
+}

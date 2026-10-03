@@ -9,21 +9,26 @@ const html = `
 <tr><td><span class="club-name"> SV Empor Berlin </span></td><td><span class="club-name"> FC Concordia </span></td><td class="column-score"><a href="https://www.fussball.de/spiel/x/-/spiel/ABC123DEF456">3:0</a></td></tr>
 <tr><td>Mi, 16.09.2026 - 17:30 Uhr | D-Juniorinnen Bezirksliga St. 1</td></tr>
 <tr><td><span class="club-name"> Pfeffersport </span></td><td><span class="club-name"> SV Empor Berlin </span></td><td class="column-score">-:-</td></tr>
+<tr><td>Sa, 17.10.2026 - 09:00 Uhr | Berlin-Pokal</td></tr>
+<tr><td><span class="club-name"> SV Buchholz </span></td><td><span class="club-name"> SV Empor Berlin </span></td><td class="column-score">-:-</td></tr>
 <tr><td>Sa, 20.09.2026 - 10:00 Uhr | D-Juniorinnen Landesliga St. 2</td></tr>
 <tr><td><span class="club-name"> Foreign A </span></td><td><span class="club-name"> Foreign B </span></td><td class="column-score">1:1</td></tr>
 </table></div>`;
 
 describe("parseMatchplan", () => {
-  const { font, rows } = parseMatchplan(html, "Bezirksliga");
+  const { font, rows, leagueName } = parseMatchplan(html, "Bezirksliga");
 
   test("reads the obfuscation font id", () => {
     expect(font).toBe("FontXYZ");
   });
-  test("keeps only Empor games of the requested league", () => {
-    expect(rows.length).toBe(2); // Concordia (home) + Pfeffersport (away); Landesliga row dropped
+  test("keeps all Empor games (league + non-league), drops non-Empor games", () => {
+    expect(rows.length).toBe(3); // Concordia + Pfeffersport (league) + Buchholz cup; the Foreign-only row dropped
     expect(rows.every((r) => /empor/i.test(r.oppName) === false)).toBe(true);
   });
-  test("first row: Empor at home vs Concordia, dated, with spielId", () => {
+  test("leagueName is the first league row's full header", () => {
+    expect(leagueName).toBe("D-Juniorinnen Bezirksliga St. 1");
+  });
+  test("first row: Empor at home vs Concordia, league, dated, with spielId", () => {
     const r = rows[0]!;
     expect(r.date).toBe("2026-09-12");
     expect(r.time).toBe("11:30");
@@ -31,14 +36,27 @@ describe("parseMatchplan", () => {
     expect(r.oppName).toBe("FC Concordia");
     expect(r.scoreCell).toBe("3:0"); // tags removed
     expect(r.spielId).toBe("ABC123DEF456"); // from the /-/spiel/{id} link
+    expect(r.isLeague).toBe(true);
+    expect(r.comp).toBe("D-Juniorinnen Bezirksliga St. 1");
   });
-  test("second row: Empor away at Pfeffersport", () => {
+  test("second row: Empor away at Pfeffersport (league)", () => {
     const r = rows[1]!;
     expect(r.empHome).toBe(false);
     expect(r.oppName).toBe("Pfeffersport");
+    expect(r.isLeague).toBe(true);
   });
-  test("no games when league label matches nothing", () => {
-    expect(parseMatchplan(html, "Kreisliga").rows.length).toBe(0);
+  test("non-league Empor game (cup) is kept but flagged isLeague=false with its competition", () => {
+    const cup = rows.find((r) => r.oppName === "SV Buchholz")!;
+    expect(cup).toBeDefined();
+    expect(cup.empHome).toBe(false);
+    expect(cup.isLeague).toBe(false);
+    expect(cup.comp).toBe("Berlin-Pokal");
+  });
+  test("label matching nothing: all Empor rows kept but none flagged league", () => {
+    const r = parseMatchplan(html, "Kreisliga");
+    expect(r.rows.length).toBe(3);
+    expect(r.rows.every((x) => x.isLeague === false)).toBe(true);
+    expect(r.leagueName).toBe("");
   });
 });
 
@@ -49,14 +67,16 @@ describe("parseMatchplanGames", () => {
 <tr><td>Sa, 20.09.2026 - 10:00 Uhr | D-Juniorinnen Landesliga St. 2</td></tr>
 <tr><td><span class="club-name"> Other </span></td><td><span class="club-name"> Team </span></td><td class="column-score">1:1</td></tr>
 </div>`;
-  test("keeps all league games (no Empor filter), drops other leagues", () => {
-    const { font, games } = parseMatchplanGames(h, "Bezirksliga");
+  test("returns ALL games tagged with their competition (no league filter)", () => {
+    const { font, games } = parseMatchplanGames(h);
     expect(font).toBe("F");
-    expect(games.length).toBe(1);
+    expect(games.length).toBe(2);
     expect(games[0]!.homeName).toBe("Team A");
     expect(games[0]!.awayName).toBe("Team B");
     expect(games[0]!.spielId).toBe("G1");
     expect(games[0]!.scoreCell).toBe("2:1");
+    expect(games[0]!.comp).toBe("D-Juniorinnen Bezirksliga St. 1");
+    expect(games[1]!.comp).toBe("D-Juniorinnen Landesliga St. 2");
   });
 });
 

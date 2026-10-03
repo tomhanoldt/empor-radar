@@ -10,9 +10,11 @@ import type {
   ResultGame,
   Fixture,
   Match,
+  ExtraGame,
   Venue,
   MatchVenue,
   RawLeagueGame,
+  RawScheduleGame,
   OfficialStanding,
   TeamKey,
   CompetitionMeta,
@@ -24,6 +26,15 @@ import { Geocoder } from "../io/geocode.ts";
 import { sleep } from "../io/http.ts";
 
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** Shorten a fussball.de competition header to a compact tag for the schedule ("Pokal"/"Freundschaft"). */
+export function shortComp(raw: string): string {
+  const s = raw.toLowerCase();
+  if (s.includes("freundschaft")) return "Freundschaft";
+  if (s.includes("pokal")) return "Pokal";
+  if (s.includes("turnier")) return "Turnier";
+  return raw.trim();
+}
 
 /** Derive kicker + leagueLabel from the fupa metadata (otherwise a config override). */
 export function deriveLabels(meta: CompetitionMeta | null): { leagueLabel?: string; kicker?: string } {
@@ -235,8 +246,12 @@ export async function generateLeague(
   // The matchplan header also yields the kicker (label + Staffel), replacing fupa's competition meta.
   const { games: schedule, league: leagueName } = await fussball.fetchSchedule(lg.fussballTeamId, leagueLabel);
   const kicker = lg.kicker ?? deriveLabels({ name: leagueName, region: "" }).kicker ?? `D-Juniorinnen · ${leagueLabel}`;
+  // League games -> keyed (opponent must map to a league team). Non-league games (cup/friendly) ->
+  // scrapedExtra: shown in the schedule only, so the opponent stays a raw name (no key needed).
   const keyed: KeyedGame[] = [];
+  const scrapedExtra: RawScheduleGame[] = [];
   for (const s of schedule) {
+    if (!s.isLeague) { scrapedExtra.push(s); continue; }
     const key = matchKeyByName(s.oppName, lg.nameToKey ?? {}, nameOf);
     if (!key) {
       console.warn(`  ! ${lg.key}: opponent not matched: ${s.oppName}`);
@@ -255,6 +270,38 @@ export async function generateLeague(
     matches.push({ date: g.date, time: g.time, home, away, venue, score: g.score, st: null, url: g.spielId ? spielUrl(g.spielId) : "" });
   }
   matches.sort((a, b) => a.date.localeCompare(b.date));
+
+  // Non-league games (schedule + "next game" box only): scraped friendlies/cup, deduped by spielId,
+  // plus the hand-entered manualGames (tournaments and anything fussball.de doesn't list).
+  const extra: ExtraGame[] = [];
+  // dedup scraped non-league games by spielId (reschedules), preferring the one with a result
+  const byId = new Map<string, RawScheduleGame>();
+  scrapedExtra.forEach((s, i) => {
+    const id = s.spielId || `noid-${i}`;
+    const prev = byId.get(id);
+    if (!prev || (s.score && !prev.score)) byId.set(id, s);
+  });
+  for (const src of byId.values()) {
+    const eg: ExtraGame = { date: src.date, time: src.time, comp: shortComp(src.comp), opp: src.oppName, empHome: src.empHome, venue: await venueSlugFor(src.venue), score: src.score };
+    if (src.spielId) eg.url = spielUrl(src.spielId);
+    extra.push(eg);
+  }
+  for (const mg of lg.manualGames ?? []) {
+    const venue = mg.venue ? await venueSlugFor({ name: mg.venue.name, address: mg.venue.address }) : null;
+    const eg: ExtraGame = {
+      date: mg.date,
+      time: mg.time ?? "",
+      comp: mg.comp ?? (mg.title ? "Turnier" : "Freundschaft"),
+      opp: mg.title ?? mg.opponent ?? "",
+      empHome: mg.title ? null : (mg.home ?? true),
+      venue,
+      score: mg.score ?? null,
+    };
+    if (mg.url) eg.url = mg.url;
+    if (mg.note) eg.note = mg.note;
+    extra.push(eg);
+  }
+  extra.sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
 
   // All league games of the other teams (without Empor) fresh from fussball.de: played -> results[]
   // (model + Ligaspiele), scheduled -> fixtures[] (upcoming games in the Ligaspiele browser). The
@@ -339,6 +386,7 @@ export async function generateLeague(
     venues,
     teamVenues,
     matches,
+    extra,
     results,
     fixtures,
     links,

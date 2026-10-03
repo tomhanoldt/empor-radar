@@ -1,6 +1,6 @@
-// Test helper: extracts functions from the shipped template.html (via brace matching,
-// format-independent) and builds a runnable frontend model from them. This lets us test the
-// vanilla JS in the artifact directly against the TS implementation (parity + behaviour).
+// Test helper: extracts functions from the shipped client (src/client/app.ts, type-stripped to JS
+// via brace matching, format-independent) and builds a runnable frontend model from them. This lets
+// us test the exact code that ships in the artifact against the TS implementation (parity + behaviour).
 
 import { buildTable } from "./models/ratings.ts";
 import type { PlayedGame } from "./models/types.ts";
@@ -23,9 +23,12 @@ export function extractFn(src: string, name: string): string {
   throw new Error(`unbalanced braces at ${name}()`);
 }
 
-/** Loads the shipped template.html (repo root, relative to the scraper working directory). */
-export function loadTemplate(): Promise<string> {
-  return Bun.file("src/template.html").text();
+/** Loads the shipped client (src/client/app.ts) and strips its types to runnable JS, so the same
+ *  brace-based extraction works against the TypeScript source of truth (repo root, relative to the
+ *  scraper working directory). */
+export async function loadClientJs(): Promise<string> {
+  const ts = await Bun.file("src/client/app.ts").text();
+  return new Bun.Transpiler({ loader: "ts", target: "browser" }).transformSync(ts);
 }
 
 export type Prediction = {

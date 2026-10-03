@@ -1,8 +1,32 @@
-# Frontend (`src/template.html`)
+# Frontend (`src/template.html` + `src/client/`)
 
-One editable file: HTML + CSS + the JS engine + the injected data. It builds to the self-contained
-`dist/index.html`. **Edit this file, never `dist/index.html`.** For the injected data shapes and the
-`AUTO:*` markers, see [data-model.md](data-model.md).
+Two sources build to the self-contained `dist/index.html`:
+
+- **`src/template.html`** — the page shell (HTML + CSS) and the generated data block (the first
+  `<script>`: `GENERATED_LEAGUES`/`SCRAPED_LOGOS`/`DISTRICTS`). It carries a `__CLIENT__` marker in a
+  second, empty `<script>`.
+- **`src/client/`** — the app as **real TypeScript**: `app.ts` (all the logic), `types.ts` (the data
+  shapes it consumes) and `globals.d.ts` (ambient declarations for the data-block globals + the iOS
+  gesture event). `app.ts` imports **types only**, so `build.ts` can strip its types with
+  `Bun.Transpiler` (no bundling, no module/IIFE wrapping) and drop the resulting vanilla JS into the
+  `__CLIENT__` marker. Because there is no wrapper, the inlined code runs in the same global
+  classic-script scope as the data block, and the inline `on*` handlers in generated HTML resolve to
+  its top-level functions (also listed on `window` at the end of `app.ts`) — exactly as a hand-written
+  `<script>` would.
+
+**Edit `src/template.html` and `src/client/`, never `dist/index.html`.** For the injected data shapes
+and the `AUTO:*` / `__CLIENT__` markers, see [data-model.md](data-model.md).
+
+## Type checking
+
+`app.ts` is checked under **`tsconfig.client.json`** (extends the strict base, but with the browser
+`lib` = DOM instead of `bun-types`; `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` are
+relaxed because the client leans on dense dictionary access and rows spread from optional scraped
+fields). `make typecheck` runs both configs. Biome lints it too; a scoped override in `biome.json`
+turns off four **style-only** rules (`useSingleVarDeclarator`, `useTemplate`, `noForEach`,
+`useOptionalChain`) for `src/client/**`, matching the deliberately terse DOM style — every
+correctness/suspicious rule stays on. (A few comments in `app.ts` are still German, carried over from
+the pre-TypeScript source.)
 
 ## Engine basics
 
@@ -27,9 +51,19 @@ window (`lgDone`/`lgLive`) — uses absolute instants (`matchInstant`) or Berlin
 (`berlinNowWall`), so the logic is correct regardless of where the viewer is.
 
 ### Spielplan (schedule)
-Empor's own games (`matches[]`). The next game is highlighted orange (`.mrow.next`) with a live
-countdown badge ("Live" / "Beendet" states). Each row shows the per-match venue; tapping a row
-selects it on the map. Same height as the map on desktop, full height on mobile.
+Empor's league games (`matches[]`) **plus** non-league games + tournaments (`extra[]`: scraped
+cup/friendlies and hand-entered `manualGames` — see [scraper.md](scraper.md)), merged
+chronologically. A **filter** (`#spFilter`, "Alle" / "Nur Liga", per-viewer in `localStorage`) hides
+the non-league rows; it only appears when the league actually has any. League rows show the
+opponent's crest + the opponent-adjusted forecast bar and open the team sheet / match detail; extra
+rows show a neutral monogram badge + a competition chip (`.comp-tag`: Pokal / Freundschaft /
+Turnier), **no forecast**, and open a light detail (`openExtraDetail`). Tournaments (`empHome:null`)
+drop the home/away tag and show their title. The single **next** game across both (`firstUpcoming`)
+is highlighted orange (`.mrow.next`) and drives the **"next game" box** at the top: a league game
+shows the forecast + a "Ligaspiel" chip, a non-league one shows its competition chip (and any `note`)
+with **no** forecast. Both carry the live countdown badge ("Live" / "Beendet" states). Tapping a
+league row selects it on the map (the map stays league-only). Same height as the map on desktop,
+full height on mobile.
 
 ### Karte (map)
 Self-drawn inline **SVG** (district polygons + projected markers) — the CSP blocks external tiles

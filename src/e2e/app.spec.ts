@@ -52,3 +52,28 @@ test("clicking a map marker opens the venue popover with a route link", async ({
   await expect(sheet).toBeVisible();
   await expect(sheet.getByRole("link", { name: /Route in Google Maps/i })).toBeVisible();
 });
+
+test("D1 schedule shows non-league games + tournaments; the Liga filter hides them", async ({ page }) => {
+  await page.getByRole("button", { name: "D I", exact: true }).click(); // D1 has the extras
+  const filter = page.locator("#spFilter");
+  await expect(filter).toBeVisible(); // only shown when the league has non-league games
+  await expect(page.locator("#mlist .mrow.extra").first()).toBeVisible();
+  await expect(page.locator("#mlist .comp-tag", { hasText: "Turnier" }).first()).toBeVisible();
+  // "Nur Liga" hides all non-league rows; league rows stay
+  await filter.getByRole("button", { name: "Nur Liga" }).click();
+  await expect(page.locator("#mlist .mrow.extra")).toHaveCount(0);
+  await expect(page.locator("#mlist .mrow:not(.extra)").first()).toBeVisible();
+  // back to "Alle" brings them back
+  await filter.getByRole("button", { name: "Alle" }).click();
+  await expect(page.locator("#mlist .mrow.extra").first()).toBeVisible();
+});
+
+test("clicking a tournament row opens its detail (Art: Turnier, no forecast)", async ({ page }) => {
+  await page.getByRole("button", { name: "D I", exact: true }).click();
+  const tournament = page.locator("#mlist .mrow.extra", { hasText: "Turnier" }).first();
+  await tournament.click();
+  const sheet = page.locator("#sheet");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByText("Art")).toBeVisible();
+  await expect(sheet.getByText("Gewinnchance")).toHaveCount(0); // non-league: no forecast
+});

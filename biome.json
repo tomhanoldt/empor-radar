@@ -15,5 +15,22 @@
       }
     }
   },
+  "overrides": [
+    {
+      "include": ["src/client/**/*.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useSingleVarDeclarator": "off",
+            "useTemplate": "off"
+          },
+          "complexity": {
+            "noForEach": "off",
+            "useOptionalChain": "off"
+          }
+        }
+      }
+    }
+  ],
   "formatter": { "enabled": false }
 }

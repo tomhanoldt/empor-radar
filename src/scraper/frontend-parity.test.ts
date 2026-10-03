@@ -9,11 +9,11 @@
 import { test, expect, describe } from "bun:test";
 import { modelByKey, SHIPPED_MODEL_KEY } from "./models/adapters.ts";
 import { buildTable } from "./models/ratings.ts";
-import { buildFrontendModel, loadTemplate } from "./frontend-extract.ts";
+import { buildFrontendModel, loadClientJs } from "./frontend-extract.ts";
 import type { FitContext, PlayedGame } from "./models/types.ts";
 import type { ModelConfig } from "./types.ts";
 
-const html = await loadTemplate();
+const html = await loadClientJs();
 // Always compare against the CURRENTLY shipped model (SHIPPED_MODEL_KEY).
 const shipped = modelByKey.get(SHIPPED_MODEL_KEY)!;
 

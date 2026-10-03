@@ -38,7 +38,8 @@ Every task runs in a **pinned** Bun image (tag + digest); there is **no Python**
 
 ## Layout
 
-`src/template.html` is the **editable source** (never hand-edit the build output `dist/index.html`).
+`src/template.html` (page shell + data block) and `src/client/` (the TypeScript client, transpiled +
+inlined at build) are the **editable sources** (never hand-edit the build output `dist/index.html`).
 The scraper lives under `src/scraper/` (`cli/`, `pipeline/`, `adapters/`, `io/`, `models/`);
 its config is `scraper.config.json` at the repo root.
 
@@ -47,7 +48,7 @@ its config is `scraper.config.json` at the repo root.
 - [architecture.md](docs/architecture.md) — pipeline, repo layout, toolchain, commands, quality gates
 - [scraper.md](docs/scraper.md) — data sources, crest store, config, data-integrity guards
 - [data-model.md](docs/data-model.md) — the injected league object + markers
-- [frontend.md](docs/frontend.md) — `src/template.html`: views, standings, map, design
+- [frontend.md](docs/frontend.md) — the TypeScript client (`src/client/`), transpile+inline, views, standings, map, design
 - [prediction-model.md](docs/prediction-model.md) — the NegBinom model, parity test, backtest
 - [TODO.md](docs/TODO.md) — open work
 

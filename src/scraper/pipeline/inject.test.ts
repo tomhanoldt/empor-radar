@@ -14,6 +14,7 @@ const lg = (key: string): LeagueData => ({
   venues: {},
   teamVenues: {},
   matches: [],
+  extra: [],
   results: [],
   fixtures: [],
   links: {},

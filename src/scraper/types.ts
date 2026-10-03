@@ -22,6 +22,23 @@ export interface LeagueConfig {
   leagueLabel?: string;
   palette?: string[];
   nameToKey?: Record<string, string>; // fussball.de opponent name -> fupa clubSlug
+  manualGames?: ManualGame[];         // hand-entered non-league games / tournaments (see ManualGame)
+}
+
+/** A hand-entered game or tournament (config.leagues[].manualGames) - for things fussball.de does
+ *  not list. A `title` makes it a tournament (no home/away, shown by title); otherwise it is a game
+ *  against `opponent`. Venue (name + address) is geocoded like any other; score is optional. */
+export interface ManualGame {
+  date: string;                       // YYYY-MM-DD (required)
+  time?: string;                      // "HH:MM" kickoff ("Beginn")
+  opponent?: string;                  // single game: opponent display name
+  title?: string;                     // tournament: title (presence => tournament)
+  home?: boolean;                     // single game: true = Heim (default true)
+  comp?: string;                      // label; default "Turnier" if title else "Freundschaft"
+  venue?: { name: string; address: string };
+  score?: [number, number];
+  url?: string;
+  note?: string;                      // optional extra line (meeting/end time, details)
 }
 
 export interface ScraperConfig {
@@ -87,6 +104,21 @@ export interface ResultGame { home: TeamKey; away: TeamKey; hs: number; as: numb
 /** An upcoming fixture of the other teams - only for the popover. */
 export interface Fixture { home: TeamKey; away: TeamKey; date: string; time?: string; url?: string }
 
+/** A non-league Empor game or tournament (scraped friendlies/cup + hand-entered manualGames).
+ *  Shown ONLY in the schedule + the "next game" box - never in the table/model/map/Ligaspiele.
+ *  `empHome: null` marks a tournament (no home/away; `opp` is the title). */
+export interface ExtraGame {
+  date: string;                    // YYYY-MM-DD
+  time: string;                    // "HH:MM" or ""
+  comp: string;                    // short competition label: "Pokal" | "Freundschaft" | "Turnier" | ...
+  opp: string;                     // opponent display name, or tournament title
+  empHome: boolean | null;         // true/false for a game; null for a tournament
+  venue: string | null;            // venue slug (into venues)
+  score: [number, number] | null;
+  url?: string;
+  note?: string;                   // optional extra line (meeting/end time, details)
+}
+
 /** A finished league object (becomes an element in AUTO:leagues). */
 export interface LeagueData {
   ready: true;
@@ -101,6 +133,7 @@ export interface LeagueData {
   teamVenues: Record<TeamKey, string>; // team -> home-venue slug (for the popover)
   // table[] is intentionally omitted: the table is computed client-side from results[]+matches[].
   matches: Match[];
+  extra: ExtraGame[]; // non-league games + tournaments (schedule + next-game box only)
   results: ResultGame[];
   fixtures: Fixture[];
   // logos are intentionally omitted here: crests live in a shared pool (SCRAPED_LOGOS, one data:
@@ -156,6 +189,8 @@ export interface RawScheduleGame {
   spielId: string;                 // fussball.de match id (detail page /spiel/{id})
   // per-match venue from the fussball.de detail page (DFB-official, not the home stadium):
   venue: MatchVenue | null;
+  comp: string;                    // competition header (e.g. "...Bezirksliga..." / "Berlin-Pokal")
+  isLeague: boolean;               // comp is the configured league (Landesliga/Bezirksliga)
 }
 
 /** Venue of a single game (fussball.de detail page). Coordinates are added later at geocoding

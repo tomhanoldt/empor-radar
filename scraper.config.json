@@ -59,7 +59,25 @@
         "B.W. Hohen Neuendorf": "sv-bw-hohen-neuendorf",
         "Borussia Pankow": "borussia-pankow-1960",
         "FSV Hansa 07": "fsv-hansa-07"
-      }
+      },
+      "manualGames": [
+        {
+          "date": "2026-10-16",
+          "time": "14:30",
+          "title": "Mossepokal 🏆",
+          "comp": "Turnier",
+          "venue": { "name": "Friedrich-Ludwig-Jahn-Sportpark", "address": "Cantianstraße 24, 10437 Berlin" },
+          "note": "gegen versch. Berliner D-Mannschaften · Treffen 14:00, Ende 18:30"
+        },
+        {
+          "date": "2026-10-31",
+          "time": "17:00",
+          "title": "Halloweenturnier 🎃",
+          "comp": "Turnier",
+          "venue": { "name": "SV Askania Coepenick", "address": "An der Wuhlheide 161, 12459 Berlin" },
+          "note": "bei SV Askania Coepenick · Treffen 16:30, Ende 20:00"
+        }
+      ]
     },
     {
       "key": "d2",

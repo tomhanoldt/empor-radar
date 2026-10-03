@@ -18,5 +18,5 @@
     "types": ["bun-types"]
   },
   "include": ["src"],
-  "exclude": ["src/e2e", "node_modules"]
+  "exclude": ["src/e2e", "src/client", "node_modules"]
 }

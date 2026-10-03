@@ -34,41 +34,67 @@ Every league is fully generated and injected as one entry in the `AUTO:leagues` 
   "competitionSlug": "…-hinrunde", "fussballTeamId": "…" }
 ```
 
+`leagueLabel` (the matchplan competition filter, e.g. `"Landesliga"`) is required per league.
 Everything else is derived:
 
 - `title` = `"SV Empor Berlin " + switchLabel` (override via `title`).
-- `kicker` and `leagueLabel` from fupa competition metadata (`deriveLabels`).
+- `kicker` from the fussball.de matchplan header (`deriveLabels`; override via `kicker`).
 - `palette` from the global default (override per league via `palette`).
 - `nameToKey` — optional, only for fussball.de opponent names the fuzzy matcher misses; the
   scraper logs which ones need it.
+- `manualGames` — optional, hand-entered non-league games / tournaments (see below).
 
 **Team keys = fupa `clubSlug`s** (our club → `emporKey`, `"empor"`). There is no hand-maintained
-key map. Global config keys: `apiBase`, `matchesPath`, `matchPath`, `fussballMatchplan`,
-`logoSize`, `logoDir`, `templateFile`, `userAgent`, `requestDelaySeconds`, `emporKey`,
-`emporClubSlug`, `season`, `seasonVon/Bis`, `modelConfig`, `palette`, `venueNames`.
+key map. Global config keys: `apiBase`, `matchesPath`, `fussballMatchplan`, `logoSize`, `logoDir`,
+`templateFile`, `browserUserAgent`, `requestDelaySeconds`, `emporKey`, `emporClubSlug`, `season`,
+`seasonVon/Bis`, `modelConfig`, `palette`, `venueNames`.
+
+### Manual games & tournaments (`leagues[].manualGames`)
+
+For things fussball.de does not list (e.g. tournaments), add entries to a league's `manualGames`.
+They show in the **schedule** and the **"next game" box** only — never in the table/model/map/
+Ligaspiele (those stay strictly league-only). A `title` makes an entry a **tournament** (no
+home/away, shown by its title); otherwise it is a **game** against `opponent`. The venue (name +
+address) is geocoded like any other.
+
+```json
+"manualGames": [
+  { "date": "2026-10-16", "time": "14:30", "title": "Mossepokal 🏆", "comp": "Turnier",
+    "venue": { "name": "Friedrich-Ludwig-Jahn-Sportpark", "address": "Cantianstraße 24, 10437 Berlin" },
+    "note": "gegen versch. Berliner D-Mannschaften · Treffen 14:00, Ende 18:30" },
+  { "date": "2026-10-11", "time": "10:30", "opponent": "Hertha BSC", "home": true,
+    "comp": "Freundschaft", "venue": { "name": "…", "address": "…" } }
+]
+```
+
+Fields: `date` (required), `time`, `opponent` **or** `title`, `home` (game, default `true`), `comp`
+(default `"Turnier"` if `title` else `"Freundschaft"`), `venue {name,address}`, `score`, `url`,
+`note`. Non-league games fussball.de **does** list (friendlies/cup in Empor's matchplan) are picked
+up automatically — no manual entry needed.
 
 ## Data sources — one consistent basis per league
 
-- **fupa API** — **team identity** (clubSlugs = keys, names, short), **club crests** (fetched by
-  the separate import task, see below), **competition metadata** (kicker/league labels), and each
-  **team's home venue** (`/matches/{id}` → `venue.lat/long/street…`) for the team sheet's
-  "Heimspielort". It is also a **fallback** for results/fixtures. This is the structural backbone —
-  team keys, names, crests, labels and home-venue coordinates all come from here.
-- **fussball.de** — the **complete** Empor schedule (matchplan widget) **and the per-match venue**
-  (each match's detail page `/spiel/{id}` → `<a class="location">` name + address), re-fetched every
-  scrape so venue/kickoff changes on **upcoming** games are picked up. Match scores here are
-  **font-obfuscated** and decoded via the embedded WOFF (fontkit; digit glyphs named `zero`…`nine`).
-  Also **all other teams' games** (`fetchLeagueGames`): Empor's matchplan links every opponent's
-  fussball team-id, so each team's matchplan is fetched and deduped by match-id — played games (with
-  a decoded score) feed `results[]`, and future ones (no score, dated today-or-later) feed
-  `fixtures[]`. fussball's matchplans reach season-end, so fixtures have far more lead time than
-  fupa's short PRE list. Goal counts on fupa are **not** font-obfuscated (only fussball's are).
-- **Geocoding** (`geocode.ts`) — the fussball.de venue address → lat/lng via OpenStreetMap
-  Nominatim, at scrape time (cached, ≤1 req/s). Coords are embedded; the shipped artifact never
-  fetches.
+- **fupa API** — **team identity** (clubSlugs = keys, names, short) and **club crests** (fetched by
+  the separate import task, see below). It is also a **fallback** for results/fixtures. That is all:
+  labels and venues no longer come from fupa.
+- **fussball.de** — the **complete** Empor schedule (matchplan widget), the **league label/kicker**
+  (matchplan header), **the per-match venue** (each match's detail page `/spiel/{id}` →
+  `<a class="location">` name + address) and **every team's home venue** (derived from these
+  per-match venues: Empor's away games already give the opponents' grounds, the rest need one
+  home-game detail each). Re-fetched every scrape so venue/kickoff changes on **upcoming** games are
+  picked up. Match scores here are **font-obfuscated** and decoded via the embedded WOFF (fontkit;
+  digit glyphs named `zero`…`nine`). Also **all other teams' games** (`fetchLeagueGames`): Empor's
+  matchplan links every opponent's fussball team-id, so each team's matchplan is fetched and deduped
+  by match-id — played games (with a decoded score) feed `results[]`, future ones (no score, dated
+  today-or-later) feed `fixtures[]`. fussball's matchplans reach season-end, so fixtures have far
+  more lead time than fupa's short PRE list. Goal counts on fupa are **not** font-obfuscated.
+  **Non-league** Empor games in the matchplan (cup/friendly) go to `extra[]` (schedule-only).
+- **Geocoding** (`geocode.ts`) — the venue address → lat/lng via OpenStreetMap Nominatim, at scrape
+  time (cached, ≤1 req/s). Coords are embedded; the shipped artifact never fetches.
 
-**Consistency:** table/model build from all known results; Empor dates + per-match venues come from
-fussball.de, results/home-venues from fupa (merged per opponent leg `|H`/`|A`).
+**Consistency:** table/model build from all known league results; Empor dates + all venues come from
+fussball.de, with fupa only as the identity backbone and a results fallback. Non-league games
+(scraped cup/friendly + hand-entered `manualGames`) live in `extra[]` and never touch the model.
 
 ### Per-match venue ≠ home stadium
 

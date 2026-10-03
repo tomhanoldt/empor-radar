@@ -46,9 +46,10 @@ import-logos:
 build:
 	docker compose run --rm build
 
-# Typecheck TypeScript (tsconfig at the root, include src)
+# Typecheck TypeScript: the Bun scraper (tsconfig.json) + the browser client (tsconfig.client.json)
 typecheck:
 	$(BUN) bunx tsc --noEmit
+	$(BUN) bunx tsc --noEmit -p tsconfig.client.json
 
 # Unit tests (built-in bun test runner, no dependency, no network)
 test:

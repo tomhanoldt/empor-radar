@@ -5,20 +5,24 @@ How the whole thing fits together, from a fussball.de/fupa page to the published
 ## The pipeline
 
 ```
-fupa API + fussball.de ──scrape──▶ src/template.html ──build──▶ dist/index.html ──publish──▶ Claude artifact
-   (structure, results,          (AUTO:leagues +               (self-contained,          (same URL,
-    venues, crests)               AUTO:logos injected)          __DISTRICTS__ filled)      team link stable)
+fupa API + fussball.de ──scrape──▶ src/template.html ─┐
+   (structure, results,          (AUTO:leagues +        │
+    venues, crests)               AUTO:logos injected)   ├─build──▶ dist/index.html ──publish──▶ Claude artifact
+                                  src/client/app.ts ─────┘        (self-contained,          (same URL,
+                                  (TypeScript client)              __DISTRICTS__ + __CLIENT__) team link stable)
 ```
 
 1. **Scrape** (`src/scraper/cli/main.ts`, needs network): generate every league from the two data
    sources and inject them into `src/template.html` — the leagues as a JSON array in the
    `AUTO:leagues` marker, the shared crest pool in `AUTO:logos`. See [scraper.md](scraper.md).
-2. **Build** (`src/build.ts`, no network): read `src/template.html`, replace the `__DISTRICTS__`
-   placeholder with `public/districts.json`, write the self-contained `dist/index.html`.
+2. **Build** (`src/build.ts`, no network): read `src/template.html`, transpile `src/client/app.ts`
+   (types stripped via `Bun.Transpiler`, no bundling) into the `__CLIENT__` marker, replace
+   `__DISTRICTS__` with `public/districts.json`, write the self-contained `dist/index.html`.
 3. **Publish**: upload `dist/index.html` to the **same** Claude artifact URL by hand (keeps the
    team link stable). This is the only step that isn't automated.
 
-`src/template.html` is the **editable source**; `dist/index.html` is a build output (gitignored).
+`src/template.html` (shell + data) and `src/client/` (the TypeScript client) are the **editable
+sources**; `dist/index.html` is a build output (gitignored).
 Never hand-edit the built file.
 
 ## Why a single self-contained file
@@ -33,8 +37,9 @@ would remove the manual publish step) is deferred — the artifact CSP blocks it
 
 | Path | What |
 | --- | --- |
-| `src/template.html` | **Editable source** — HTML + CSS + the JS engine + injected data. See [frontend.md](frontend.md). |
-| `src/build.ts` | Tiny Bun build: template + `districts.json` → `dist/index.html`. |
+| `src/template.html` | **Editable source** — page shell (HTML + CSS) + the injected data block + the `__CLIENT__` marker. See [frontend.md](frontend.md). |
+| `src/client/` | **Editable source** — the TypeScript client: `app.ts` (logic), `types.ts` (data shapes), `globals.d.ts` (ambient globals). Transpiled + inlined at build. See [frontend.md](frontend.md). |
+| `src/build.ts` | Tiny Bun build: template + transpiled `client/app.ts` + `districts.json` → `dist/index.html`. |
 | `src/serve.ts` | Bun static server for `make preview`. |
 | `src/scraper/` | The scraper (TypeScript/Bun), in thematic folders: `cli/`, `pipeline/`, `adapters/`, `io/`, `models/`. See [scraper.md](scraper.md). |
 | `src/scraper/models/` | Switchable prediction-model adapters + backtest. See [prediction-model.md](prediction-model.md). |
@@ -43,7 +48,7 @@ would remove the manual publish step) is deferred — the artifact CSP blocks it
 | `dist/index.html` | Build output — the published artifact (**gitignored**). |
 | `public/districts.json` | SVG-map polygons (injected at build). |
 | `public/logos/` | Club-crest store, one `<clubSlug>.png` per club (committed). See [scraper.md](scraper.md#club-crests). |
-| `package.json` · `bun.lock` · `tsconfig.json` · `biome.json` | One toolchain for the whole repo. |
+| `package.json` · `bun.lock` · `tsconfig.json` (Bun scraper) · `tsconfig.client.json` (browser client) · `biome.json` | One toolchain for the whole repo. |
 | `Makefile` · `docker-compose.yml` | Task runners, all containerised. |
 | `docs/` | This documentation. `CLAUDE.md` (root) is the entry point. |
 
@@ -67,7 +72,10 @@ Under the hood every target is a `docker compose run` or a `docker run` in the p
 `make help` lists them. The quality gates:
 
 - **`make lint`** — Biome, ephemeral pinned `bunx @biomejs/biome` (no committed dev-dep).
-- **`make test`** — built-in `bun test`, no deps, no network; includes the frontend↔TS parity test.
+- **`make typecheck`** — `tsc --noEmit` twice: the Bun scraper (`tsconfig.json`) and the browser
+  client (`tsconfig.client.json`, DOM lib).
+- **`make test`** — built-in `bun test`, no deps, no network; includes the frontend↔TS parity test
+  (extracts the model functions from the transpiled `src/client/app.ts`).
 - **`make e2e`** — Playwright in the digest-pinned image; drives the built `dist/index.html` over
   `file://` (core views, team sheet, league switcher, venue popover, Ligaspiele).
 

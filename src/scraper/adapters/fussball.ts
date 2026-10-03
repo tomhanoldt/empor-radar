@@ -12,7 +12,7 @@ const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 /** fussball.de detail page (= venue + official match data) for a match id. */
 export const spielUrl = (spielId: string): string => `https://www.fussball.de/spiel/-/spiel/${spielId}`;
 
-/** One league game from the matchplan widget (both names, score still font-obfuscated). */
+/** One game from the matchplan widget (both names, score still font-obfuscated). */
 export interface MatchplanGame {
   date: string; // YYYY-MM-DD
   time: string; // HH:MM
@@ -20,9 +20,10 @@ export interface MatchplanGame {
   awayName: string;
   scoreCell: string; // font-obfuscated, tags removed
   spielId: string; // fussball.de match id (detail page = venue)
+  comp: string; // competition header, e.g. "D-Juniorinnen Bezirksliga St. 1" / "Berlin-Pokal"
 }
 
-/** A parsed Empor matchplan row (opponent view). */
+/** A parsed Empor matchplan row (opponent view). `isLeague` = the row's competition is the league. */
 export interface ParsedRow {
   date: string;
   time: string;
@@ -30,19 +31,19 @@ export interface ParsedRow {
   empHome: boolean;
   scoreCell: string;
   spielId: string;
+  comp: string;
+  isLeague: boolean;
 }
 
-/** Pure: all league games of a matchplan widget (no team filter). Font name from data-obfuscation.
- *  `leagueName` is the full matched header (e.g. "D-Juniorinnen Bezirksliga St. 1"), for the kicker. */
-export function parseMatchplanGames(html: string, leagueLabel: string): { font: string; games: MatchplanGame[]; leagueName: string } {
+/** Pure: ALL games of a matchplan widget (no competition filter), each tagged with its competition
+ *  header (`comp`). Font name from data-obfuscation. Callers filter by competition as needed. */
+export function parseMatchplanGames(html: string): { font: string; games: MatchplanGame[] } {
   const font = html.match(/data-obfuscation="([^"]+)"/)?.[1] ?? "";
   const trs = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => m[1] ?? "");
   const headRe = /[A-Za-zä]+, (\d{2})\.(\d{2})\.(\d{4}) - (\d{2}:\d{2}) Uhr \| ([^<]+?)</;
-  const label = leagueLabel.toLowerCase();
 
   let head: { date: string; time: string; league: string } | null = null;
   const games: MatchplanGame[] = [];
-  let leagueName = "";
 
   for (const tr of trs) {
     const h = tr.match(headRe);
@@ -52,23 +53,26 @@ export function parseMatchplanGames(html: string, leagueLabel: string): { font: 
     }
     const names = [...tr.matchAll(/class="club-name">\s*([^<]+?)\s*</g)].map((m) => (m[1] ?? "").trim());
     if (names.length < 2 || !head) continue;
-    if (!head.league.toLowerCase().includes(label)) continue;
 
-    if (!leagueName) leagueName = head.league;
     const scoreCell = (tr.match(/<td class="column-score">([\s\S]*?)<\/td>/)?.[1] ?? "").replace(/<[^>]+>/g, "");
     const spielId = tr.match(/\/-\/spiel\/([0-9A-Z]+)/)?.[1] ?? "";
-    games.push({ date: head.date, time: head.time, homeName: names[0]!, awayName: names[1]!, scoreCell, spielId });
+    games.push({ date: head.date, time: head.time, homeName: names[0]!, awayName: names[1]!, scoreCell, spielId, comp: head.league });
   }
-  return { font, games, leagueName };
+  return { font, games };
 }
 
-/** Pure: Empor rows (opponent view) from the matchplan - builds on parseMatchplanGames. */
+/** Pure: ALL Empor rows (opponent view) from the matchplan, each tagged whether it is a league game
+ *  (`isLeague`). `leagueName` is the full header of the first league row (for the kicker). */
 export function parseMatchplan(html: string, leagueLabel: string): { font: string; rows: ParsedRow[]; leagueName: string } {
-  const { font, games, leagueName } = parseMatchplanGames(html, leagueLabel);
+  const { font, games } = parseMatchplanGames(html);
+  const label = leagueLabel.toLowerCase();
   const rows: ParsedRow[] = [];
+  let leagueName = "";
   for (const g of games) {
     const empHome = norm(g.homeName).includes("empor");
     if (!empHome && !norm(g.awayName).includes("empor")) continue; // not an Empor game
+    const isLeague = g.comp.toLowerCase().includes(label);
+    if (isLeague && !leagueName) leagueName = g.comp;
     rows.push({
       date: g.date,
       time: g.time,
@@ -76,6 +80,8 @@ export function parseMatchplan(html: string, leagueLabel: string): { font: strin
       empHome,
       scoreCell: g.scoreCell,
       spielId: g.spielId,
+      comp: g.comp,
+      isLeague,
     });
   }
   return { font, rows, leagueName };
@@ -239,6 +245,8 @@ export class FussballAdapter implements ScheduleAdapter {
         score: parseScore(decoded),
         spielId: r.spielId,
         venue,
+        comp: r.comp,
+        isLeague: r.isLeague,
       });
     }
     return { games: out, league: leagueName };
@@ -258,9 +266,10 @@ export class FussballAdapter implements ScheduleAdapter {
       const html = id === seedTeamId ? seedHtml : await this.matchplanHtml(id).catch(() => "");
       if (id !== seedTeamId) await sleep(this.cfg.requestDelaySeconds);
       if (!html) continue;
-      const { font, games } = parseMatchplanGames(html, leagueLabel);
+      const { font, games } = parseMatchplanGames(html);
+      const label = leagueLabel.toLowerCase();
       for (const g of games) {
-        if (!g.spielId) continue;
+        if (!g.spielId || !g.comp.toLowerCase().includes(label)) continue; // league games only
         const score = parseScore(await this.dec.decode(font, g.scoreCell));
         decoded.push({ date: g.date, time: g.time, homeName: g.homeName, awayName: g.awayName, score, spielId: g.spielId });
       }
