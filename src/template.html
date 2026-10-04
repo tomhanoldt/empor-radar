@@ -13,7 +13,7 @@
   --bg:#e9eef7; --surface:#ffffff; --surface-2:#f2f6fd; --ink:#101d3a; --muted:#5a6a8c;
   --line:#d9e2f1; --brand:#1b4fd8; --brand-deep:#122a6b; --brand-soft:#e6edff;
   --next:#f2960b; --next-soft:#fff1d6; --next-ink:#7a4c00;
-  --win:#0f9d55; --draw:#78849a; --loss:#e23d4b;
+  --win:#0f9d55; --draw:#78849a; --loss:#e23d4b; --extra:#7c5cff;
   --shadow:0 1px 2px rgba(16,29,58,.06),0 8px 24px rgba(16,29,58,.08);
   --r:16px;
 }
@@ -22,7 +22,7 @@
     --bg:#080d1a; --surface:#111a2e; --surface-2:#0d1526; --ink:#e9f0fc; --muted:#93a4c6;
     --line:#233150; --brand:#6b98ff; --brand-deep:#9db9ff; --brand-soft:#17244a;
     --next:#fbbf24; --next-soft:#38300f; --next-ink:#fcd668;
-    --win:#2bbf74; --draw:#8593ab; --loss:#f2596a;
+    --win:#2bbf74; --draw:#8593ab; --loss:#f2596a; --extra:#a78bfa;
     --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.45);
   }
 }
@@ -30,7 +30,7 @@
   --bg:#080d1a; --surface:#111a2e; --surface-2:#0d1526; --ink:#e9f0fc; --muted:#93a4c6;
   --line:#233150; --brand:#6b98ff; --brand-deep:#9db9ff; --brand-soft:#17244a;
   --next:#fbbf24; --next-soft:#38300f; --next-ink:#fcd668;
-  --win:#2bbf74; --draw:#8593ab; --loss:#f2596a;
+  --win:#2bbf74; --draw:#8593ab; --loss:#f2596a; --extra:#a78bfa;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.45);
 }
 *{box-sizing:border-box}
@@ -217,6 +217,7 @@ svg.map.draggable:active{cursor:grabbing}
 .vmark.past circle.dot{fill:var(--draw)}
 .vmark.later circle.dot{fill:var(--brand)}
 .vmark.next circle.dot{fill:var(--next)}
+.vmark.extra circle.dot{fill:var(--extra)}
 .vmark .ring{fill:none;stroke:var(--next);stroke-width:2;opacity:.9}
 .vmark.next .ring{animation:mp 2.2s ease-out infinite}
 @keyframes mp{0%{r:10px;opacity:.7}100%{r:26px;opacity:0}}
@@ -459,6 +460,7 @@ details.explain .ex b{color:var(--ink)}
           <span><i style="background:var(--next)"></i>Nächstes Spiel</span>
           <span><i style="background:var(--brand)"></i>Kommend (je näher, desto größer)</span>
           <span><i style="background:var(--draw)"></i>Gespielt</span>
+          <span><i style="background:var(--extra)"></i>Turnier / Freundschaft</span>
         </div>
       </div>
     </section>

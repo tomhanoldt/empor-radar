@@ -67,10 +67,13 @@ full height on mobile.
 
 ### Karte (map)
 Self-drawn inline **SVG** (district polygons + projected markers) — the CSP blocks external tiles
-and remote images, so no Leaflet/OSM. Marker size/color encodes timing: next game (orange, large),
-upcoming (blue, larger the closer), played (grey, small). Google-Maps route links use the venue's
-exact `address`; marker lat/lng is only for placement. Zoom/pan persist per league; pinch-zoom on
-mobile.
+and remote images, so no Leaflet/OSM. It is **venue-centric** (`venueMark`): every venue with a
+league game **or** a non-league game/tournament gets a marker. Marker size/color encodes timing:
+next game (orange, large), upcoming (blue, larger the closer), played (grey, small), and a venue with
+**only** non-league games/tournaments gets a distinct violet marker (`--extra`, own legend entry).
+A venue that hosts both (e.g. the home ground) keeps its league marker and lists the tournaments in
+its popover ("Turniere / weitere Spiele"). Google-Maps route links use the venue's exact `address`;
+marker lat/lng is only for placement. Zoom/pan persist per league; pinch-zoom on mobile.
 
 ### Tabelle (standings) — computed client-side
 `table[]` is **not** shipped. `computeStandings()` builds the table in the browser from `results[]`

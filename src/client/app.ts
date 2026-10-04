@@ -469,9 +469,9 @@ function buildProjection(): void {
   // Frame to the recognizable Berlin shape (district bounds) + some surroundings, so every
   // marker sits at its real position (venues just outside, e.g. Hohen Neuendorf, at the edge).
   // Don't blow up to a single northern outlier.
-  // Only frame venues with a marker (Empor games) - other teams' home grounds in the venues dict
-  // (for the popover) must not stretch the map to a marker-less position.
-  const vs = Object.keys(V).filter(k => MATCHES.some(m => m.venue === k)).map(k => V[k]);
+  // Only frame venues with a marker (Empor league games + non-league games/tournaments) - other
+  // teams' home grounds in the venues dict (for the popover) must not stretch the map.
+  const vs = Object.keys(V).filter(k => MATCHES.some(m => m.venue === k) || EXTRA.some(x => x.venue === k)).map(k => V[k]);
   const B = (DISTRICTS.bounds && DISTRICTS.bounds.length === 4) ? DISTRICTS.bounds : [13.088, 52.338, 13.761, 52.676];
   let minLng = Math.min(B[0], ...vs.map(v => v.lng)), maxLng = Math.max(B[2], ...vs.map(v => v.lng));
   let minLat = Math.min(B[1], ...vs.map(v => v.lat)), maxLat = Math.max(B[3], ...vs.map(v => v.lat));
@@ -491,15 +491,17 @@ function buildProjection(): void {
     return [x, y];
   };
 }
-/** The state of a venue = the earliest relevant Empor game there. */
-interface VenueStatus { cls: "next" | "later" | "past"; rank: number; matches: DecoratedMatch[] }
-function venueStatus(key: string): VenueStatus {
-  // Status of a venue = earliest relevant Empor game there
-  const here = MATCHES.filter(m => m.venue === key);
-  const upcoming = here.filter(m => m.status === "next" || m.status === "later").sort((a, b) => a.dt.getTime() - b.dt.getTime());
-  if (upcoming.some(m => m.status === "next")) return { cls: "next", rank: 0, matches: here };
-  if (upcoming.length) return { cls: "later", rank: Math.min(...upcoming.map(m => m.rank ?? 9)), matches: here };
-  return { cls: "past", rank: 99, matches: here };
+/** A map marker for a venue: its league games + non-league games/tournaments there, and the class
+ *  driving size/color. "extra" = a venue with ONLY non-league games (tournament/friendly). */
+interface VenueMark { cls: "next" | "later" | "past" | "extra"; rank: number; league: DecoratedMatch[]; extra: DecoratedExtra[] }
+function venueMark(key: string): VenueMark {
+  const league = MATCHES.filter(m => m.venue === key);
+  const extra = EXTRA.filter(x => x.venue === key);
+  const upcoming = league.filter(m => m.status === "next" || m.status === "later").sort((a, b) => a.dt.getTime() - b.dt.getTime());
+  if (upcoming.some(m => m.status === "next")) return { cls: "next", rank: 0, league, extra };
+  if (upcoming.length) return { cls: "later", rank: Math.min(...upcoming.map(m => m.rank ?? 9)), league, extra };
+  if (league.length) return { cls: "past", rank: 99, league, extra };
+  return { cls: "extra", rank: 98, league, extra }; // only non-league games/tournaments at this venue
 }
 function renderMap(): void {
   buildProjection();
@@ -511,16 +513,16 @@ function renderMap(): void {
   });
   let marks = "";
   Object.keys(V).forEach(key => {
-    const st = venueStatus(key); if (!st.matches.length) return;
+    const mk = venueMark(key); if (!mk.league.length && !mk.extra.length) return;
     const [x, y] = P(V[key].lng, V[key].lat);
     const isSel = selVenue === key;
-    let r = st.cls === "next" ? 12 : st.cls === "later" ? Math.max(6, 11 - st.rank * 1.6) : 6;
+    let r = mk.cls === "next" ? 12 : mk.cls === "later" ? Math.max(6, 11 - mk.rank * 1.6) : mk.cls === "extra" ? 7 : 6;
     if (isSel) r += 2;
     const selp = isSel ? "selp" : "";
-    const ring = st.cls === "next" ? `<circle class="ring" cx="${x}" cy="${y}" r="12"/>` : "";
+    const ring = mk.cls === "next" ? `<circle class="ring" cx="${x}" cy="${y}" r="12"/>` : "";
     const sel = isSel ? `<circle class="selhalo" cx="${x}" cy="${y}" r="${r + 11}"/><circle class="selring" cx="${x}" cy="${y}" r="${r + 5}"/>` : "";
     const short = V[key].name.replace(/Sportplatz |Friedrich-Ludwig-|-Sportpark.*|\s*\(.*\)/g, "").split(",")[0].slice(0, 16);
-    marks += `<g class="vmark ${st.cls} ${selp}" data-venue="${key}" transform="translate(0,0)">
+    marks += `<g class="vmark ${mk.cls} ${selp}" data-venue="${key}" transform="translate(0,0)">
         ${sel}${ring}
         <circle class="dot" cx="${x}" cy="${y}" r="${r}"/>
         <text class="vlabel" x="${x}" y="${y - r - 5}" text-anchor="middle">${short}</text>
@@ -634,13 +636,24 @@ function selectVenue(key: string, _fromUser?: boolean): void {
       + `<span class="gm-opp">${logoBadge(opp, 20)} ${T[opp].name}</span>`
       + `<span class="gm-res r-${res}">${right}</span></div>`;
   }).join("");
+  // non-league games / tournaments at this venue
+  const extraRows = EXTRA.filter(x => x.venue === key).map(x => {
+    const xi = EXTRA.indexOf(x);
+    const loc = x.empHome === null ? "·" : (x.empHome ? "H" : "A");
+    const right = x.score ? `${x.score[0]}:${x.score[1]}` : (x.time ? localTime(x.date, x.time) : `${x.dt.getDate()}.${x.dt.getMonth() + 1}.`);
+    return `<div class="gm" onclick="closeOv();openExtraDetail(${xi})">`
+      + `<span class="gm-loc">${loc}</span>`
+      + `<span class="gm-opp">${extraBadge(x.opp, 20)} ${x.opp}</span>`
+      + `<span class="gm-res">${right}</span></div>`;
+  }).join("");
+  const leagueSec = rows ? `<div class="section-t">Empor-Spiele an diesem Ort</div><div class="gmlist">${rows}</div>` : "";
+  const extraSec = extraRows ? `<div class="section-t">Turniere / weitere Spiele</div><div class="gmlist">${extraRows}</div>` : "";
   openSheet(`
     <div class="sh"><span class="badge-logo" style="background:var(--brand)">${ic('pin', 18)}</span><h3>${V[key].name}</h3><button class="cx" onclick="closeOv()">×</button></div>
     <div class="venue-popover">
       <div class="note" style="border-left-color:var(--next)">${V[key].address}</div>
       ${venueLink(key, { variant: "route" })}
-      <div class="section-t">Empor-Spiele an diesem Ort</div>
-      <div class="gmlist">${rows || "<div style='color:var(--muted)'>Keine Spiele.</div>"}</div>
+      ${leagueSec || extraSec ? leagueSec + extraSec : "<div style='color:var(--muted)'>Keine Spiele.</div>"}
     </div>`);
 }
 
