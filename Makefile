@@ -46,6 +46,10 @@ import-logos:
 build:
 	docker compose run --rm build
 
+# Validate public/data.json against the shared zod contract + cross-checks (deploy gate, no network)
+validate-data:
+	docker compose run --rm validate-data
+
 # Typecheck TypeScript: the Bun scraper (tsconfig.json) + the browser client (tsconfig.client.json)
 typecheck:
 	$(BUN) bunx tsc --noEmit

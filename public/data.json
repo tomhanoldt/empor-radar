@@ -1,0 +1,1417 @@
+{
+  "generatedAt": "2026-10-10T00:00:00Z",
+  "leagues": [
+    {
+      "ready": true,
+      "key": "d1",
+      "switchLabel": "D I",
+      "title": "SV Empor Berlin D I",
+      "kicker": "D-Juniorinnen · Landesliga",
+      "meta": {
+        "updated": "2026-10-10",
+        "season": "2026/27",
+        "fupa": "https://www.fupa.net/league/d-juniorinnen-landesliga-staffel-1-hinrunde"
+      },
+      "config": {
+        "pseudoGames": 4,
+        "iters": 80,
+        "homeAdvFallback": 1.15,
+        "maxGoals": 9
+      },
+      "teams": {
+        "borussia-pankow-1960": {
+          "name": "Borussia Pankow 1960",
+          "short": "BPA",
+          "color": "#2464c9",
+          "logo": "borussia-pankow-1960.png"
+        },
+        "bsc-kickers-1900": {
+          "name": "BSC Kickers 1900",
+          "short": "BSCK",
+          "color": "#d0342c",
+          "logo": "bsc-kickers-1900.png"
+        },
+        "bsc-rehberge-1945": {
+          "name": "BSC Rehberge 1945",
+          "short": "REH",
+          "color": "#1f8a4c",
+          "logo": "bsc-rehberge-1945.png"
+        },
+        "empor": {
+          "name": "SV Empor Berlin",
+          "short": "EMPOR",
+          "color": "#1b4fd8",
+          "us": true,
+          "logo": "empor.png"
+        },
+        "fsv-hansa-07": {
+          "name": "FSV Hansa 07",
+          "short": "HAN",
+          "color": "#e0a100",
+          "logo": "fsv-hansa-07.png"
+        },
+        "sc-siemensstadt": {
+          "name": "SC Siemensstadt",
+          "short": "SCS",
+          "color": "#1565c0",
+          "logo": "sc-siemensstadt.png"
+        },
+        "sc-staaken": {
+          "name": "SC Staaken",
+          "short": "SCS",
+          "color": "#e5561d",
+          "logo": "sc-staaken.png"
+        },
+        "sv-bw-hohen-neuendorf": {
+          "name": "SV BW Hohen Neuendorf",
+          "short": "BWHN",
+          "color": "#0f9488",
+          "logo": "sv-bw-hohen-neuendorf.png"
+        },
+        "sv-rot-weiss-viktoria-mitte-08": {
+          "name": "SV Rot-Weiß Viktoria Mitte 08",
+          "short": "VIM",
+          "color": "#6d4c41",
+          "logo": "sv-rot-weiss-viktoria-mitte-08.png"
+        },
+        "tuerkiyemspor-berlin": {
+          "name": "Türkiyemspor Berlin",
+          "short": "TÜRK",
+          "color": "#7c3aed",
+          "logo": "tuerkiyemspor-berlin.png"
+        },
+        "vfb-einheit-zu-pankow-1893": {
+          "name": "VfB Einheit zu Pankow 1893",
+          "short": "EZP",
+          "color": "#0891b2",
+          "logo": "vfb-einheit-zu-pankow-1893.png"
+        }
+      },
+      "venues": {
+        "fb-buchhorsterstrasse113158berlin": {
+          "name": "Buchhorster Straße",
+          "address": "Buchhorster Str. 1, 13158 Berlin",
+          "lat": 52.5909504,
+          "lng": 13.3704168
+        },
+        "fb-cantianstrasse2410437berlin": {
+          "name": "Friedr-Ludwig-Jahn-Spp",
+          "address": "Cantianstr. 24, 10437 Berlin",
+          "lat": 52.5435005,
+          "lng": 13.4078817
+        },
+        "fb-spandauerstrasse8413591berlin": {
+          "name": "Spandauer Straße",
+          "address": "Spandauer Str. 84, 13591 Berlin",
+          "lat": 52.5359653,
+          "lng": 13.154157
+        },
+        "fb-rennbahnstrasse4513086berlin": {
+          "name": "Rennbahnstraße Stadion",
+          "address": "Rennbahnstraße 45, 13086 Berlin",
+          "lat": 52.5636587,
+          "lng": 13.453952
+        },
+        "fb-rohrdamm616413629berlin": {
+          "name": "Sport Centrum Siemensstadt",
+          "address": "Rohrdamm 61-64, 13629 Berlin",
+          "lat": 52.538011,
+          "lng": 13.2642002
+        },
+        "fb-friedrichengelsstrasse21a16540hohenneuendorf": {
+          "name": "Niederheide",
+          "address": "Friedrich-Engels-Str. 21 a, 16540 Hohen Neuendorf",
+          "lat": 52.6787799,
+          "lng": 13.2617997
+        },
+        "fb-frstenwalderdamm57012587berlin": {
+          "name": "Sp.anl. Friedrichsh.",
+          "address": "Fürstenwalder Damm 570, 12587 Berlin",
+          "lat": 52.4560992,
+          "lng": 13.6380724
+        },
+        "fb-paulheysestrasse2510407berlin": {
+          "name": "Paul-Heyse-Straße",
+          "address": "Paul-Heyse-Str. 25, 10407 Berlin",
+          "lat": 52.5316245,
+          "lng": 13.4470249
+        },
+        "fb-chamissostrasse91113127berlin": {
+          "name": "Chamissostraße",
+          "address": "Chamissostr. 9-11, 13127 Berlin",
+          "lat": 52.6025893,
+          "lng": 13.4348687
+        },
+        "fb-hohenschnhauserstrasse7610369berlin": {
+          "name": "Hohenschönhauser Straße",
+          "address": "Hohenschönhauser Str. 76, 10369 Berlin",
+          "lat": 52.5360512,
+          "lng": 13.4683033
+        },
+        "fb-anderwuhlheide16112459berlin": {
+          "name": "SV Askania Coepenick",
+          "address": "An der Wuhlheide 161, 12459 Berlin",
+          "lat": 52.4653304,
+          "lng": 13.5484114
+        },
+        "fb-wrangelstrasse9810997berlin": {
+          "name": "Wrangelstraße KR",
+          "address": "Wrangelstr. 98, 10997 Berlin",
+          "lat": 52.5017231,
+          "lng": 13.4373148
+        },
+        "fb-monumentenstrasse13c10829berlin": {
+          "name": "Monumentenstraße",
+          "address": "Monumentenstr. 13 C, 10829 Berlin",
+          "lat": 52.4875684,
+          "lng": 13.3678296
+        },
+        "fb-blcherstrasse464710961berlin": {
+          "name": "Blücherstr. KR",
+          "address": "Blücherstr. 46-47, 10961 Berlin",
+          "lat": 52.4916495,
+          "lng": 13.4059258
+        },
+        "fb-pichelswerderstrasse713187berlin": {
+          "name": "Pichelswerder Straße",
+          "address": "Pichelswerderstr. 7, 13187 Berlin",
+          "lat": 52.5669114,
+          "lng": 13.3956325
+        },
+        "fb-afrikanischestrasse13351berlin": {
+          "name": "Stad.Rehberge KR/Otawistr.",
+          "address": "Afrikanische Str., 13351 Berlin",
+          "lat": 52.5602382,
+          "lng": 13.3346178
+        },
+        "fb-strassealsunderstrasse222413355berlin": {
+          "name": "Stralsunder Straße",
+          "address": "Stralsunder Str. 22-24, 13355 Berlin",
+          "lat": 52.5393512,
+          "lng": 13.3934863
+        }
+      },
+      "teamVenues": {
+        "vfb-einheit-zu-pankow-1893": "fb-buchhorsterstrasse113158berlin",
+        "empor": "fb-cantianstrasse2410437berlin",
+        "sc-staaken": "fb-spandauerstrasse8413591berlin",
+        "sc-siemensstadt": "fb-rohrdamm616413629berlin",
+        "sv-bw-hohen-neuendorf": "fb-friedrichengelsstrasse21a16540hohenneuendorf",
+        "fsv-hansa-07": "fb-wrangelstrasse9810997berlin",
+        "bsc-kickers-1900": "fb-monumentenstrasse13c10829berlin",
+        "tuerkiyemspor-berlin": "fb-blcherstrasse464710961berlin",
+        "borussia-pankow-1960": "fb-pichelswerderstrasse713187berlin",
+        "bsc-rehberge-1945": "fb-afrikanischestrasse13351berlin",
+        "sv-rot-weiss-viktoria-mitte-08": "fb-strassealsunderstrasse222413355berlin"
+      },
+      "matches": [
+        {
+          "date": "2026-09-06",
+          "time": "12:45",
+          "home": "vfb-einheit-zu-pankow-1893",
+          "away": "empor",
+          "venue": "fb-buchhorsterstrasse113158berlin",
+          "score": [
+            1,
+            3
+          ],
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH90C000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-09-17",
+          "time": "17:15",
+          "home": "empor",
+          "away": "bsc-rehberge-1945",
+          "venue": "fb-cantianstrasse2410437berlin",
+          "score": [
+            7,
+            2
+          ],
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8JK000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-09-19",
+          "time": "11:30",
+          "home": "sc-staaken",
+          "away": "empor",
+          "venue": "fb-spandauerstrasse8413591berlin",
+          "score": [
+            0,
+            10
+          ],
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8E8000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-09-26",
+          "time": "09:00",
+          "home": "empor",
+          "away": "sv-rot-weiss-viktoria-mitte-08",
+          "venue": "fb-rennbahnstrasse4513086berlin",
+          "score": [
+            14,
+            0
+          ],
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH86K000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-11-07",
+          "time": "09:00",
+          "home": "empor",
+          "away": "bsc-kickers-1900",
+          "venue": "fb-cantianstrasse2410437berlin",
+          "score": null,
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7L4000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-11-21",
+          "time": "10:00",
+          "home": "sc-siemensstadt",
+          "away": "empor",
+          "venue": "fb-rohrdamm616413629berlin",
+          "score": null,
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7H8000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-11-28",
+          "time": "09:00",
+          "home": "empor",
+          "away": "tuerkiyemspor-berlin",
+          "venue": "fb-cantianstrasse2410437berlin",
+          "score": null,
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH78C000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-12-05",
+          "time": "09:30",
+          "home": "sv-bw-hohen-neuendorf",
+          "away": "empor",
+          "venue": "fb-friedrichengelsstrasse21a16540hohenneuendorf",
+          "score": null,
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH9D8000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-12-12",
+          "time": "09:00",
+          "home": "empor",
+          "away": "borussia-pankow-1960",
+          "venue": "fb-cantianstrasse2410437berlin",
+          "score": null,
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH94C000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-12-19",
+          "time": "09:00",
+          "home": "empor",
+          "away": "fsv-hansa-07",
+          "venue": "fb-cantianstrasse2410437berlin",
+          "score": null,
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH80G000000VS5489BTVVG7L386"
+        }
+      ],
+      "extra": [
+        {
+          "date": "2026-08-30",
+          "time": "11:30",
+          "comp": "Pokal",
+          "opp": "Friedrichshagener SV",
+          "empHome": false,
+          "venue": "fb-frstenwalderdamm57012587berlin",
+          "score": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031KIQGT6C000000VS5489BTVSRD0UH9"
+        },
+        {
+          "date": "2026-10-11",
+          "time": "10:45",
+          "comp": "Freundschaft",
+          "opp": "Hertha BSC",
+          "empHome": true,
+          "venue": "fb-paulheysestrasse2510407berlin",
+          "score": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/0328QLNU2K000000VS5489BUVV5V31CI"
+        },
+        {
+          "date": "2026-10-16",
+          "time": "15:30",
+          "comp": "Turnier",
+          "opp": "Mossepokal 🏆",
+          "empHome": null,
+          "venue": "fb-cantianstrasse2410437berlin",
+          "score": null,
+          "note": "gegen versch. Berliner D-Mannschaften · Treffen 14:00, Ende 18:30"
+        },
+        {
+          "date": "2026-10-17",
+          "time": "09:00",
+          "comp": "Pokal",
+          "opp": "SV Buchholz",
+          "empHome": false,
+          "venue": "fb-chamissostrasse91113127berlin",
+          "score": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/0321NQ202O000000VS5489BTVT7QHFUC"
+        },
+        {
+          "date": "2026-10-31",
+          "time": "17:00",
+          "comp": "Turnier",
+          "opp": "Halloweenturnier 🎃",
+          "empHome": null,
+          "venue": "fb-anderwuhlheide16112459berlin",
+          "score": null,
+          "note": "bei SV Askania Coepenick · Treffen 16:30, Ende 20:00"
+        },
+        {
+          "date": "2026-11-14",
+          "time": "11:00",
+          "comp": "Freundschaft",
+          "opp": "Lichtenberg 47",
+          "empHome": false,
+          "venue": "fb-hohenschnhauserstrasse7610369berlin",
+          "score": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/032689MM18000000VS5489BUVV5UN1SE"
+        }
+      ],
+      "results": [
+        {
+          "home": "fsv-hansa-07",
+          "away": "vfb-einheit-zu-pankow-1893",
+          "hs": 3,
+          "as": 5,
+          "date": "2026-09-13",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8IG000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "bsc-kickers-1900",
+          "away": "vfb-einheit-zu-pankow-1893",
+          "hs": 4,
+          "as": 2,
+          "date": "2026-09-26",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8A0000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "tuerkiyemspor-berlin",
+          "away": "vfb-einheit-zu-pankow-1893",
+          "hs": 1,
+          "as": 2,
+          "date": "2026-10-10",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7RO000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "bsc-rehberge-1945",
+          "away": "sc-staaken",
+          "hs": 1,
+          "as": 5,
+          "date": "2026-10-04",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8V8000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "bsc-rehberge-1945",
+          "away": "fsv-hansa-07",
+          "hs": 1,
+          "as": 4,
+          "date": "2026-09-19",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8F8000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sc-siemensstadt",
+          "away": "bsc-rehberge-1945",
+          "hs": 4,
+          "as": 2,
+          "date": "2026-10-10",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7SO000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sc-staaken",
+          "away": "sv-rot-weiss-viktoria-mitte-08",
+          "hs": 1,
+          "as": 2,
+          "date": "2026-09-12",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8KK000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "fsv-hansa-07",
+          "away": "sc-staaken",
+          "hs": 6,
+          "as": 0,
+          "date": "2026-09-27",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH85G000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "bsc-kickers-1900",
+          "away": "sc-staaken",
+          "hs": 2,
+          "as": 2,
+          "date": "2026-10-10",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7TK000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-rot-weiss-viktoria-mitte-08",
+          "away": "sc-siemensstadt",
+          "hs": 3,
+          "as": 5,
+          "date": "2026-09-06",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8O4000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-rot-weiss-viktoria-mitte-08",
+          "away": "tuerkiyemspor-berlin",
+          "hs": 1,
+          "as": 5,
+          "date": "2026-09-20",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8B0000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "tuerkiyemspor-berlin",
+          "away": "bsc-kickers-1900",
+          "hs": 1,
+          "as": 2,
+          "date": "2026-09-05",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8TG000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "bsc-kickers-1900",
+          "away": "sv-bw-hohen-neuendorf",
+          "hs": 1,
+          "as": 2,
+          "date": "2026-09-12",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8N0000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "borussia-pankow-1960",
+          "away": "bsc-kickers-1900",
+          "hs": 7,
+          "as": 2,
+          "date": "2026-09-19",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8C0000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sc-siemensstadt",
+          "away": "tuerkiyemspor-berlin",
+          "hs": 2,
+          "as": 0,
+          "date": "2026-09-13",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8LO000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-bw-hohen-neuendorf",
+          "away": "sc-siemensstadt",
+          "hs": 3,
+          "as": 1,
+          "date": "2026-09-19",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8D4000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sc-siemensstadt",
+          "away": "borussia-pankow-1960",
+          "hs": 3,
+          "as": 3,
+          "date": "2026-09-26",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH88S000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "tuerkiyemspor-berlin",
+          "away": "sv-bw-hohen-neuendorf",
+          "hs": 1,
+          "as": 4,
+          "date": "2026-09-26",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH87K000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-bw-hohen-neuendorf",
+          "away": "borussia-pankow-1960",
+          "hs": 3,
+          "as": 0,
+          "date": "2026-10-10",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7QS000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "borussia-pankow-1960",
+          "away": "fsv-hansa-07",
+          "hs": 3,
+          "as": 0,
+          "date": "2026-09-05",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8PK000000VS5489BTVVG7L386"
+        }
+      ],
+      "fixtures": [
+        {
+          "home": "fsv-hansa-07",
+          "away": "sv-rot-weiss-viktoria-mitte-08",
+          "date": "2026-10-11",
+          "time": "09:45",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7PS000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "bsc-rehberge-1945",
+          "away": "tuerkiyemspor-berlin",
+          "date": "2026-11-07",
+          "time": "10:30",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7N0000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sc-staaken",
+          "away": "sc-siemensstadt",
+          "date": "2026-11-07",
+          "time": "11:30",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7M0000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-rot-weiss-viktoria-mitte-08",
+          "away": "borussia-pankow-1960",
+          "date": "2026-11-08",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7J0000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "vfb-einheit-zu-pankow-1893",
+          "away": "sv-bw-hohen-neuendorf",
+          "date": "2026-11-08",
+          "time": "11:30",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7NS000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "borussia-pankow-1960",
+          "away": "vfb-einheit-zu-pankow-1893",
+          "date": "2026-11-21",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7EG000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "bsc-kickers-1900",
+          "away": "fsv-hansa-07",
+          "date": "2026-11-21",
+          "time": "11:30",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7I4000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-bw-hohen-neuendorf",
+          "away": "bsc-rehberge-1945",
+          "date": "2026-11-21",
+          "time": "09:30",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7FC000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "tuerkiyemspor-berlin",
+          "away": "sc-staaken",
+          "date": "2026-11-21",
+          "time": "16:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7GC000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "bsc-rehberge-1945",
+          "away": "borussia-pankow-1960",
+          "date": "2026-11-28",
+          "time": "10:30",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7A8000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sc-staaken",
+          "away": "sv-bw-hohen-neuendorf",
+          "date": "2026-11-28",
+          "time": "11:30",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH79C000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "fsv-hansa-07",
+          "away": "sc-siemensstadt",
+          "date": "2026-11-29",
+          "time": "09:45",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH778000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "vfb-einheit-zu-pankow-1893",
+          "away": "sv-rot-weiss-viktoria-mitte-08",
+          "date": "2026-11-29",
+          "time": "12:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7BC000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "borussia-pankow-1960",
+          "away": "sc-staaken",
+          "date": "2026-12-05",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH9BK000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "tuerkiyemspor-berlin",
+          "away": "fsv-hansa-07",
+          "date": "2026-12-05",
+          "time": "10:15",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH9ES000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-rot-weiss-viktoria-mitte-08",
+          "away": "bsc-kickers-1900",
+          "date": "2026-12-06",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH9A8000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "vfb-einheit-zu-pankow-1893",
+          "away": "bsc-rehberge-1945",
+          "date": "2026-12-06",
+          "time": "12:45",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH9HK000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "bsc-kickers-1900",
+          "away": "sc-siemensstadt",
+          "date": "2026-12-12",
+          "time": "11:30",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH98S000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "bsc-rehberge-1945",
+          "away": "sv-rot-weiss-viktoria-mitte-08",
+          "date": "2026-12-12",
+          "time": "10:30",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH974000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sc-staaken",
+          "away": "vfb-einheit-zu-pankow-1893",
+          "date": "2026-12-12",
+          "time": "11:30",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH95O000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "fsv-hansa-07",
+          "away": "sv-bw-hohen-neuendorf",
+          "date": "2026-12-13",
+          "time": "09:45",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH92S000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "borussia-pankow-1960",
+          "away": "tuerkiyemspor-berlin",
+          "date": "2026-12-19",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7VG000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "bsc-rehberge-1945",
+          "away": "bsc-kickers-1900",
+          "date": "2026-12-19",
+          "time": "10:30",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH82G000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-rot-weiss-viktoria-mitte-08",
+          "away": "sv-bw-hohen-neuendorf",
+          "date": "2026-12-20",
+          "time": "10:30",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7UG000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "vfb-einheit-zu-pankow-1893",
+          "away": "sc-siemensstadt",
+          "date": "2026-12-20",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH83G000000VS5489BTVVG7L386"
+        }
+      ],
+      "links": {
+        "borussia-pankow-1960": "https://www.fupa.net/team/borussia-pankow-1960-wu13-1-autumn2026",
+        "fsv-hansa-07": "https://www.fupa.net/team/fsv-hansa-07-wu13-1-autumn2026",
+        "tuerkiyemspor-berlin": "https://www.fupa.net/team/tuerkiyemspor-berlin-wu13-1-autumn2026",
+        "bsc-kickers-1900": "https://www.fupa.net/team/bsc-kickers-1900-wu13-1-autumn2026",
+        "sv-rot-weiss-viktoria-mitte-08": "https://www.fupa.net/team/sv-rot-weiss-viktoria-mitte-08-wu13-1-autumn2026",
+        "sc-siemensstadt": "https://www.fupa.net/team/sc-siemensstadt-wu13-1-autumn2026",
+        "vfb-einheit-zu-pankow-1893": "https://www.fupa.net/team/vfb-einheit-zu-pankow-1893-wu13-1-autumn2026",
+        "empor": "https://www.fupa.net/team/sv-empor-berlin-wu13-1-autumn2026",
+        "sv-bw-hohen-neuendorf": "https://www.fupa.net/team/sv-bw-hohen-neuendorf-wu13-1-autumn2026",
+        "sc-staaken": "https://www.fupa.net/team/sc-staaken-wu13-2-autumn2026",
+        "bsc-rehberge-1945": "https://www.fupa.net/team/bsc-rehberge-1945-wu13-1-autumn2026"
+      },
+      "fussball": {
+        "empor": "https://www.fussball.de/mannschaft/sv-empor-berlin-sv-empor-berlin-berlin/-/saison/2627/team-id/02M9GHQ7K4000000VS5489B1VV4JLPLE",
+        "vfb-einheit-zu-pankow-1893": "https://www.fussball.de/mannschaft/vfb-einheit-zu-pankow-vfb-einheit-zu-pankow-berlin/-/saison/2627/team-id/0314FADNV8000000VS5489BSVSCPI5U4",
+        "bsc-rehberge-1945": "https://www.fussball.de/mannschaft/bsc-rehberge-bsc-rehberge-1945-berlin/-/saison/2627/team-id/01OJC1SEBK000000VV0AG811VSI5VLED",
+        "sc-staaken": "https://www.fussball.de/mannschaft/sc-staaken-1919-u12-sc-staaken-berlin/-/saison/2627/team-id/02IJAKA7A4000000VS5489B2VVQ9C6A6",
+        "sv-rot-weiss-viktoria-mitte-08": "https://www.fussball.de/mannschaft/viktoria-mitte-viktoria-mitte-berlin/-/saison/2627/team-id/01SCLKKJ5K000000VS548984VVB63HJG",
+        "bsc-kickers-1900": "https://www.fussball.de/mannschaft/bsc-kickers-bsc-kickers-1900-berlin/-/saison/2627/team-id/02PNPUKET0000000VS5489B2VT4FEOV2",
+        "sc-siemensstadt": "https://www.fussball.de/mannschaft/sc-siemensstadt-sc-siemensstadt-berlin/-/saison/2627/team-id/02BIMD5S74000000VS5489B1VTPVH7C1",
+        "tuerkiyemspor-berlin": "https://www.fussball.de/mannschaft/tuerkiyemspor-berlin-1978-tuerkiyemspor-berlin-berlin/-/saison/2627/team-id/011MIEHI7S000000VTVG0001VTR8C1K7",
+        "sv-bw-hohen-neuendorf": "https://www.fussball.de/mannschaft/bw-hohen-neuendorf-blau-weiss-hohen-neuendorf-berlin/-/saison/2627/team-id/02ESHBE61S000000VS5489B2VVP292BR",
+        "borussia-pankow-1960": "https://www.fussball.de/mannschaft/borussia-pankow-borussia-pankow-berlin/-/saison/2627/team-id/01H91438C4000000VV0AG811VU6HO2AK",
+        "fsv-hansa-07": "https://www.fussball.de/mannschaft/fsv-hansa-07-fsv-hansa-07-berlin/-/saison/2627/team-id/01HF5O1K08000000VV0AG80NVTE4NR7G"
+      }
+    },
+    {
+      "ready": true,
+      "key": "d2",
+      "switchLabel": "D II",
+      "title": "SV Empor Berlin D II",
+      "kicker": "D-Juniorinnen · Bezirksliga",
+      "meta": {
+        "updated": "2026-10-10",
+        "season": "2026/27",
+        "fupa": "https://www.fupa.net/league/d-juniorinnen-bl-1-hinrunde"
+      },
+      "config": {
+        "pseudoGames": 4,
+        "iters": 80,
+        "homeAdvFallback": 1.15,
+        "maxGoals": 9
+      },
+      "teams": {
+        "berlin-pandas": {
+          "name": "Berlin Pandas",
+          "short": "PANDA",
+          "color": "#2464c9",
+          "logo": "berlin-pandas.png"
+        },
+        "berliner-tsc": {
+          "name": "Berliner TSC",
+          "short": "TSC",
+          "color": "#d0342c",
+          "logo": "berliner-tsc.png"
+        },
+        "borussia-pankow-1960": {
+          "name": "Borussia Pankow 1960",
+          "short": "BPA",
+          "color": "#1f8a4c",
+          "logo": "borussia-pankow-1960.png"
+        },
+        "empor": {
+          "name": "SV Empor Berlin",
+          "short": "EMPOR",
+          "color": "#1b4fd8",
+          "us": true,
+          "logo": "empor.png"
+        },
+        "fc-concordia-wilhelmsruh-1895": {
+          "name": "FC Concordia Wilhelmsruh 1895",
+          "short": "WIL",
+          "color": "#e0a100",
+          "logo": "fc-concordia-wilhelmsruh-1895.png"
+        },
+        "pfeffersport": {
+          "name": "Pfeffersport",
+          "short": "SVP",
+          "color": "#1565c0",
+          "logo": "pfeffersport.png"
+        },
+        "sg-rotation-prenzlauer-berg": {
+          "name": "SG Rotation Prenzlauer Berg",
+          "short": "RPB",
+          "color": "#e5561d",
+          "logo": "sg-rotation-prenzlauer-berg.png"
+        },
+        "sv-blau-gelb-berlin": {
+          "name": "SV Blau-Gelb Berlin",
+          "short": "BGB",
+          "color": "#0f9488",
+          "logo": "sv-blau-gelb-berlin.png"
+        },
+        "sv-buchholz": {
+          "name": "SV Buchholz",
+          "short": "SVB",
+          "color": "#6d4c41",
+          "logo": "sv-buchholz.png"
+        },
+        "sv-bw-berolina-mitte-49": {
+          "name": "SV BW Berolina Mitte 49",
+          "short": "BBM",
+          "color": "#7c3aed",
+          "logo": "sv-bw-berolina-mitte-49.png"
+        },
+        "wartenberger-sv-1974": {
+          "name": "Wartenberger SV 1974",
+          "short": "WSV",
+          "color": "#0891b2",
+          "logo": "wartenberger-sv-1974.png"
+        }
+      },
+      "venues": {
+        "fb-esplanade2513187berlin": {
+          "name": "Ibsen-/Eing. Esplanadestr.",
+          "address": "Esplanade 25, 13187 Berlin",
+          "lat": 52.5575576,
+          "lng": 13.4083695
+        },
+        "fb-cantianstrasse2410437berlin": {
+          "name": "Friedr-Ludwig-Jahn-Spp",
+          "address": "Cantianstr. 24, 10437 Berlin",
+          "lat": 52.5435005,
+          "lng": 13.4078817
+        },
+        "fb-kleinehamburgerstrasse610117berlin": {
+          "name": "Auguststraße",
+          "address": "Kleine Hamburger Straße 6, 10117 Berlin",
+          "lat": 52.5271179,
+          "lng": 13.3969123
+        },
+        "fb-rennbahnstrasse4513086berlin": {
+          "name": "Rennbahnstraße",
+          "address": "Rennbahnstr. 45, 13086 Berlin",
+          "lat": 52.5636587,
+          "lng": 13.453952
+        },
+        "fb-dunckerstrasse596010439berlin": {
+          "name": "Tesch-Sportplatz",
+          "address": "Dunckerstr. 59-60, 10439 Berlin",
+          "lat": 52.5492134,
+          "lng": 13.4268222
+        },
+        "fb-hohenschnhauserstrasse7610369berlin": {
+          "name": "Hohenschönhauser Straße",
+          "address": "Hohenschönhauser Str. 76, 10369 Berlin",
+          "lat": 52.5360512,
+          "lng": 13.4683033
+        },
+        "fb-anderwuhlheide16112459berlin": {
+          "name": "SV Askania Coepenick",
+          "address": "An der Wuhlheide 161, 12459 Berlin",
+          "lat": 52.4653304,
+          "lng": 13.5484114
+        },
+        "fb-ernstbuschstrasse2713125berlin": {
+          "name": "Ernst-Busch-Straße",
+          "address": "Ernst-Busch-Str. 27, 13125 Berlin",
+          "lat": 52.6296167,
+          "lng": 13.4913943
+        },
+        "fb-pichelswerderstrasse713187berlin": {
+          "name": "Pichelswerder Straße",
+          "address": "Pichelswerderstr. 7, 13187 Berlin",
+          "lat": 52.5669114,
+          "lng": 13.3956325
+        },
+        "fb-fennpfuhlweg5313059berlin": {
+          "name": "Stadion Wartenberg",
+          "address": "Fennpfuhlweg 53, 13059 Berlin",
+          "lat": 52.5773327,
+          "lng": 13.5135945
+        },
+        "fb-dietzgenstrasse18718913158berlin": {
+          "name": "Nordendarena",
+          "address": "Dietzgenstr. 187/189, 13158 Berlin",
+          "lat": 52.5967713,
+          "lng": 13.4029551
+        },
+        "fb-chamissostrasse91113127berlin": {
+          "name": "Chamissostraße",
+          "address": "Chamissostr. 9-11, 13127 Berlin",
+          "lat": 52.6025893,
+          "lng": 13.4348687
+        }
+      },
+      "teamVenues": {
+        "pfeffersport": "fb-esplanade2513187berlin",
+        "empor": "fb-cantianstrasse2410437berlin",
+        "sv-bw-berolina-mitte-49": "fb-kleinehamburgerstrasse610117berlin",
+        "sv-blau-gelb-berlin": "fb-rennbahnstrasse4513086berlin",
+        "sg-rotation-prenzlauer-berg": "fb-dunckerstrasse596010439berlin",
+        "berliner-tsc": "fb-hohenschnhauserstrasse7610369berlin",
+        "berlin-pandas": "fb-ernstbuschstrasse2713125berlin",
+        "borussia-pankow-1960": "fb-pichelswerderstrasse713187berlin",
+        "wartenberger-sv-1974": "fb-fennpfuhlweg5313059berlin",
+        "fc-concordia-wilhelmsruh-1895": "fb-dietzgenstrasse18718913158berlin",
+        "sv-buchholz": "fb-chamissostrasse91113127berlin"
+      },
+      "matches": [
+        {
+          "date": "2026-09-12",
+          "time": "11:30",
+          "home": "empor",
+          "away": "fc-concordia-wilhelmsruh-1895",
+          "venue": "fb-cantianstrasse2410437berlin",
+          "score": [
+            0,
+            5
+          ],
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELR4O000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-09-16",
+          "time": "17:30",
+          "home": "pfeffersport",
+          "away": "empor",
+          "venue": "fb-esplanade2513187berlin",
+          "score": [
+            2,
+            3
+          ],
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELRDS000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-09-19",
+          "time": "09:00",
+          "home": "sv-bw-berolina-mitte-49",
+          "away": "empor",
+          "venue": "fb-kleinehamburgerstrasse610117berlin",
+          "score": [
+            5,
+            0
+          ],
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELR00000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-09-26",
+          "time": "12:00",
+          "home": "empor",
+          "away": "sv-buchholz",
+          "venue": "fb-rennbahnstrasse4513086berlin",
+          "score": [
+            2,
+            1
+          ],
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQOK000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-10-10",
+          "time": "12:00",
+          "home": "sv-blau-gelb-berlin",
+          "away": "empor",
+          "venue": "fb-rennbahnstrasse4513086berlin",
+          "score": [
+            2,
+            2
+          ],
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQCG000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-11-07",
+          "time": "11:30",
+          "home": "empor",
+          "away": "borussia-pankow-1960",
+          "venue": "fb-cantianstrasse2410437berlin",
+          "score": null,
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQ8S000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-11-21",
+          "time": "10:20",
+          "home": "sg-rotation-prenzlauer-berg",
+          "away": "empor",
+          "venue": "fb-dunckerstrasse596010439berlin",
+          "score": null,
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQ58000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-12-06",
+          "time": "10:45",
+          "home": "berliner-tsc",
+          "away": "empor",
+          "venue": "fb-hohenschnhauserstrasse7610369berlin",
+          "score": null,
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELRP0000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-12-12",
+          "time": "11:30",
+          "home": "empor",
+          "away": "wartenberger-sv-1974",
+          "venue": "fb-cantianstrasse2410437berlin",
+          "score": null,
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELRHO000000VS5489BTVVG7L386"
+        },
+        {
+          "date": "2026-12-19",
+          "time": "12:00",
+          "home": "empor",
+          "away": "berlin-pandas",
+          "venue": "fb-cantianstrasse2410437berlin",
+          "score": null,
+          "st": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQJG000000VS5489BTVVG7L386"
+        }
+      ],
+      "extra": [
+        {
+          "date": "2026-10-16",
+          "time": "15:30",
+          "comp": "Turnier",
+          "opp": "Mossepokal 🏆",
+          "empHome": null,
+          "venue": "fb-cantianstrasse2410437berlin",
+          "score": null,
+          "note": "gegen versch. Berliner D-Mannschaften · Treffen 14:00, Ende 18:30"
+        },
+        {
+          "date": "2026-10-31",
+          "time": "17:00",
+          "comp": "Turnier",
+          "opp": "Halloweenturnier 🎃",
+          "empHome": null,
+          "venue": "fb-anderwuhlheide16112459berlin",
+          "score": null,
+          "note": "bei SV Askania Coepenick · Treffen 16:30, Ende 20:00"
+        }
+      ],
+      "results": [
+        {
+          "home": "berlin-pandas",
+          "away": "pfeffersport",
+          "hs": 5,
+          "as": 3,
+          "date": "2026-09-21",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELR3K000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "pfeffersport",
+          "away": "sv-blau-gelb-berlin",
+          "hs": 2,
+          "as": 2,
+          "date": "2026-09-19",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELR1O000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "borussia-pankow-1960",
+          "away": "pfeffersport",
+          "hs": 0,
+          "as": 5,
+          "date": "2026-09-27",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQR8000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "fc-concordia-wilhelmsruh-1895",
+          "away": "sv-bw-berolina-mitte-49",
+          "hs": 1,
+          "as": 11,
+          "date": "2026-09-06",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELRCS000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "fc-concordia-wilhelmsruh-1895",
+          "away": "berlin-pandas",
+          "hs": 2,
+          "as": 1,
+          "date": "2026-09-20",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELR0S000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-blau-gelb-berlin",
+          "away": "fc-concordia-wilhelmsruh-1895",
+          "hs": 1,
+          "as": 2,
+          "date": "2026-09-26",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQMS000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sg-rotation-prenzlauer-berg",
+          "away": "fc-concordia-wilhelmsruh-1895",
+          "hs": 7,
+          "as": 1,
+          "date": "2026-10-10",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQG4000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-bw-berolina-mitte-49",
+          "away": "sv-buchholz",
+          "hs": 2,
+          "as": 0,
+          "date": "2026-09-12",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELR5K000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-buchholz",
+          "away": "sg-rotation-prenzlauer-berg",
+          "hs": 2,
+          "as": 10,
+          "date": "2026-09-06",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELR8O000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "berliner-tsc",
+          "away": "sv-blau-gelb-berlin",
+          "hs": 0,
+          "as": 9,
+          "date": "2026-09-06",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELRAO000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-blau-gelb-berlin",
+          "away": "wartenberger-sv-1974",
+          "hs": 0,
+          "as": 4,
+          "date": "2026-09-12",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELR2O000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "borussia-pankow-1960",
+          "away": "berliner-tsc",
+          "hs": 10,
+          "as": 3,
+          "date": "2026-09-13",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELR7O000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "wartenberger-sv-1974",
+          "away": "borussia-pankow-1960",
+          "hs": 16,
+          "as": 0,
+          "date": "2026-09-20",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQTC000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "berliner-tsc",
+          "away": "sg-rotation-prenzlauer-berg",
+          "hs": 3,
+          "as": 16,
+          "date": "2026-09-20",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQUC000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sg-rotation-prenzlauer-berg",
+          "away": "wartenberger-sv-1974",
+          "hs": 3,
+          "as": 7,
+          "date": "2026-09-26",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQQC000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "wartenberger-sv-1974",
+          "away": "berlin-pandas",
+          "hs": 4,
+          "as": 0,
+          "date": "2026-09-06",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELR9O000000VS5489BTVVG7L386"
+        }
+      ],
+      "fixtures": [
+        {
+          "home": "berlin-pandas",
+          "away": "sv-buchholz",
+          "date": "2026-10-10",
+          "time": "13:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQD8000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "berliner-tsc",
+          "away": "wartenberger-sv-1974",
+          "date": "2026-10-11",
+          "time": "09:15",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQE4000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "borussia-pankow-1960",
+          "away": "sv-bw-berolina-mitte-49",
+          "date": "2026-10-11",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQH0000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "berlin-pandas",
+          "away": "sv-blau-gelb-berlin",
+          "date": "2026-11-07",
+          "time": "13:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQ80000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "pfeffersport",
+          "away": "berliner-tsc",
+          "date": "2026-11-07",
+          "time": "10:15",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQBK000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-bw-berolina-mitte-49",
+          "away": "sg-rotation-prenzlauer-berg",
+          "date": "2026-11-07",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQ9K000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-buchholz",
+          "away": "wartenberger-sv-1974",
+          "date": "2026-11-08",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQ6S000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-bw-berolina-mitte-49",
+          "away": "sv-blau-gelb-berlin",
+          "date": "2026-11-15",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQK8000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "berliner-tsc",
+          "away": "fc-concordia-wilhelmsruh-1895",
+          "date": "2026-11-22",
+          "time": "09:15",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQ3K000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "borussia-pankow-1960",
+          "away": "berlin-pandas",
+          "date": "2026-11-22",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQ64000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-buchholz",
+          "away": "sv-blau-gelb-berlin",
+          "date": "2026-11-22",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQ20000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "wartenberger-sv-1974",
+          "away": "pfeffersport",
+          "date": "2026-11-22",
+          "time": "11:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQ2S000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "berlin-pandas",
+          "away": "sg-rotation-prenzlauer-berg",
+          "date": "2026-11-28",
+          "time": "13:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELPU8000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "pfeffersport",
+          "away": "sv-buchholz",
+          "date": "2026-11-28",
+          "time": "10:15",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQ18000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-blau-gelb-berlin",
+          "away": "borussia-pankow-1960",
+          "date": "2026-11-28",
+          "time": "12:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELPTC000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-bw-berolina-mitte-49",
+          "away": "berliner-tsc",
+          "date": "2026-11-28",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELPVO000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "fc-concordia-wilhelmsruh-1895",
+          "away": "wartenberger-sv-1974",
+          "date": "2026-11-29",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQ0G000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "pfeffersport",
+          "away": "fc-concordia-wilhelmsruh-1895",
+          "date": "2026-12-05",
+          "time": "10:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELRTG000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sg-rotation-prenzlauer-berg",
+          "away": "sv-blau-gelb-berlin",
+          "date": "2026-12-06",
+          "time": "12:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELRS4000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-buchholz",
+          "away": "borussia-pankow-1960",
+          "date": "2026-12-06",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELRMC000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "wartenberger-sv-1974",
+          "away": "sv-bw-berolina-mitte-49",
+          "date": "2026-12-06",
+          "time": "11:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELRNO000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "berlin-pandas",
+          "away": "berliner-tsc",
+          "date": "2026-12-12",
+          "time": "13:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELRG8000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-bw-berolina-mitte-49",
+          "away": "pfeffersport",
+          "date": "2026-12-12",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELRIO000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "borussia-pankow-1960",
+          "away": "sg-rotation-prenzlauer-berg",
+          "date": "2026-12-13",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELRL4000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "fc-concordia-wilhelmsruh-1895",
+          "away": "sv-buchholz",
+          "date": "2026-12-13",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELRK0000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "pfeffersport",
+          "away": "sg-rotation-prenzlauer-berg",
+          "date": "2026-12-19",
+          "time": "10:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQM0000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "fc-concordia-wilhelmsruh-1895",
+          "away": "borussia-pankow-1960",
+          "date": "2026-12-20",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQL4000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-buchholz",
+          "away": "berliner-tsc",
+          "date": "2026-12-20",
+          "time": "09:00",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQHS000000VS5489BTVVG7L386"
+        }
+      ],
+      "links": {
+        "fc-concordia-wilhelmsruh-1895": "https://www.fupa.net/team/fc-concordia-wilhelmsruh-1895-wu13-1-autumn2026",
+        "sv-bw-berolina-mitte-49": "https://www.fupa.net/team/sv-bw-berolina-mitte-49-wu13-2-autumn2026",
+        "sv-buchholz": "https://www.fupa.net/team/sv-buchholz-wu13-1-autumn2026",
+        "sg-rotation-prenzlauer-berg": "https://www.fupa.net/team/sg-rotation-prenzlauer-berg-wu13-1-autumn2026",
+        "berliner-tsc": "https://www.fupa.net/team/berliner-tsc-wu13-1-autumn2026",
+        "sv-blau-gelb-berlin": "https://www.fupa.net/team/sv-blau-gelb-berlin-wu13-1-autumn2026",
+        "wartenberger-sv-1974": "https://www.fupa.net/team/wartenberger-sv-1974-wu13-1-autumn2026",
+        "berlin-pandas": "https://www.fupa.net/team/berlin-pandas-wu13-1-autumn2026",
+        "empor": "https://www.fupa.net/team/sv-empor-berlin-wu13-2-autumn2026",
+        "borussia-pankow-1960": "https://www.fupa.net/team/borussia-pankow-1960-wu13-2-autumn2026",
+        "pfeffersport": "https://www.fupa.net/team/pfeffersport-wu13-1-autumn2026"
+      },
+      "fussball": {
+        "pfeffersport": "https://www.fussball.de/mannschaft/pfeffersport-pfeffersport-berlin/-/saison/2627/team-id/02KJ388HT4000000VS5489B1VUKJSJD3",
+        "empor": "https://www.fussball.de/mannschaft/sv-empor-berlin-ii-sv-empor-berlin-berlin/-/saison/2627/team-id/031A75T708000000VS5489BRVVNAT1LG",
+        "fc-concordia-wilhelmsruh-1895": "https://www.fussball.de/mannschaft/fc-concordia-wilhelmsruh-concordia-wilhelmsruh-berlin/-/saison/2627/team-id/02ETBBG6QG000000VS5489B1VT0RKM5V",
+        "sv-bw-berolina-mitte-49": "https://www.fussball.de/mannschaft/berolina-mitte-ii-bw-berolina-mitte-berlin/-/saison/2627/team-id/01HHO0Q2L0000000VV0AG80NVT6JKAPB",
+        "sv-buchholz": "https://www.fussball.de/mannschaft/sv-buchholz-sv-buchholz-berlin/-/saison/2627/team-id/011MI9KA0K000000VTVG0001VTR8C1K7",
+        "sv-blau-gelb-berlin": "https://www.fussball.de/mannschaft/sv-blau-gelb-berlin-sv-blau-gelb-berlin-berlin/-/saison/2627/team-id/02ERI2HUN4000000VS5489B2VVP292BR",
+        "borussia-pankow-1960": "https://www.fussball.de/mannschaft/borussia-pankow-ii-borussia-pankow-berlin/-/saison/2627/team-id/0208JQ2M94000000VS548984VV30KF68",
+        "sg-rotation-prenzlauer-berg": "https://www.fussball.de/mannschaft/rotation-prenzlauer-berg-rotation-prenzlauer-berg-berlin/-/saison/2627/team-id/0317CRUHDG000000VS5489BSVSCPI5U4",
+        "berliner-tsc": "https://www.fussball.de/mannschaft/berliner-tsc-berliner-tsc-berlin/-/saison/2627/team-id/019OTLC9EO000000VV0AG80NVUQ1MD7G",
+        "wartenberger-sv-1974": "https://www.fussball.de/mannschaft/wartenberger-sv-wartenberger-sv-berlin/-/saison/2627/team-id/02TJ1N70DO000000VS5489BSVUALD4UK",
+        "berlin-pandas": "https://www.fussball.de/mannschaft/berlin-pandas-berlin-pandas-berlin/-/saison/2627/team-id/02U10N8RGG000000VS5489BRVV0SAKJS"
+      }
+    }
+  ]
+}
