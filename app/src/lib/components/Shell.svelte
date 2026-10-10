@@ -1,82 +1,189 @@
 <script lang="ts">
-	import { useData } from '$lib/data/queries';
-	import LeagueSwitcher from './LeagueSwitcher.svelte';
+	import { untrack } from 'svelte';
+	import { useData, useDistricts } from '$lib/data/queries';
+	import { buildLeagueModel } from '$lib/model/league';
+	import { AppState, setAppState } from '$lib/state.svelte';
 	import type { League } from '$schema/data-contract';
+	import LeagueSwitcher from './LeagueSwitcher.svelte';
+	import Icon from './Icon.svelte';
+	import Spotlight from './Spotlight.svelte';
+	import Spielplan from './views/Spielplan.svelte';
+	import Karte from './views/Karte.svelte';
+	import Tabelle from './views/Tabelle.svelte';
+	import Ligaspiele from './views/Ligaspiele.svelte';
+	import Overlay from './Overlay.svelte';
+	import '../styles/ported.css';
 
-	const query = useData();
+	const data = useData();
+	const districts = useDistricts();
+	const app = new AppState();
+	setAppState(app);
 
-	let selectedKey = $state<string | null>(null);
-
-	const leagues = $derived(query.data?.leagues ?? []);
-	const active = $derived<League | undefined>(
-		leagues.find((l) => l.key === selectedKey) ?? leagues[0]
+	const available = (l: League) => Object.keys(l.teams).length > 0;
+	const leagues = $derived(data.data?.leagues ?? []);
+	const avail = $derived(leagues.filter(available));
+	const activeLeague = $derived(
+		avail.find((l) => l.key === (app.activeKey ?? 'd2')) ?? avail[0] ?? null
 	);
+	const model = $derived(activeLeague ? buildLeagueModel(activeLeague, app.now) : null);
 
-	const teamName = (league: League, slug: string) => league.teams[slug]?.name ?? slug;
-	const formatScore = (score: readonly [number, number] | null) =>
-		score ? `${String(score[0])} : ${String(score[1])}` : '–';
+	const TABS = [
+		{ id: 'spiele', label: 'Spiele' },
+		{ id: 'karte', label: 'Karte' },
+		{ id: 'tabelle', label: 'Tabelle' },
+		{ id: 'ligaspiele', label: 'Ligaspiele' }
+	];
+
+	// tick the clock so match status + the countdown stay live
+	$effect(() => {
+		const id = setInterval(() => {
+			app.now = Date.now();
+		}, 1000);
+		return () => {
+			clearInterval(id);
+		};
+	});
+
+	// adopt a default active league once the data is known
+	$effect(() => {
+		if (app.activeKey === null && activeLeague) app.activeKey = activeLeague.key;
+	});
+
+	// on league change: load its map state and pre-select the next game (highlighted in list + map)
+	$effect(() => {
+		const lg = activeLeague;
+		if (!lg) return;
+		untrack(() => {
+			app.loadMapState(lg.key);
+			const m = buildLeagueModel(lg, app.now);
+			const j = m.matches.findIndex((x) => x.status === 'next');
+			app.selMatch = j >= 0 ? j : null;
+			app.selVenue = j >= 0 ? (m.matches[j]?.venue ?? null) : null;
+		});
+	});
+
+	const subline = $derived(
+		model
+			? `Saison ${model.league.meta.season} · Stand ${model.league.meta.updated.split('-').reverse().join('.')}`
+			: ''
+	);
 </script>
 
-<div class="mx-auto max-w-[1160px] px-[clamp(14px,3vw,26px)] pb-10">
-	<header
-		class="my-4 rounded-[22px] bg-linear-to-br from-[#1f57e0] to-[#0e2a72] px-[clamp(16px,3.2vw,26px)] py-5 text-white shadow-[0_18px_44px_rgba(18,42,107,0.34)]"
-	>
-		<p class="text-[11.5px] font-bold tracking-wider text-white/85 uppercase">
-			{active?.kicker ?? 'D-Juniorinnen'}
-		</p>
-		<h1 class="mt-1 flex flex-wrap items-center gap-2.5 text-[clamp(22px,4.6vw,33px)] text-white">
-			SV Empor Berlin
-			{#if leagues.length > 0 && active}
-				<LeagueSwitcher
-					{leagues}
-					activeKey={active.key}
-					onselect={(key: string) => {
-						selectedKey = key;
-					}}
-				/>
+<svelte:head>
+	<title>{model ? model.league.title + ' · D-Juniorinnen' : 'SV Empor Berlin D-Juniorinnen'}</title>
+</svelte:head>
+
+<div class="wrap">
+	<header class="top">
+		<div class="brandrow">
+			{#if model?.team('empor').logo}
+				<span class="crest logo" role="img" aria-label={model.league.title}>
+					<img src="/logos/{model.team('empor').logo}" alt={model.league.title} />
+				</span>
+			{:else}
+				<span class="crest" role="img" aria-label="SV Empor Berlin">
+					<svg viewBox="0 0 54 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+						<path d="M3 4h48v30c0 13.5-11 21-24 25C14 55 3 47.5 3 34Z" fill="#fff" />
+						<path d="M3 4h48v9H3Z" fill="#1b4fd8" />
+						<text
+							x="27"
+							y="35"
+							text-anchor="middle"
+							font-family="Space Grotesk,Arial,sans-serif"
+							font-weight="700"
+							font-size="19"
+							fill="#122a6b"
+							letter-spacing="1">EB</text
+						>
+						<circle cx="27" cy="46" r="6.8" fill="#1b4fd8" />
+						<path d="M27 42.6l3.4 2.35-1.3 3.85h-4.2L23.6 45z" fill="#fff" />
+					</svg>
+				</span>
 			{/if}
-		</h1>
-		{#if active}
-			<p class="mt-1 text-[12.5px] text-white/80">
-				Saison {active.meta.season} · Stand {active.meta.updated}
-			</p>
-		{/if}
+			<div class="id">
+				{#if model}
+					{#if model.league.meta.fupa}
+						<a class="kick link" href={model.league.meta.fupa} target="_blank" rel="noopener"
+							>{model.league.kicker}</a
+						>
+					{:else}
+						<span class="kick">{model.league.kicker}</span>
+					{/if}
+					<h1>
+						{#if avail.length > 1}
+							SV Empor Berlin
+							<LeagueSwitcher leagues={avail} activeKey={model.key} onselect={app.setLeague} />
+						{:else}
+							{model.league.title}
+						{/if}
+					</h1>
+					<div class="sub">{subline}</div>
+				{:else}
+					<h1>SV Empor Berlin</h1>
+				{/if}
+			</div>
+			<div class="tools">
+				<button
+					class="iconbtn"
+					title="Hell/Dunkel"
+					aria-label="Hell/Dunkel"
+					onclick={app.toggleTheme}
+				>
+					<Icon name="theme" size={17} />
+				</button>
+			</div>
+		</div>
 	</header>
 
-	{#if query.isPending}
-		<p class="rounded-card bg-surface p-4 text-muted shadow-card" role="status">Lade Daten …</p>
-	{:else if query.isError}
-		<div class="rounded-card border border-loss bg-surface p-4 shadow-card" role="alert">
-			<p class="font-semibold text-loss">Die Daten konnten nicht geladen werden.</p>
-			<p class="mt-1 text-sm text-muted">{query.error.message}</p>
-			<button
-				type="button"
-				class="mt-3 cursor-pointer rounded-lg bg-brand px-3 py-2 text-sm font-bold text-white"
-				onclick={() => void query.refetch()}
-			>
+	{#if data.isPending}
+		<p class="panel" style="padding:16px" role="status">Lade Daten …</p>
+	{:else if data.isError}
+		<div class="panel" style="padding:16px" role="alert">
+			<p style="color:var(--loss);font-weight:700">Die Daten konnten nicht geladen werden.</p>
+			<p style="color:var(--muted);margin-top:4px">{data.error.message}</p>
+			<button class="btn primary" style="margin-top:12px" onclick={() => void data.refetch()}>
 				Erneut versuchen
 			</button>
 		</div>
-	{:else if !active || active.matches.length === 0}
-		<p class="rounded-card bg-surface p-4 text-muted shadow-card">Keine Spiele vorhanden.</p>
+	{:else if !model}
+		<p class="panel" style="padding:16px">Keine Spiele vorhanden.</p>
 	{:else}
-		<section class="rounded-card border border-line bg-surface shadow-card">
-			<h2 class="px-4 pt-4 pb-2 text-base">Spielplan</h2>
-			<table class="w-full text-sm">
-				<tbody>
-					{#each active.matches as match (match.url)}
-						<tr class="border-t border-line">
-							<td class="px-4 py-2 whitespace-nowrap text-muted">{match.date} · {match.time}</td>
-							<td class="px-2 py-2">
-								{teamName(active, match.home)} – {teamName(active, match.away)}
-							</td>
-							<td class="px-4 py-2 text-right font-display font-semibold tabular-nums">
-								{formatScore(match.score)}
-							</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
+		<Spotlight {model} />
+
+		<nav class="seg" aria-label="Ansicht wählen">
+			{#each TABS as tab (tab.id)}
+				<button
+					class:on={app.section === tab.id}
+					onclick={() => {
+						app.section = tab.id;
+					}}>{tab.label}</button
+				>
+			{/each}
+		</nav>
+
+		<div class="grid">
+			<section data-sec="spiele" class:active={app.section === 'spiele'}>
+				<Spielplan {model} />
+			</section>
+			<section data-sec="karte" class:active={app.section === 'karte'}>
+				<Karte {model} districts={districts.data ?? null} />
+			</section>
+		</div>
+
+		<section data-sec="tabelle" class="tablewrap" class:active={app.section === 'tabelle'}>
+			<Tabelle {model} />
 		</section>
+
+		<section data-sec="ligaspiele" class="tablewrap" class:active={app.section === 'ligaspiele'}>
+			<Ligaspiele {model} />
+		</section>
+
+		<div class="foot">
+			Privates, nicht-kommerzielles Projekt für die Mannschaft — keine offizielle Vereinsseite.<br
+			/>
+			Prognosen sind ein statistisches Modell, kein Orakel.
+		</div>
+
+		<Overlay {model} />
 	{/if}
 </div>

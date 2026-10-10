@@ -23,7 +23,10 @@ export default ts.config(
 		},
 		rules: {
 			// typescript-eslint recommends against no-undef on TypeScript projects.
-			'no-undef': 'off'
+			'no-undef': 'off',
+			// This SPA only links OUT (fussball.de match pages, Google Maps routes) - there is no
+			// in-app SvelteKit navigation that would need resolve() for a base path.
+			'svelte/no-navigation-without-resolve': 'off'
 		}
 	},
 	{

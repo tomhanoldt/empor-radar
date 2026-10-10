@@ -210,24 +210,39 @@ Phase 6  F1 ∥ F2 docs + cleanup ................ (parallel, late)
 
 ### Phase 3 — Port the view layer · shell first, then **views in parallel**
 
-- [ ] **C1** `Coder` — App shell (sync, lands first): layout, header + club crest, **league
-      switcher (D I / D II)**, tab navigation, theme toggle, **Svelte Query provider + data query**
-      wiring, loading/error/empty states. **← gate to the parallel view group**
+- [x] **C1** `Coder` — ✅ App shell done + tested: `Shell.svelte` (header + club crest with
+      monogram fallback, **D I / D II league switcher**, seg tab navigation, theme toggle,
+      subline/footer), `AppState` runes store (`state.svelte.ts`) shared via context, Svelte Query
+      `useData`/`useDistricts` wiring with loading/error/empty states, 1 s `now` tick for live
+      status + countdown. Default league `d2` (as the old app).
 
-Parallel group (separate components, isolated worktrees; each gets a Reviewer pass in CR):
+Parallel group (done as one coherent slice: pure-TS computation modules in `app/src/lib/model/` +
+componentised views; unit + component tested):
 
-- [ ] **C2** `Coder` — **Spielplan** view: schedule list, next-match hero, filters.
-- [ ] **C3** `Coder` — **Karte** view: self-drawn SVG map from `districts.json`, pan/zoom/pinch
-      (incl. iOS gesture handling), venue markers, legend.
-- [ ] **C4** `Coder` — **Tabelle** view: client-side standings, prediction columns, data-warning
-      note.
-- [ ] **C5** `Coder` — **Ligaspiele** view.
-- [ ] **C6** `Coder` — Overlays: team detail, venue detail, match detail, extra/tournament detail.
-- [ ] **C7** `Coder` — Cross-cutting: logos as `<img src="logos/…">` with monogram fallback; and
-      **fussball.de label scrub** — neutralize visible link text (e.g. "Zum Spiel"/"Spielinfo").
-      **Decision needed:** keep the `href` to fussball.de or drop the links entirely.
-- [ ] **CR** `Reviewer` — Review every view (`/code-review`) and check **visual/behavioral parity**
-      against the current page.
+- [x] **C2** `Coder` — ✅ **Spielplan** done + tested: `views/Spielplan.svelte` + `Spotlight.svelte`
+      (next-match hero with live countdown pill), Alle/Nur-Liga filter, league + non-league rows,
+      Rückrunde separator, next marker, result/forecast. Deviation: the desktop JS that matches the
+      list height to the map panel and smooth-centres the selected row is not ported (CSS
+      `max-height` still applies); auto-advance is driven by the 1 s tick instead of a 60 s timer.
+- [x] **C3** `Coder` — ✅ **Karte** done: `views/Karte.svelte` — self-drawn SVG from `districts.json`,
+      the near-Mercator projection, venue markers (next/later/past/extra + selection), legend, zoom
+      buttons, and the full pan/zoom/pinch gesture set (mouse drag, 1-finger pan, 2-finger pinch,
+      iOS `gesture*` events), per-league persisted pan/zoom. Projection/marker logic unit-tested;
+      the venue-sheet open path is component-tested (pointer gestures themselves are not simulated).
+- [x] **C4** `Coder` — ✅ **Tabelle** done + tested: `views/Tabelle.svelte` — client-side standings,
+      sortable columns, points-based rank column, form pills, data-warning note.
+- [x] **C5** `Coder` — ✅ **Ligaspiele** done + tested: `views/Ligaspiele.svelte` — all league games,
+      day grouping, played→upcoming boundary marker + auto-scroll, fuzzy team search, live/forecast.
+- [x] **C6** `Coder` — ✅ Overlays done + tested: `Overlay.svelte` (sheet stack + back/close/esc) with
+      `TeamSheet`, `MatchSheet`, `VenueSheet`, `ExtraSheet` + shared blocks (OddsBig, CompareBlock,
+      StrengthBlock, GamesBlock, Explain). Open/close of each is component-tested.
+- [x] **C7** `Coder` — ✅ Cross-cutting done + tested: `Badge.svelte` renders `<img src="/logos/…">`
+      with coloured-monogram fallback; **fussball.de scrub** — hrefs kept (decision §8), every visible
+      label neutral German ("Zum Spiel" / "Zur Mannschaft"). Built JS has zero visible "fussball.de"
+      text; a test asserts no visible "fussball.de"/"fupa" string in the page.
+- [ ] **CR** `Reviewer` — Not run by this agent. Status: all C1–C7 implemented, `make app-lint` +
+      `make app-test` (57 tests) + `make app-build` green; legacy `make test` + `make build` still
+      pass. Awaiting `/code-review` + visual parity pass.
 
 **← gate to Phase 4:** C1–C7 ✅ and CR passed.
 
