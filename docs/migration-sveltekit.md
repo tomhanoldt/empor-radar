@@ -255,8 +255,8 @@ componentised views; unit + component tested):
 - [ ] **D2** `Coder` — Quality gates wired into `make check` (all must pass with zero warnings):
       ESLint (flat, type-aware) + Prettier `--check` + `svelte-check` + unit tests + build; Biome
       still on `src/scraper/`.
-- [ ] **D3** `Coder` — Port Playwright e2e to the new built site (served statically with runtime
-      `data.json`).
+- [x] **D3** `Coder` — Port Playwright e2e to the new built site (served statically with runtime
+      `data.json`). ✅ `make app-e2e`: `playwright.app.config.ts` + `src/e2e-app/` (12 tests, Node static server in the PW image).
 - [ ] **DR** `Reviewer` — Full review; `make check` and `make e2e` green. **← gate to Phase 5**
 
 ---

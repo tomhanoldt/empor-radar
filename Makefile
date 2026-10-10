@@ -92,6 +92,11 @@ app-dev:
 app-build:
 	docker compose run --rm app-build
 
+# E2E (Playwright, pinned image) against the built SvelteKit site in dist/ (served over HTTP by Node).
+# Builds the app first (network-free); the browser run needs no external network either.
+app-e2e: app-build
+	docker run --rm --ipc=host -v "$(TOPDIR)":/work -w /work $(PW_IMAGE) npx playwright test -c playwright.app.config.ts $(ARGS)
+
 # Serve the built dist/ at http://127.0.0.1:4173 (Ctrl+C to stop)
 app-preview:
 	docker compose run --rm --service-ports app-preview
