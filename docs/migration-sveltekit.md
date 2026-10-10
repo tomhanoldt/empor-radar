@@ -173,7 +173,7 @@ Phase 6  F1 ∥ F2 docs + cleanup ................ (parallel, late)
 
 **Track B — SvelteKit scaffold + toolchain** (B1→B2→B3 sequential within the track)
 
-- [ ] **B1** `Planner` — Toolchain design: SvelteKit + `adapter-static` (SPA: `ssr=false`,
+- [x] **B1** `Planner` — Toolchain design: SvelteKit + `adapter-static` (SPA: `ssr=false`,
       prerendered shell, runtime fetch), Tailwind, `@tanstack/svelte-query`, `@fontsource/inter` +
       `@fontsource/space-grotesk` (self-hosted), TypeScript, plus the validation stack: ESLint 9
       flat config + type-aware `typescript-eslint` + `eslint-plugin-svelte`, Prettier
@@ -182,14 +182,17 @@ Phase 6  F1 ∥ F2 docs + cleanup ................ (parallel, late)
       on `src/scraper/`). Define how Vite runs **inside the pinned Bun image** and the
       Makefile/compose targets (`app-dev`, `app-build`, `app-preview`, `lint`, `format`). Pick output
       dir and how `public/*` assets are served.
-- [ ] **B2** `Coder` — Scaffold the app, wire Tailwind + CSS-variable theming (port the light/dark
+- [x] **B2** `Coder` — Scaffold the app, wire Tailwind + CSS-variable theming (port the light/dark
       token set), set up Svelte Query provider, self-host fonts via `@fontsource` (no external
       `<link>`), configure `adapter-static`, wire ESLint + Prettier + svelte-check, dockerize
       build+preview, add deps to the single `package.json`/`bun.lock`, pin any new image by
       tag+digest.
-- [ ] **B3** `Reviewer` — Review: builds reproducibly in Docker, **no external font/CDN requests**
+- [x] **B3** `Reviewer` — Review: builds reproducibly in Docker, **no external font/CDN requests**
       (DSGVO), static output is a self-contained shell, theming tokens match, lint/format/svelte-check
       pass clean (zero warnings).
+      ✅ Done (Track B, 2026-10-11): SvelteKit 2/Svelte 5 + adapter-static SPA (`fallback: 404.html`) -> `dist/`; repo-root `public/` is `kit.files.assets` (served in dev, copied on build); Bun workspace `app` with one root `bun.lock`.
+      ✅ Done: `app/` scaffold, Tailwind v4 + ported theme tokens, self-hosted fontsource fonts, `@tanstack/svelte-query` v6 (function-options API) + zod-validated `/data.json` + `/districts.json`, ESLint9/Prettier/svelte-check, Vitest + testing-library, compose services + `make app-*` wired into `make check`.
+      ✅ Verified: `make app-build` network-free, no googleapis/gstatic in `dist/`, `make app-lint` (ESLint zero warnings + Prettier + svelte-check) and `make app-test` (8 tests) green; scraper `make test`/`typecheck`/`lint`/`build` unaffected.
 
 **← gate to Phase 2:** A3 and B3 both ✅.
 

@@ -2,6 +2,7 @@
   "name": "empor-radar",
   "private": true,
   "type": "module",
+  "workspaces": ["app"],
   "description": "Empor Radar: scraper (TS/Bun), build and E2E - one package.json for the whole repo.",
   "scripts": {
     "scrape": "bun run src/scraper/main.ts",

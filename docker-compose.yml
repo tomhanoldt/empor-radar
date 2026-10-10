@@ -62,3 +62,61 @@ services:
     volumes:
       - ./:/repo:ro
     command: ["bun", "run", "src/serve.ts", "8137"]
+
+  # --- SvelteKit app (app/) -> static SPA in dist/. Vite runs inside the pinned Bun image. ---
+
+  # Dev server with HMR on http://127.0.0.1:5173 (needs no network; serves repo-root public/).
+  app-dev:
+    image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
+    working_dir: /repo/app
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./:/repo
+    command: ["bun", "run", "dev"]
+
+  # Production build -> repo-root dist/ (incl. public/ data.json, districts.json, logos/). No network.
+  app-build:
+    image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
+    working_dir: /repo/app
+    network_mode: "none"
+    volumes:
+      - ./:/repo
+    command: ["bun", "run", "build"]
+
+  # Serve the built dist/ (SvelteKit preview) on http://127.0.0.1:4173.
+  app-preview:
+    image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
+    working_dir: /repo/app
+    ports:
+      - "4173:4173"
+    volumes:
+      - ./:/repo
+    command: ["bun", "run", "preview"]
+
+  # Vitest unit + component tests (jsdom). No network.
+  app-test:
+    image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
+    working_dir: /repo/app
+    network_mode: "none"
+    volumes:
+      - ./:/repo
+    command: ["bun", "run", "test"]
+
+  # Prettier --check + ESLint (type-aware, zero warnings) + svelte-check. No network.
+  app-lint:
+    image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
+    working_dir: /repo/app
+    network_mode: "none"
+    volumes:
+      - ./:/repo
+    command: ["sh", "-c", "bun run lint && bun run check"]
+
+  # Prettier --write on app/.
+  app-format:
+    image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
+    working_dir: /repo/app
+    network_mode: "none"
+    volumes:
+      - ./:/repo
+    command: ["bun", "run", "format"]

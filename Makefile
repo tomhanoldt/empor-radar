@@ -63,8 +63,9 @@ test:
 lint:
 	$(BUN) bunx @biomejs/biome@$(BIOME_VERSION) lint src
 
-# Full check before publishing: lint + types + tests + build
-check: lint typecheck test build
+# Full check before publishing: scraper lint/types/tests/build + SvelteKit app lint/svelte-check/tests/build.
+# NOTE: app-build and the legacy build both write dist/ (the SvelteKit build runs last and wins).
+check: lint typecheck test build app-lint app-test app-build
 
 # Backtest the prediction models. All models, or a selection: make backtest ARGS=adj-negbinom
 backtest:
@@ -80,6 +81,32 @@ update: scrape-ts build
 # Install dependencies (one package.json for the whole repo)
 install:
 	$(BUN) bun install
+
+##@ SvelteKit app (app/ -> static SPA in dist/, all containerised, vite inside the pinned Bun image)
+
+# Dev server with HMR at http://127.0.0.1:5173 (Ctrl+C to stop)
+app-dev:
+	docker compose run --rm --service-ports app-dev
+
+# Production build of the static SPA -> dist/ (+ public/ data.json, districts.json, logos/). No network.
+app-build:
+	docker compose run --rm app-build
+
+# Serve the built dist/ at http://127.0.0.1:4173 (Ctrl+C to stop)
+app-preview:
+	docker compose run --rm --service-ports app-preview
+
+# Vitest unit + component tests (jsdom + @testing-library/svelte, no network)
+app-test:
+	docker compose run --rm app-test
+
+# Prettier --check + ESLint (type-aware, zero warnings) + svelte-check on app/ (no network)
+app-lint:
+	docker compose run --rm app-lint
+
+# Prettier --write on app/
+app-format:
+	docker compose run --rm app-format
 
 ##@ Preview & publish
 
