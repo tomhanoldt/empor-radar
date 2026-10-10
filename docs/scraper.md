@@ -1,31 +1,42 @@
 # Scraper
 
-`src/scraper/` turns the two data sources into the leagues + crest pool that get injected into
-`src/template.html`. It is TypeScript/Bun, adapter-based, and pure/offline except for the network
-calls in the adapters (all unit tests are network-free).
+`src/scraper/` turns the two data sources (fupa + fussball.de) into validated `public/data.json` and
+populates `public/logos/` (crest files). It is TypeScript/Bun, adapter-based, and pure/offline
+except for the network calls in the adapters (all unit tests are network-free).
 
-Entry point: `main.ts` — generate every league in `scraper.config.json` (repo root), then inject.
-See [data-model.md](data-model.md) for the injected shapes and the markers.
+Entry points:
+- **`main.ts`** — generate every league in `scraper.config.json` (repo root) and write validated
+  `public/data.json`. The schema is `DataFile` from `schema/data-contract.ts`.
+- **`import-logos.ts`** — fetch missing club crests from fupa into `public/logos/`.
 
-    docker compose run --rm scrape-ts   # = bun run src/scraper/cli/main.ts
+```bash
+make scrape-ts              # = bun run src/scraper/cli/main.ts
+make validate-data          # = bun run src/scraper/cli/validate.ts (deployment gate)
+make import-logos           # fetch crests into public/logos/
+```
+
+See [data-contract.md](data-contract.md) for the data.json schema and [data-model.md](data-model.md)
+for the `League` structure.
 
 ## Files (thematic folders under `src/scraper/`)
 
 | Folder / file | Role |
 | --- | --- |
-| `cli/` | The runnable entrypoints: `main.ts` (generate all → inject), `backtest.ts`, `import-logos.ts`. |
-| `pipeline/` | Compose + patch: `generate.ts` (one league from both sources), `inject.ts` + `markers.ts` (the `AUTO:*` blocks), `logos.ts` (crest store, see [Club crests](#club-crests)). |
-| `adapters/` | External data sources: `fupa.ts`, `fussball.ts` (schedule/results/fixtures, per-match venue, match `/spiel/{id}` URLs via `spielUrl`, team-page links via `fetchTeamLinks`; matchplans cached per team-id), and `openapi.yaml` (fupa endpoint reference). |
-| `io/` | Low-level fetch/decode: `http.ts`, `geocode.ts` (Nominatim), `fontdecode.ts` (fussball's WOFF). |
-| `models/` | Prediction-model adapters, `metrics.ts` + backtest. See [prediction-model.md](prediction-model.md). |
-| `config.ts` · `types.ts` · `frontend-extract.ts` | Config load/validate, shared types, the parity-test harness (stay at the scraper root). |
+| **`cli/`** | Runnable entrypoints: `main.ts` (generate all leagues → write `public/data.json`), `validate.ts` (zod-validate `data.json`; deployment gate), `backtest.ts`, `import-logos.ts`. |
+| **`pipeline/`** | Compose: `generate.ts` (one league from both sources), `datafile.ts` (write validated `public/data.json` via the `DataFile` zod schema from `schema/data-contract.ts`). |
+| **`adapters/`** | External data sources: `fupa.ts`, `fussball.ts` (schedule/results/fixtures, per-match venue, match `/spiel/{id}` URLs, team links; matchplans cached per team-id), `openapi.yaml` (fupa endpoint reference). |
+| **`io/`** | Low-level fetch/decode: `http.ts`, `geocode.ts` (Nominatim), `fontdecode.ts` (fussball WOFF). |
+| **`models/`** | Prediction-model adapters, `metrics.ts`, backtest. See [prediction-model.md](prediction-model.md). |
+| **`config.ts` · `types.ts` · `frontend-extract.ts`** | Config load/validate, scraper-internal types (pipeline stages, adapters), parity-test harness. |
 
-The config itself lives at the **repo root** as `scraper.config.json` (it is configuration, not code).
+The config lives at the **repo root** as `scraper.config.json` (configuration, not code). The
+**data contract** lives at **`schema/data-contract.ts`** (the zod schema that scraper produces and
+app consumes).
 
 ## Config-driven leagues (`scraper.config.json`)
 
-Every league is fully generated and injected as one entry in the `AUTO:leagues` array.
-`src/template.html` builds `LEAGUES` and the title switcher from it.
+Every league is fully generated and written as one entry in the `leagues[]` array of `public/data.json`.
+The app reads it via Svelte Query and builds the title switcher from it.
 
 **Adding a team = one entry in `leagues[]`** with only:
 
@@ -108,19 +119,39 @@ defaults to the registered home ground**. fussball.de carries the DFB-official v
 **fussball.de wins**; the fupa home venue is only the fallback when fussball.de gives no location or
 geocoding fails. (Real example: an Empor "home" game at Rennbahnstraße, not the Cantian stadium.)
 
-## Club crests
+## Club crests (files, not base64)
 
-Crests live in a **store keyed by clubSlug**: `public/logos/<clubSlug>.png`, one file per club,
-committed to the repo. Because team keys *are* clubSlugs, a club that plays in both leagues (e.g.
-`empor`, `borussia-pankow-1960`) has exactly **one** file — no duplication.
+Crests live in **`public/logos/<clubSlug>.png`**, one file per club, committed to the repo.
+Because team keys *are* clubSlugs, a club that plays in both leagues (e.g. `empor`,
+`borussia-pankow-1960`) has exactly **one** file — no duplication.
 
-- **`make import-logos`** (`import-logos.ts`) fetches crests from fupa into the store, **only the
-  ones missing** (`ARGS=--force` re-fetches all). Run it once when a new club appears
-  (`make scrape-ts` warns which clubSlugs have no crest) or a crest changed, then commit the PNGs.
-- **`make scrape-ts` does not fetch crests.** `main.ts` reads the store for every clubSlug used
-  across all leagues (`loadLogoPool`), builds one shared pool of `data:` URIs, and injects it
-  **once** into `AUTO:logos` (`SCRAPED_LOGOS`) — so a club shared between leagues embeds its base64
-  crest only once.
+- **`make import-logos`** (`import-logos.ts`) fetches missing crests from fupa into the store
+  (`ARGS=--force` re-fetches all). Run it once when a new club appears or a crest changed, then
+  commit the PNGs. `make scrape-ts` warns which clubSlugs are missing a crest file.
+- **`main.ts` checks each clubSlug's crest file existence** and sets `Team.logo` to the filename
+  (e.g. `"borussia-pankow-1960.png"`) if present, or omits the field if absent. The file is served
+  from the site root: `<img src="/logos/{Team.logo}">`. The app renders a coloured monogram fallback
+  when `logo` is absent (CSS-only, no external request). No more base64 encoding.
+
+## Validation: `make validate-data` (deployment gate)
+
+After `make scrape-ts` writes `public/data.json`, the deployment workflow (`deploy.yml`) runs
+`make validate-data` (see `src/scraper/cli/validate.ts`):
+
+1. Read `public/data.json`.
+2. Parse it through the zod `DataFile` schema from `schema/data-contract.ts` — fails loudly with the
+   offending path/field on any mismatch (type error, missing required field, etc.).
+3. **Cross-checks beyond shape:**
+   - Every `match.home`/`match.away`/`results[].*`/`fixtures[].*` team key exists in `teams`.
+   - Every `teamVenues` value and `match.venue` exists in `venues`.
+   - Every `Team.logo` filename exists in `public/logos/`.
+   - All `leagues[].key` are unique.
+   - At least one league with non-empty `teams` (the "not empty" guard).
+4. Exit non-zero on any failure → the deployment **aborts**, keeps the last-good `data.json` live,
+   and does not deploy broken data to the site.
+
+This is the hard gate between scraper output and live deployment. A corrupted scrape never reaches
+the page.
 
 ## Data integrity — why the guards exist
 
@@ -148,5 +179,13 @@ bug above.) fupa has no standings endpoint (all 404), so fussball.de is the only
 The scraper deliberately loads **only the Hinrunde**. The fupa "rueckrunde" competition is
 currently filled with unusable data (foreign teams + implausible "played" results); merging it
 corrupts table and predictions. The Hin/Rück leg logic (`|H`/`|A`) and the schedule divider stay
-**dormant** in `src/template.html`. Re-enable the merge in `generateLeague` once fupa's Rückrunde
+**dormant** in the data model. Re-enable the merge in `generateLeague` once fupa's Rückrunde
 data is trustworthy.
+
+## Legacy: Template injection (retired at cutover)
+
+The old flow injected league data directly into `src/template.html` via `AUTO:leagues` and
+`AUTO:logos` markers (see the single-file artifact legacy in [architecture.md](architecture.md)).
+That flow still works on the `feat/sveltekit-static` branch but will be removed after the Pages
+cutover. The new scraper writes to `public/data.json` exclusively, which is fetched and rendered
+by the SvelteKit app at runtime.
