@@ -43,14 +43,6 @@
   "_manualGames_comment": "Club-wide hand-entered games/tournaments shown in the schedule + next-game box of EVERY league (D I and D II). A `title` makes it a tournament (no home/away). Per-league entries go in leagues[].manualGames. Fields: date (req), time, opponent|title, home, comp, venue{name,address}, score, url, note.",
   "manualGames": [
     {
-      "date": "2026-10-16",
-      "time": "15:30",
-      "title": "Mossepokal 🏆",
-      "comp": "Turnier",
-      "venue": { "name": "Friedrich-Ludwig-Jahn-Sportpark", "address": "Cantianstraße 24, 10437 Berlin" },
-      "note": "gegen versch. Berliner D-Mannschaften · Treffen 14:00, Ende 18:30"
-    },
-    {
       "date": "2026-10-31",
       "time": "17:00",
       "title": "Halloweenturnier 🎃",
