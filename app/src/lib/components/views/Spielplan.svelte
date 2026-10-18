@@ -112,7 +112,11 @@
 					</div>
 					<div class="mright">
 						{#if item.played && item.score}
-							<div class="score">{item.score[0]}:{item.score[1]}</div>
+							{@const kg = item.empHome === false ? item.score[1] : item.score[0]}
+							{@const og = item.empHome === false ? item.score[0] : item.score[1]}
+							<div class="score {item.empHome === null ? 'draw' : scoreClass(kg, og)}">
+								{kg}:{og}
+							</div>
 						{:else if item === next}
 							<NextMark />
 						{/if}

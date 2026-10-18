@@ -21,6 +21,7 @@ import { computeRatings, strengthOf } from './ratings';
 import { emporView, predict } from './prediction';
 import { decorateExtra, decorateMatches, firstUpcoming } from './schedule';
 import { leagueGamesList } from './leaguegames';
+import { berlinNowWall } from './time';
 
 const FALLBACK_TEAM: Team = { name: '?', short: '?', color: '#888' };
 
@@ -77,7 +78,9 @@ export function buildLeagueModel(league: League, now: number): LeagueModel {
 		predict: (home, away) => predict(ratings, standings, league.config, home, away),
 		emporView: (m) => emporView(ratings, standings, league.config, m),
 		strengthOf: (key) => strengthOf(ratings, standings, key),
-		leagueGames: () => leagueGamesList(league, matches, now),
+		// lgDone/lgLive compare against Berlin wall-clock (wallMs), so pass berlinNowWall, not the
+		// real-instant `now` used for the schedule's matchInstant comparisons.
+		leagueGames: () => leagueGamesList(league, matches, berlinNowWall(new Date(now))),
 		firstUpcoming: () => firstUpcoming(matches, extra),
 		leagueAvg: () => leagueAvg(standings)
 	};

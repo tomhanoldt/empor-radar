@@ -128,4 +128,39 @@ describe('Shell', () => {
 		expect(visible).not.toContain('fussball.de');
 		expect(visible).not.toContain('fupa');
 	});
+
+	it('shows a coloured result for a played non-league game (regression: not white-on-white)', async () => {
+		const raw = JSON.parse(readPublic('data.json')) as { leagues: { extra?: unknown[] }[] };
+		for (const lg of raw.leagues) {
+			lg.extra = [
+				...(lg.extra ?? []),
+				{
+					date: '2026-09-01',
+					time: '10:00',
+					comp: 'Freundschaft',
+					opp: 'Testgegner',
+					empHome: true,
+					venue: null,
+					score: [3, 1]
+				}
+			];
+		}
+		vi.stubGlobal(
+			'fetch',
+			fakeFetch({
+				'/data.json': JSON.stringify(raw),
+				'/districts.json': readPublic('districts.json')
+			})
+		);
+		const { container } = render(Harness);
+		await waitFor(() => {
+			expect(container.querySelector('.mrow.extra .score')).not.toBeNull();
+		});
+		const score = [...container.querySelectorAll('.mrow.extra .score')].find(
+			(s) => s.textContent.replace(/\s/g, '') === '3:1'
+		);
+		// Empor home 3:1 -> a "win" colour class (the bug rendered .score with no colour = invisible)
+		expect(score, 'expected the injected 3:1 friendly to render a coloured score').toBeTruthy();
+		expect(score?.classList.contains('win')).toBe(true);
+	});
 });
