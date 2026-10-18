@@ -378,8 +378,14 @@ function renderList(): void {
       const row = el("div", "mrow extra");
       if (isNext) row.classList.add("next");
       let right = "";
-      if (item.played && item.score) right = `<div class="score">${item.score[0]}:${item.score[1]}</div>`;
-      else if (isNext) right = NEXTMARK;
+      if (item.played && item.score) {
+        // Same look as league rows: Empor-perspective score + win/loss/draw colour. Tournaments
+        // (empHome === null) have no Empor side, so show the raw score with a neutral colour.
+        const [h, a] = item.score;
+        const kg = item.empHome === false ? a : h, og = item.empHome === false ? h : a;
+        const rc = item.empHome === null ? "draw" : kg > og ? "win" : kg < og ? "loss" : "draw";
+        right = `<div class="score ${rc}">${item.empHome === null ? `${h}:${a}` : `${kg}:${og}`}</div>`;
+      } else if (isNext) right = NEXTMARK;
       const ha = item.empHome === null ? "" : `<span class="ha ${item.empHome ? 'home' : 'away'}">${item.empHome ? 'Heim' : 'Auswärts'}</span>`;
       row.innerHTML = `
         <div class="mdate"><span class="dow">${DOW[d.getDay()]}</span><span class="d">${d.getDate()}</span><span class="mo">${MONTH[d.getMonth()]}</span></div>
