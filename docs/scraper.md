@@ -25,7 +25,7 @@ for the `League` structure.
 | **`cli/`** | Runnable entrypoints: `main.ts` (generate all leagues → write `public/data.json`), `validate.ts` (zod-validate `data.json`; deployment gate), `backtest.ts`, `import-logos.ts`. |
 | **`pipeline/`** | Compose: `generate.ts` (one league from both sources), `datafile.ts` (write validated `public/data.json` via the `DataFile` zod schema from `schema/data-contract.ts`). |
 | **`adapters/`** | External data sources: `fupa.ts`, `fussball.ts` (schedule/results/fixtures, per-match venue, match `/spiel/{id}` URLs, team links; matchplans cached per team-id), `openapi.yaml` (fupa endpoint reference). |
-| **`io/`** | Low-level fetch/decode: `http.ts`, `geocode.ts` (Nominatim), `fontdecode.ts` (fussball WOFF). |
+| **`io/`** | Low-level fetch/decode: `http.ts`, `geocode.ts` (Nominatim, **cache-first**), `geocache.ts` (persistent address→coords cache), `fontdecode.ts` (fussball WOFF). |
 | **`models/`** | Prediction-model adapters, `metrics.ts`, backtest. See [prediction-model.md](prediction-model.md). |
 | **`config.ts` · `types.ts` · `frontend-extract.ts`** | Config load/validate, scraper-internal types (pipeline stages, adapters), parity-test harness. |
 
@@ -105,8 +105,16 @@ up automatically — no manual entry needed.
   today-or-later) feed `fixtures[]`. fussball's matchplans reach season-end, so fixtures have far
   more lead time than fupa's short PRE list. Goal counts on fupa are **not** font-obfuscated.
   **Non-league** Empor games in the matchplan (cup/friendly) go to `extra[]` (schedule-only).
-- **Geocoding** (`geocode.ts`) — the venue address → lat/lng via OpenStreetMap Nominatim, at scrape
-  time (cached, ≤1 req/s). Coords are embedded; the shipped artifact never fetches.
+- **Geocoding** (`geocode.ts` + `geocache.ts`) — the venue address → lat/lng via OpenStreetMap
+  Nominatim, at scrape time (≤1 req/s). Coords are embedded; the shipped artifact never fetches.
+  **Cache-first:** resolved coordinates are kept in a committed `geocache.json` (key = normalized
+  address), so a known venue is served from the file with **no network call** — Nominatim is only
+  hit for a brand-new venue. The cache is **additive**: entries are added or updated, **never
+  deleted** (do not hand-edit or prune it), and written back only on change. This makes refreshes
+  resilient: a Nominatim outage or **429 rate-limit** can neither block an update nor wipe the map.
+  An HTTP error is **not** swallowed — it throws, and the run aborts with the last-good data intact
+  (a safety net in `cli/main.ts` also aborts if a league resolves 0 venues). The hourly deploy job
+  commits `geocache.json` alongside `public/data.json`.
 
 **Consistency:** table/model build from all known league results; Empor dates + all venues come from
 fussball.de, with fupa only as the identity backbone and a results fallback. Non-league games

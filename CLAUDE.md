@@ -92,7 +92,8 @@ deploys). Hand-editing is usually just a new `leagues[]` entry, a `venueNames`/`
 `app/` (SvelteKit SPA — `src/lib/{data,model,components,styles}`, `src/routes/`) · `schema/`
 (`data-contract.ts`, the zod contract) · `src/scraper/` (scraper — `cli/` `pipeline/` `adapters/`
 `io/` `models/`) · `src/e2e/` (Playwright) · `public/` (`data.json`, `districts.json`, `logos/`
-crest store) · `scraper.config.json` · Bun workspace: root `package.json` + `app/package.json`, one
+crest store) · `scraper.config.json` · `geocache.json` (persistent venue address→coords cache;
+additive, never hand-edit/prune) · Bun workspace: root `package.json` + `app/package.json`, one
 `bun.lock`; `tsconfig.json` (+ `biome.json` for the scraper, `app/eslint.config.js` for the app) ·
 `Makefile` / `docker-compose.yml` · `.github/workflows/` (`ci.yml`, `deploy.yml`) · `docs/`.
 **Legacy (retired at cutover):** `src/template.html`, `src/client/` (`app.ts` + `types.ts` +
