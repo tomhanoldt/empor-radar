@@ -219,14 +219,14 @@ export class FussballAdapter implements ScheduleAdapter {
     }
   }
 
-  /** The DFB-official venue of a single game (match detail page). null on error/missing location. */
+  /**
+   * The DFB-official venue of a single game (match detail page). null only when the page genuinely
+   * carries no location (e.g. an upcoming game with no venue yet). A network/HTTP error is THROWN,
+   * not swallowed - otherwise a transient fussball.de failure silently drops the venue.
+   */
   async fetchVenue(spielId: string): Promise<MatchVenue | null> {
     if (!spielId) return null;
-    try {
-      return parseLocation(await getText(spielUrl(spielId), this.cfg.browserUserAgent));
-    } catch {
-      return null;
-    }
+    return parseLocation(await getText(spielUrl(spielId), this.cfg.browserUserAgent));
   }
 
   async fetchSchedule(teamId: string, leagueLabel: string): Promise<{ games: RawScheduleGame[]; league: string }> {

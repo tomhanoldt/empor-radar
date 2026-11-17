@@ -35,6 +35,16 @@ if (generated.length === 0) {
   process.exit(1);
 }
 
+// Safety net: a league with games but zero resolved venues means the venue source (fussball.de
+// detail pages) or the geocoder failed wholesale. Emitting it would silently wipe the map, so
+// abort loudly and leave the last good template.html untouched.
+const venueless = generated.filter((g) => g.matches.length > 0 && Object.keys(g.venues).length === 0);
+if (venueless.length > 0) {
+  const keys = venueless.map((g) => g.key).join(", ");
+  console.error(`Aborting: ${keys} resolved 0 venues (venue source / geocoding failing) - template.html NOT changed.`);
+  process.exit(1);
+}
+
 // Shared crest pool: ONE data: URI per clubSlug from the store (public/logos), shared across all
 // leagues. Missing crests -> point at `make import-logos` (fetches them from fupa).
 const usedKeys = new Set<string>();
