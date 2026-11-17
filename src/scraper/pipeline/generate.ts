@@ -184,6 +184,9 @@ export async function generateLeague(
   lg: LeagueConfig,
   fupa: FupaAdapter,
   fussball: FussballAdapter,
+  // Shared across leagues so the persistent address cache is written once; defaults to a cache-less
+  // geocoder (used by tests) when the caller does not supply one.
+  geo: Geocoder = new Geocoder(cfg.browserUserAgent, cfg.requestDelaySeconds),
 ): Promise<LeagueData> {
   const slug = lg.competitionSlug;
   const empor = cfg.emporKey;
@@ -211,7 +214,6 @@ export async function generateLeague(
   // no fupa home-stadium map anymore. venueSlugFor turns a match venue into a slug and fills the
   // venues dict (once per pitch, so a shared pitch doesn't get geocoded twice).
   const venues: Record<string, Venue> = {};
-  const geo = new Geocoder(cfg.browserUserAgent, cfg.requestDelaySeconds);
   const venueSlugFor = async (mv: MatchVenue | null): Promise<string | null> => {
     if (!mv?.address) return null;
     // Address-based slug, "str."/"straße" normalized so the same pitch doesn't land twice.

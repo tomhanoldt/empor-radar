@@ -8,19 +8,27 @@ import { FupaAdapter } from "../adapters/fupa.ts";
 import { FussballAdapter } from "../adapters/fussball.ts";
 import { generateLeague } from "../pipeline/generate.ts";
 import { writeDataFile } from "../pipeline/datafile.ts";
+import { Geocoder } from "../io/geocode.ts";
+import { GeoCache } from "../io/geocache.ts";
 import type { LeagueData } from "../types.ts";
 
 const configPath = Bun.argv[2] ?? "scraper.config.json";
 const outPath = Bun.argv[3] ?? "public/data.json";
+const geoCachePath = "geocache.json";
 
 const cfg = await loadConfig(configPath);
 const fupa = new FupaAdapter(cfg);
 const fussball = new FussballAdapter(cfg);
 
+// Persistent address cache: known venues are served without a Nominatim call, so an outage / 429
+// never blocks an update or wipes the map; only a brand-new venue is geocoded. Shared across leagues.
+const geoCache = await GeoCache.load(geoCachePath);
+const geo = new Geocoder(cfg.browserUserAgent, cfg.requestDelaySeconds, geoCache);
+
 const generated: LeagueData[] = [];
 for (const lg of cfg.leagues) {
   try {
-    const data = await generateLeague(cfg, lg, fupa, fussball);
+    const data = await generateLeague(cfg, lg, fupa, fussball, geo);
     const played = data.matches.filter((m) => m.score).length;
     console.log(
       `· ${lg.key}: ${Object.keys(data.teams).length} teams, ${data.matches.length} games ` +
@@ -31,6 +39,9 @@ for (const lg of cfg.leagues) {
     console.error(`  ! league '${lg.key}' failed: ${(e as Error).message}`);
   }
 }
+// Persist any newly geocoded venue (additive, never deletes) so it is never re-fetched.
+if (await geoCache.save(geoCachePath)) console.log(`· geocache.json updated · ${geoCache.size} venues`);
+
 // Data-integrity guard: never write a partial/empty data.json.
 if (generated.length === 0) {
   console.error("No league generated - public/data.json NOT written.");
