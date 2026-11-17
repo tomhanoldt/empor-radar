@@ -20,7 +20,12 @@ export class Geocoder {
     private readonly delaySeconds: number,
   ) {}
 
-  /** Cached geocoding of a free-text address; null on empty address / no hit / error. */
+  /**
+   * Cached geocoding of a free-text address. Returns null only for an empty address or a genuine
+   * "no such place" (Nominatim answered but had no match). A network/HTTP error (e.g. a 429
+   * rate-limit or an outage) is THROWN, not swallowed: swallowing it used to return null for every
+   * address and silently wipe every venue from the output. The caller should let that abort the run.
+   */
   geocode(address: string): Promise<Geo | null> {
     const key = address.trim().toLowerCase();
     if (!key) return Promise.resolve(null);
@@ -34,15 +39,23 @@ export class Geocoder {
 
   private async lookup(address: string): Promise<Geo | null> {
     await sleep(Math.max(1, this.delaySeconds)); // polite: at least 1 s between requests
+    let r: Array<{ lat: string; lon: string }>;
     try {
-      const r = await getJson<Array<{ lat: string; lon: string }>>(NOMINATIM + encodeURIComponent(address), this.ua);
-      const first = r[0];
-      if (!first) return null;
-      const lat = Number(first.lat);
-      const lng = Number(first.lon);
-      return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
-    } catch {
-      return null;
+      r = await getJson<Array<{ lat: string; lon: string }>>(NOMINATIM + encodeURIComponent(address), this.ua);
+    } catch (cause) {
+      // Network / HTTP failure (429 rate-limit, 5xx, DNS, …). NOT "address unknown" - fail loud so
+      // the scrape aborts instead of emitting a venue-less map.
+      throw new Error(`geocode request failed for ${JSON.stringify(address)}: ${(cause as Error).message}`, {
+        cause,
+      });
     }
+    const first = r[0];
+    if (!first) return null; // Nominatim answered but has no match -> genuinely unknown (rare)
+    const lat = Number(first.lat);
+    const lng = Number(first.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      throw new Error(`geocode returned malformed coordinates for ${JSON.stringify(address)}: ${JSON.stringify(first)}`);
+    }
+    return { lat, lng };
   }
 }

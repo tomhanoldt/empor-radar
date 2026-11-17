@@ -37,6 +37,16 @@ if (generated.length === 0) {
   process.exit(1);
 }
 
+// Safety net: a league with games but zero resolved venues means the venue source (fussball.de
+// detail pages) or the geocoder failed wholesale. Writing it would silently wipe the map, so abort
+// loudly and leave the last good public/data.json untouched.
+const venueless = generated.filter((g) => g.matches.length > 0 && Object.keys(g.venues).length === 0);
+if (venueless.length > 0) {
+  const keys = venueless.map((g) => g.key).join(", ");
+  console.error(`Aborting: ${keys} resolved 0 venues (venue source / geocoding failing) - public/data.json NOT written.`);
+  process.exit(1);
+}
+
 // Write public/data.json, validated against the shared zod contract (writeDataFile throws on a
 // mismatch -> nothing is written). Crests are set as filenames from the store; missing ones -> hint.
 try {
