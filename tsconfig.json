@@ -17,6 +17,6 @@
     "skipLibCheck": true,
     "types": ["bun-types"]
   },
-  "include": ["src"],
-  "exclude": ["src/e2e", "src/client", "node_modules"]
+  "include": ["src", "schema"],
+  "exclude": ["src/e2e", "src/e2e-app", "src/client", "node_modules"]
 }

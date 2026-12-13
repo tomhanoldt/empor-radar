@@ -31,6 +31,24 @@ export async function loadLogoPool(
   return { logos, missing };
 }
 
+/**
+ * Maps each requested key to its crest FILENAME ("<key>.png") when that file exists in the store,
+ * for the data.json output (crests are served as files, not embedded). `missing` lists keys without
+ * a file (the caller then points at `make import-logos`).
+ */
+export async function loadLogoFilenames(
+  dir: string,
+  keys: TeamKey[],
+): Promise<{ files: Record<TeamKey, string>; missing: TeamKey[] }> {
+  const files: Record<TeamKey, string> = {};
+  const missing: TeamKey[] = [];
+  for (const key of [...new Set(keys)].sort()) {
+    if (await Bun.file(logoPath(dir, key)).exists()) files[key] = `${key}.png`;
+    else missing.push(key);
+  }
+  return { files, missing };
+}
+
 export interface ImportResult {
   imported: TeamKey[]; // newly fetched and stored
   skipped: TeamKey[];  // already in the store (or skipped without force)

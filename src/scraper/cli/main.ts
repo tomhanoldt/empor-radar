@@ -1,18 +1,19 @@
-// Entry point of the TS/Bun scraper: generate all leagues and inject them into template.html.
-// Run (mounted at the repo root): bun run src/scraper/cli/main.ts [configPath] [templatePath]
+// Entry point of the TS/Bun scraper: generate all leagues and write public/data.json — the single
+// runtime data source for the SvelteKit app. (It used to patch src/template.html via AUTO:leagues /
+// AUTO:logos; that template is now parked and fed from data.json instead.)
+// Run (mounted at the repo root): bun run src/scraper/cli/main.ts [configPath] [outPath]
 
 import { loadConfig } from "../config.ts";
 import { FupaAdapter } from "../adapters/fupa.ts";
 import { FussballAdapter } from "../adapters/fussball.ts";
 import { generateLeague } from "../pipeline/generate.ts";
-import { injectLeagues, injectLogos, assertInjectedValid } from "../pipeline/inject.ts";
-import { loadLogoPool } from "../pipeline/logos.ts";
+import { writeDataFile } from "../pipeline/datafile.ts";
 import { Geocoder } from "../io/geocode.ts";
 import { GeoCache } from "../io/geocache.ts";
 import type { LeagueData } from "../types.ts";
 
 const configPath = Bun.argv[2] ?? "scraper.config.json";
-const templatePath = Bun.argv[3] ?? "src/template.html";
+const outPath = Bun.argv[3] ?? "public/data.json";
 const geoCachePath = "geocache.json";
 
 const cfg = await loadConfig(configPath);
@@ -41,42 +42,33 @@ for (const lg of cfg.leagues) {
 // Persist any newly geocoded venue (additive, never deletes) so it is never re-fetched.
 if (await geoCache.save(geoCachePath)) console.log(`· geocache.json updated · ${geoCache.size} venues`);
 
+// Data-integrity guard: never write a partial/empty data.json.
 if (generated.length === 0) {
-  console.error("No league generated - template.html NOT changed.");
+  console.error("No league generated - public/data.json NOT written.");
   process.exit(1);
 }
 
 // Safety net: a league with games but zero resolved venues means the venue source (fussball.de
-// detail pages) or the geocoder failed wholesale. Emitting it would silently wipe the map, so
-// abort loudly and leave the last good template.html untouched.
+// detail pages) or the geocoder failed wholesale. Writing it would silently wipe the map, so abort
+// loudly and leave the last good public/data.json untouched.
 const venueless = generated.filter((g) => g.matches.length > 0 && Object.keys(g.venues).length === 0);
 if (venueless.length > 0) {
   const keys = venueless.map((g) => g.key).join(", ");
-  console.error(`Aborting: ${keys} resolved 0 venues (venue source / geocoding failing) - template.html NOT changed.`);
+  console.error(`Aborting: ${keys} resolved 0 venues (venue source / geocoding failing) - public/data.json NOT written.`);
   process.exit(1);
 }
 
-// Shared crest pool: ONE data: URI per clubSlug from the store (public/logos), shared across all
-// leagues. Missing crests -> point at `make import-logos` (fetches them from fupa).
-const usedKeys = new Set<string>();
-for (const g of generated) for (const k of Object.keys(g.teams)) usedKeys.add(k);
-const { logos, missing } = await loadLogoPool(cfg.logoDir, [...usedKeys]);
-if (missing.length) {
-  console.warn(`  ! no crest in the store for: ${missing.join(", ")} → run 'make import-logos'`);
-}
-
-const tpl = await Bun.file(templatePath).text();
-const patched = injectLogos(injectLeagues(tpl, generated), logos);
-
-// Regression guard: the injected block must be a valid JSON array.
+// Write public/data.json, validated against the shared zod contract (writeDataFile throws on a
+// mismatch -> nothing is written). Crests are set as filenames from the store; missing ones -> hint.
 try {
-  assertInjectedValid(patched);
+  const { data, missing } = await writeDataFile(outPath, generated, cfg.logoDir);
+  if (missing.length) {
+    console.warn(`  ! no crest in the store for: ${missing.join(", ")} → run 'make import-logos'`);
+  }
+  console.log(
+    `${outPath} written · ${data.leagues.map((g) => g.key).join(", ")} · generatedAt ${data.generatedAt}`,
+  );
 } catch (e) {
-  console.error(`${(e as Error).message} - template.html NOT written.`);
+  console.error(`${(e as Error).message} - public/data.json NOT written.`);
   process.exit(1);
 }
-
-await Bun.write(templatePath, patched);
-console.log(
-  `template.html patched · ${generated.map((g) => g.key).join(", ")} · ${Object.keys(logos).length} crests`,
-);

@@ -1,129 +1,124 @@
-# Frontend (`src/template.html` + `src/client/`)
+# Frontend (`app/` — SvelteKit + Tailwind)
 
-Two sources build to the self-contained `dist/index.html`:
+The app is a **SvelteKit 2 / Svelte 5 static site** built with Vite and prerendered to `dist/`. 
+The prerendered HTML shell stays **byte-identical** across data refreshes; runtime data is fetched
+client-side via TanStack Svelte Query.
 
-- **`src/template.html`** — the page shell (HTML + CSS) and the generated data block (the first
-  `<script>`: `GENERATED_LEAGUES`/`SCRAPED_LOGOS`/`DISTRICTS`). It carries a `__CLIENT__` marker in a
-  second, empty `<script>`.
-- **`src/client/`** — the app as **real TypeScript**: `app.ts` (all the logic), `types.ts` (the data
-  shapes it consumes) and `globals.d.ts` (ambient declarations for the data-block globals + the iOS
-  gesture event). `app.ts` imports **types only**, so `build.ts` can strip its types with
-  `Bun.Transpiler` (no bundling, no module/IIFE wrapping) and drop the resulting vanilla JS into the
-  `__CLIENT__` marker. Because there is no wrapper, the inlined code runs in the same global
-  classic-script scope as the data block, and the inline `on*` handlers in generated HTML resolve to
-  its top-level functions (also listed on `window` at the end of `app.ts`) — exactly as a hand-written
-  `<script>` would.
+**Sources to edit:** `app/src/` (Svelte components, TypeScript model, styles). Never hand-edit `dist/`;
+it is generated. See [data-contract.md](data-contract.md) for the data.json schema.
 
-**Edit `src/template.html` and `src/client/`, never `dist/index.html`.** For the injected data shapes
-and the `AUTO:*` / `__CLIENT__` markers, see [data-model.md](data-model.md).
+## Data loading layer
 
-## Type checking
+- **`app/src/lib/data/loaders.ts`** — Svelte Query `createQuery` hooks:
+  - `useData()` fetches `/data.json`, parses it through the zod `DataFile` schema from
+    `schema/data-contract.ts`, caches, and handles loading/error states.
+  - `useDistricts()` fetches `/districts.json` (map geometry).
+  - Both use `refetchInterval` (15 minutes) + `refetchOnWindowFocus`, so an open page auto-updates
+    when the hourly deploy swaps `data.json`.
+  - A parse error becomes a query error; the last-good cache stays shown (the app doesn't crash).
+- **`app/src/lib/state.svelte.ts`** — Svelte 5 runes store (`AppState`): league switcher state,
+  league data derived from the query (current league, teams, matches, etc.), live/done decorations
+  via a 1 s `$now` tick, and localStorage persistence (`empor-league`, `empor-map-<key>`).
 
-`app.ts` is checked under **`tsconfig.client.json`** (extends the strict base, but with the browser
-`lib` = DOM instead of `bun-types`; `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` are
-relaxed because the client leans on dense dictionary access and rows spread from optional scraped
-fields). `make typecheck` runs both configs. Biome lints it too; a scoped override in `biome.json`
-turns off four **style-only** rules (`useSingleVarDeclarator`, `useTemplate`, `noForEach`,
-`useOptionalChain`) for `src/client/**`, matching the deliberately terse DOM style — every
-correctness/suspicious rule stays on. (A few comments in `app.ts` are still German, carried over from
-the pre-TypeScript source.)
+## Pure TypeScript model
 
-## Engine basics
+**`app/src/lib/model/`** contains ported logic from the old `src/client/app.ts`, kept as unit-tested
+pure-TS functions (no Svelte coupling, no side effects):
 
-- `LEAGUES` is built from the injected `GENERATED_LEAGUES`; the title switcher and per-league map
-  state come from it. `loadLeague(key)` sets the active league, merges the shared crest pool
-  (`SCRAPED_LOGOS`) and `links` into `teams`, and resets caches. Switcher state and map zoom/pan
-  persist per league in `localStorage` (`empor-league`, `empor-map-<key>`).
-- The prediction model (`computeRatings` / `predict`) runs here — see
-  [prediction-model.md](prediction-model.md).
+- **`standings.ts`** — `computeStandings()`: builds the league table from `results[]` + played
+  `matches[]`, mirroring the scraper's `buildTable` (guarded by a parity test).
+- **`predict.ts`** — NegBinom prediction: `predict(home, away)` → 1X2 percentages. Same as the
+  scraper's model. Ratings/diagnostics computed offline and shipped in `data.json`, only rendered
+  here.
+- **`schedule.ts`** — `leagueGamesList()`: merges Empor's `matches[]` + `results[]`/`fixtures[]`
+  from all teams, deduped, with live/done/upcoming states.
+- **`teams.ts`** — `teamSheet()`: a team's upcoming opponents, home venue, crest fallback.
+- **`venues.ts`** — venue markers: next/upcoming/past/extra, per `venueMark()`.
 
-## Views
+All are unit-tested via Vitest (no network, deterministic).
 
-Four sections. On **desktop** (>820px) they stack and are all visible; on **mobile** the segmented
-nav (`#seg`, `showSec`) shows one at a time.
+## Validation & testing
 
-**Time handling.** Kickoff times are stored as Berlin wall-clock. Every **displayed** time goes
-through `localTime(date, time)` (via `matchInstant`, which resolves the Berlin wall-clock to a real
-instant, DST-aware, then formats in the viewer's browser timezone + locale) — a Berlin viewer sees
-the unchanged Berlin time, a remote viewer their correct local time. Every **comparison** —
-countdown target and next/live/done status (`decorateMatches`), the Ligaspiele boundary and live
-window (`lgDone`/`lgLive`) — uses absolute instants (`matchInstant`) or Berlin wall-clock
-(`berlinNowWall`), so the logic is correct regardless of where the viewer is.
+- **ESLint** — flat config (`eslint.config.js`): `typescript-eslint` (type-aware via `projectService`),
+  `eslint-plugin-svelte`, strict rules, zero warnings. Runs on `app/` + `src/scraper/` (Biome stays
+  scraper-only).
+- **Prettier** — via `prettier-plugin-svelte` + `prettier-plugin-tailwindcss`. Enforced in `make check`.
+- **`svelte-check`** — Svelte/TypeScript diagnostics.
+- **`tsconfig.json`** (app) — strict (`strict: true`, `noUncheckedIndexedAccess`,
+  `verbatimModuleSyntax`), DOM lib, SvelteKit paths aliased.
+- **Vitest + `@testing-library/svelte`** — unit tests for model functions (deterministic, no network)
+  and component tests for views/overlays (user interactions, state changes). Run via `make app-test`.
 
-### Spielplan (schedule)
-Empor's league games (`matches[]`) **plus** non-league games + tournaments (`extra[]`: scraped
-cup/friendlies and hand-entered `manualGames` — see [scraper.md](scraper.md)), merged
-chronologically. A **filter** (`#spFilter`, "Alle" / "Nur Liga", per-viewer in `localStorage`) hides
-the non-league rows; it only appears when the league actually has any. League rows show the
-opponent's crest + the opponent-adjusted forecast bar and open the team sheet / match detail; extra
-rows show a neutral monogram badge + a competition chip (`.comp-tag`: Pokal / Freundschaft /
-Turnier), **no forecast**, and open a light detail (`openExtraDetail`). Tournaments (`empHome:null`)
-drop the home/away tag and show their title. The single **next** game across both (`firstUpcoming`)
-is highlighted orange (`.mrow.next`) and drives the **"next game" box** at the top: a league game
-shows the forecast + a "Ligaspiel" chip, a non-league one shows its competition chip (and any `note`)
-with **no** forecast. Both carry the live countdown badge ("Live" / "Beendet" states). Tapping a
-league row selects it on the map (the map stays league-only). Same height as the map on desktop,
-full height on mobile.
+## Components and state
 
-### Karte (map)
-Self-drawn inline **SVG** (district polygons + projected markers) — the CSP blocks external tiles
-and remote images, so no Leaflet/OSM. It is **venue-centric** (`venueMark`): every venue with a
-league game **or** a non-league game/tournament gets a marker. Marker size/color encodes timing:
-next game (orange, large), upcoming (blue, larger the closer), played (grey, small), and a venue with
-**only** non-league games/tournaments gets a distinct violet marker (`--extra`, own legend entry).
-A venue that hosts both (e.g. the home ground) keeps its league marker and lists the tournaments in
-its popover ("Turniere / weitere Spiele"). Google-Maps route links use the venue's exact `address`;
-marker lat/lng is only for placement. Zoom/pan persist per league; pinch-zoom on mobile.
+- **`Shell.svelte`** — Header (Empor crest + club selector), D I / D II league switcher,
+  segmented nav (desktop all-visible, mobile one-at-a-time), theme toggle, subline/footer.
+  Uses `AppState` from context to switch leagues.
+- **`Overlay.svelte`** — Sheet stack (back/close/esc), hosts `TeamSheet`, `MatchSheet`,
+  `VenueSheet`, `ExtraSheet` + shared blocks (`OddsBig`, `CompareBlock`, `StrengthBlock`).
+- **Views** (`app/src/lib/components/views/`) — one Svelte component per section:
+  - **`Spielplan.svelte`** — Empor schedule + non-league games, merged chronologically. Filter:
+    Alle/Nur Liga. Next-match spotlight with live countdown pill. Rückrunde divider dormant.
+  - **`Karte.svelte`** — Self-drawn SVG from `districts.json` (Berlin boundaries, near-Mercator
+    projection). Venue markers: next (orange, large), upcoming (blue), past (grey), extra-only
+    (violet). Legend, zoom buttons, pan/zoom/pinch gestures (mouse drag, 1-finger, 2-finger iOS
+    pinch events). Per-league persisted zoom/pan.
+  - **`Tabelle.svelte`** — League table (client-computed standings), sortable columns, form pills,
+    data-warning icon.
+  - **`Ligaspiele.svelte`** — All league games (Empor + others), day-grouped, played→upcoming
+    boundary with auto-scroll, fuzzy team search, live/forecast/1X2 percentages.
+- **Badge.svelte** — Renders `<img src="/logos/…">` with fallback to a coloured monogram (no
+  crest file). Self-hosted font glyphs for the monogram (Tailwind, no external requests).
 
-### Tabelle (standings) — computed client-side
-`table[]` is **not** shipped. `computeStandings()` builds the table in the browser from `results[]`
-+ played `matches[]`, mirroring the TS `buildTable` (guarded by a parity test — see
-[prediction-model.md](prediction-model.md#parity-test)). It is cached (`STAND`, reset in
-`loadLeague`). Rows are fully clickable → team sheet (`openTeam`), which shows the team's
-"Heimspielort" (from `teamVenues`/`venues`) with a Google-Maps link. When the scraper's
-cross-source check set `meta.dataWarning` (see [scraper.md](scraper.md#data-integrity--why-the-guards-exist)),
-a discreet amber warning icon appears next to the "Tabelle" heading (hover = tooltip, tap = reveals
-the note); otherwise it stays hidden (`renderTblWarn`).
+## Time handling
 
-### Ligaspiele (all league games + forecasts)
-`renderLeagueGames()` lists **every** league game — Empor's `matches[]` + other teams' `results[]`
-(played) + `fixtures[]` (upcoming) — grouped by date, styled like the standings table. Because
-`predict(home, away)` is general, every pairing gets a forecast for free:
+Kickoff times are stored as Berlin wall-clock. **Displayed** times are converted to the viewer's
+browser timezone + locale via `matchInstant()` (DST-aware) — a Berlin viewer sees the unchanged time,
+a remote viewer their correct local time. **Comparisons** (live/done status, Ligaspiele boundary,
+live window) use absolute instants or Berlin wall-clock via `berlinNowWall`, so the logic is correct
+regardless of timezone.
 
-- **Played** games show the real score; **upcoming** games show the **kickoff time** (in the
-  viewer's browser timezone + locale — Berlin viewers unchanged, others correctly converted) plus a
-  compact 1X2 percentage bar + the expected result. A game that is **live** (kickoff reached, not yet
-  finished) shows a red blinking **"Live"** with a red edge stripe. Clicking a row opens the match
-  detail (`openMatchDetail`), general (Empor games keep the Empor view; opponent-vs-opponent use a
-  neutral 1X2 view).
-- Filters: **Alle / Kommend / Gespielt** buttons **and** a **fuzzy team search** in the header
-  (`lgFuzzy` — subsequence match on normalized names, e.g. "bpankow" → "Borussia Pankow 1960").
-- The list is a **capped, scrollable** container and **auto-jumps to the "now" transition** — an
-  orange pulsing node on a fading hairline (the same accent as the next-game marker), with the
-  chevrons pointing down to the upcoming games. A 60 s timer re-renders the list only when a game's
-  live/done state flips (scroll position preserved).
+**Live/done rules:**
+- `lgDone()` = result exists OR kickoff + 80 min is past (Berlin wall-clock).
+- Date-only games count as done once their Berlin day is over.
+- The Ligaspiele list is sorted done-first, then upcoming, with a pulsing "now" marker at the boundary.
+- A game is `lgLive()` if kickoff is reached and not yet finished.
 
-Rules that keep the transition correct:
+## Design & styles
 
-1. **Dedup** — a game should never appear as both a result and a fixture. `leagueGamesList()` drops a
-   fixture whose pairing already has a result (guards against a stale fupa-fallback fixture or any
-   source overlap), so no game shows twice.
-2. **"Done" = result exists OR kickoff + `MATCH_DURATION_MIN` (80) is past**, compared in **Berlin
-   wall-clock time** (`lgDone` via `berlinNowWall`/`wallMs`, so the boundary is correct regardless of
-   the viewer's timezone); date-only games count as done once their Berlin day is over. The list is
-   sorted **done-first, then upcoming** (each chronological), so the single marker is a clean cut even
-   when a matchday has both finished and pending games. `lgLive` marks the in-progress window.
+**Tailwind v4** with CSS-variable tokens (ported from the old design):
+- **Color palette:** Empor blue (`--brand`), orange (`--next`) for "next / now", semantic
+  win/draw/loss colors. Light/dark variants via `@media (prefers-color-scheme)` + `[data-theme]`
+  attribute toggle.
+- **Fonts:** Space Grotesk (display) + Inter (body), **self-hosted via `@fontsource`** (no external
+  requests, DSGVO requirement). Weights: Inter 400/500/600/700, Space Grotesk 500/600/700.
+- **Layout:** Desktop (>820px) = all views stacked and visible; mobile = segmented nav shows one
+  view at a time.
+- **Components:** Single-color SVG icons (`currentColor`), light/dark toggle in header,
+  `text-wrap`-friendly headings.
+- **Styles:** `app/src/lib/styles/ported.css` (themes, shared utilities) + component-scoped Svelte
+  `<style>` blocks + Tailwind utilities in `<script>` context classes.
 
-## Design
+## Building and testing
 
-Empor blue accent (`--brand`), orange (`--next`) for "next / now" timing, semantic
-win/draw/loss colors. Header = blue banner with an original SVG crest (**not** a real club logo).
-Single-color SVG icons (`currentColor`), light/dark toggle, `text-wrap`-friendly headings. Fonts:
-Space Grotesk + Inter via Google Fonts (the one CSP-allowed external stylesheet). Theme is
-token-based; both light and dark are defined.
+**Build:** `make app-build` prerendered the SvelteKit shell to `dist/`, bundles JS/CSS (hashed for
+cache busting), and copies `public/` assets. Network-free, reproducible in Docker.
+
+**Development:** `make app-dev` starts the Vite dev server with HMR at `http://127.0.0.1:5173`,
+auto-reloads on source changes.
+
+**Testing:** 
+- Unit tests (`make app-test`) via Vitest: model functions, component interactions.
+- E2e tests (`make e2e`) via Playwright: core flows against the built `dist/`.
+- All tests run in `make check`.
+
+**Linting:** `make lint` runs ESLint (flat, type-aware) + Prettier + svelte-check on the app code.
+Zero warnings required.
 
 ## Adding to the UI
 
-Most changes are data, not code (a `leagues[]` entry, a `venueNames` or `nameToKey` entry — see
-[scraper.md](scraper.md)). When you do edit the engine, keep the shipped model in sync with its
-adapter (the parity tests will fail otherwise), and run `make check` + `make e2e` before publishing.
+Most changes are **data**, not code (a `leagues[]` entry in `scraper.config.json`, a `venueNames`
+or `nameToKey` entry — see [scraper.md](scraper.md)). When you do edit components or the model,
+run `make app-test` (model parity test included), `make lint`, and `make e2e` before committing.
+The data.json schema is the contract between scraper and app — keep both sides in sync via
+`schema/data-contract.ts`.

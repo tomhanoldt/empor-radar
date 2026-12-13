@@ -1,0 +1,83 @@
+name: Deploy to GitHub Pages
+
+# Builds the static SvelteKit site (make app-build -> dist/) and deploys it to GitHub Pages.
+# - push to main / manual dispatch: just build + deploy the committed data.
+# - hourly schedule: scrape fresh data into public/data.json, SCHEMA-VALIDATE it (make
+#   validate-data) as a hard gate, commit it to main only on change, then build + deploy. A
+#   validation failure aborts the run so a broken data.json never goes live (last-good stays).
+#
+# Go-live still needs (done once by a human, see docs/migration-sveltekit.md Phase 5):
+#   - repo public (or Pages-enabled plan), Settings -> Pages -> Source = "GitHub Actions"
+#   - Settings -> Actions -> General -> Workflow permissions = "Read and write"
+#   - DNS CNAME empor-fans -> tomhanoldt.github.io + custom domain + Enforce HTTPS
+# Note: the hourly commit is pushed with the default GITHUB_TOKEN, which does NOT re-trigger
+# workflows, so there is no deploy loop; this run builds + deploys from its own working tree.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 * * * *" # hourly, off the top of the hour
+  workflow_dispatch:
+
+permissions:
+  contents: write # the hourly job commits public/data.json
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Scrape (hourly) + build static site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install deps (root + app workspace)
+        run: make install
+
+      - name: Hourly scrape -> validate -> commit data.json
+        if: github.event_name == 'schedule'
+        run: |
+          set -euo pipefail
+          # Scrape fresh results/fixtures into public/data.json (TS/Bun scraper, in Docker).
+          docker compose run --rm scrape-ts
+          # Hard gate: schema + referential cross-checks. Fails the run on bad data.
+          make validate-data
+          # Commit data.json and geocache.json together: a brand-new venue adds a cache entry that
+          # must persist, else it would be re-geocoded (and re-risk a 429) every run.
+          if [ -n "$(git status --porcelain public/data.json geocache.json)" ]; then
+            git config user.name "empor-radar-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/data.json geocache.json
+            git commit -m "chore(data): hourly scrape $(date -u +%Y-%m-%d)"
+            git push
+          else
+            echo "No data change."
+          fi
+
+      - name: Build static site (-> dist/)
+        run: make app-build
+
+      - name: Write CNAME (custom domain)
+        run: echo "empor-fans.tomhanoldt.info" > dist/CNAME
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

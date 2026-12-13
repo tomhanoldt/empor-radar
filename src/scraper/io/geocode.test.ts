@@ -3,7 +3,7 @@ import { Geocoder } from "./geocode.ts";
 
 // Regression: a Nominatim rate-limit (HTTP 429) or outage must NOT be swallowed into `null` - that
 // used to return null for every address and silently wipe every venue from the scrape. It has to
-// throw so the run aborts and the last good template is kept. A genuine "no match" ([]) stays null.
+// throw so the run aborts and the last good data.json is kept. A genuine "no match" ([]) stays null.
 
 const realFetch = globalThis.fetch;
 const jsonResponse = (body: unknown, status = 200) =>
