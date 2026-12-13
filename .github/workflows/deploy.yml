@@ -19,7 +19,12 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "23 * * * *" # hourly, off the top of the hour
+    # Weekends only (Sat=6, Sun=0), targeting 12:00 / 15:00 / 18:00 Berlin — the slots that catch
+    # the morning, early- and late-afternoon kickoffs. GitHub cron is UTC and does NOT follow DST:
+    # these UTC hours equal 12/15/18 in CET (winter, the core season); in CEST (summer) they fire an
+    # hour later (13/16/19 Berlin), which still lands after the games. Revisit at the DST switch if
+    # you want them pinned to local time year-round.
+    - cron: "0 11,14,17 * * 6,0"
   workflow_dispatch:
 
 permissions:
