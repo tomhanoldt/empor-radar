@@ -2,7 +2,7 @@
 // (public/logos, one PNG per clubSlug). Not run on every scrape - only when a new club appears or a
 // crest changes. By default only the MISSING crests are fetched.
 //
-// Run (mounted at the repo root):  bun run src/scraper/cli/import-logos.ts [--force] [configPath]
+// Run (mounted at the repo root):  bun run scraper/src/cli/import-logos.ts [--force] [configPath]
 
 import { loadConfig } from "../config.ts";
 import { FupaAdapter } from "../adapters/fupa.ts";

@@ -1,7 +1,7 @@
 // `make validate-data`: validates public/data.json against the shared zod contract and runs the
 // cross-checks beyond shape (referential integrity + crest files present). Used as the deploy gate
 // so a broken data.json never goes live. Exits non-zero with a clear message on any failure.
-// Run (mounted at the repo root): bun run src/scraper/cli/validate-data.ts [dataPath] [logoDir]
+// Run (mounted at the repo root): bun run scraper/src/cli/validate-data.ts [dataPath] [logoDir]
 
 import { existsSync } from "node:fs";
 import { DataFileSchema } from "../../../schema/data-contract.ts";

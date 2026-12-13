@@ -1,6 +1,6 @@
 // Domain and config types for the TypeScript scraper.
 // Runtime-independent (Bun or Node) - pure types, no I/O.
-// Mirrors the data model from CLAUDE.md / template.html (AUTO:leagues).
+// Mirrors the data model in schema/data-contract.ts (the zod contract for public/data.json).
 
 // ---------------------------------------------------------------- Config -------
 export interface ModelConfig {
@@ -47,7 +47,6 @@ export interface ScraperConfig {
   fussballMatchplan: string;
   logoSize: string;
   logoDir: string;          // club-crest store (one PNG per clubSlug, deduplicated)
-  templateFile: string;
   browserUserAgent: string; // browser-like UA for all fussball.de/fupa requests
   requestDelaySeconds: number;
   emporKey: string;
@@ -120,7 +119,7 @@ export interface ExtraGame {
   note?: string;                   // optional extra line (meeting/end time, details)
 }
 
-/** A finished league object (becomes an element in AUTO:leagues). */
+/** A finished league object (one entry in public/data.json's leagues[]). */
 export interface LeagueData {
   ready: true;
   key: string;

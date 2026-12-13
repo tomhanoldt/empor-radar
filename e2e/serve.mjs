@@ -1,5 +1,5 @@
 // Static server for the built SvelteKit site (dist/), run by Playwright's webServer inside the
-// Playwright image (Node, no Bun there). Usage: node src/e2e-app/serve.mjs [port]
+// Playwright image (Node, no Bun there). Usage: node e2e/serve.mjs [port]
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";

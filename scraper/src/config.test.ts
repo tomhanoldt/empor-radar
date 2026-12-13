@@ -8,7 +8,6 @@ const valid = (): ScraperConfig => ({
   fussballMatchplan: "https://fb/{id}/{von}/{bis}",
   logoSize: "3",
   logoDir: "public/logos",
-  templateFile: "template.html",
   browserUserAgent: "ua",
   requestDelaySeconds: 1,
   emporKey: "empor",

@@ -1,7 +1,7 @@
 // Entry point of the TS/Bun scraper: generate all leagues and write public/data.json — the single
 // runtime data source for the SvelteKit app. (It used to patch src/template.html via AUTO:leagues /
 // AUTO:logos; that template is now parked and fed from data.json instead.)
-// Run (mounted at the repo root): bun run src/scraper/cli/main.ts [configPath] [outPath]
+// Run (mounted at the repo root): bun run scraper/src/cli/main.ts [configPath] [outPath]
 
 import { loadConfig } from "../config.ts";
 import { FupaAdapter } from "../adapters/fupa.ts";

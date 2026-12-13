@@ -114,8 +114,18 @@ test("team sheet opens from the table and closes (button, Escape)", async ({ pag
 
 test("match sheet opens from the Spielplan and closes", async ({ page }) => {
   await open(page);
-  // a plain row click only selects (highlights the venue); the forecast bar opens the match sheet
-  await page.locator("section[data-sec=spiele] .mrow .mwin").first().click();
+  // A plain row click only selects (highlights the venue); the forecast bar (.mwin) opens the match
+  // sheet. It renders only for upcoming games that are NOT the "next" game, so a league late in the
+  // season may have none — switch to the other league until a forecast bar is present.
+  const bars = page.locator("section[data-sec=spiele] .mrow .mwin");
+  if ((await bars.count()) === 0) {
+    const toActivate = page.locator(".lseg-btn:not(.active)").first();
+    const label = (await toActivate.textContent()) ?? "";
+    await toActivate.click();
+    await expect(page.locator(".lseg-btn.active")).toHaveText(label); // wait for the switch to render
+  }
+  test.skip((await bars.count()) === 0, "no upcoming forecast game in either league right now");
+  await bars.first().click();
   const sheet = page.locator(".ov.on .sheet");
   await expect(sheet).toBeVisible();
   await expect(sheet.locator(".sh")).toBeVisible();
