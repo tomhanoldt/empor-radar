@@ -182,13 +182,34 @@ the UI surfaces as a discreet warning icon + note on the table header (see [fron
 Unmappable official rows are skipped (no false alarm). (This check caught the rescheduled-game dedup
 bug above.) fupa has no standings endpoint (all 404), so fussball.de is the only second source.
 
-## Rückrunde (second half) — disabled
+## Rückrunde (second half)
 
-The scraper deliberately loads **only the Hinrunde**. The fupa "rueckrunde" competition is
-currently filled with unusable data (foreign teams + implausible "played" results); merging it
-corrupts table and predictions. The Hin/Rück leg logic (`|H`/`|A`) and the schedule divider stay
-**dormant** in the data model. Re-enable the merge in `generateLeague` once fupa's Rückrunde
-data is trustworthy.
+**fussball.de's Rückrunde is ingested automatically — no config change, no new IDs.** On fussball.de
+a club's team is one *Mannschaft* (one `team-id`) that plays several competitions in a season
+(e.g. Landesliga + Pokal); the Rückrunde is just another competition under the **same** `team-id`
+(the Hinrunde `fussballTeamId` in `scraper.config.json`). So once the Berlin association publishes
+the return-leg schedule (typically over the winter break), it flows through the existing pipeline
+with no change: the matchplan is fetched for the same `team-id`, the `leagueLabel` filter
+(`"landesliga"`/`"bezirksliga"` substring) matches "…St.1 **Rück**" exactly as it matches "…Hin",
+and the season date window (`seasonVon`/`seasonBis`, into June) already covers the spring dates.
+This is true for every team, so `fetchLeagueGames` picks up all opponents' return games too.
+
+- **Leg tagging:** `generateLeague` sets `Match.rueck = true` on an Empor game whose competition
+  header is the Rückrunde (`isRueck`, matches "Rück"/"Rückrunde"). The app draws the **"Rückrunde"
+  divider** in the schedule before the first such game. `dedupLegs` keys on opponent + home/away +
+  round, so a Hin and a Rück game never collapse into one.
+- **Table/predictions:** the client computes these from all `results[]` + `matches[]`, so a full
+  Hin+Rück double round-robin is simply more games summed — nothing to enable.
+- **Visibility:** `make scrape-ts` logs the Rückrunde game count per league (`… N Rückrunde`), so
+  the moment the return leg starts flowing is obvious. In the unlikely case fussball.de assigns the
+  return leg a *different* `team-id` (not seen for this club — Pokal shares the Hin `team-id`), that
+  count stays 0 after the schedule is clearly published; the fix is then to add that id as a second
+  seed in the config. The Verein page (`fussball.de/verein/…`) lists each team's `team-id` +
+  Staffel server-side, so the id is discoverable there.
+
+**fupa's "rueckrunde" competition stays excluded.** It is filled with unusable data (foreign teams +
+implausible "played" results) and is only a *fallback* source anyway; the config pins fupa to the
+Hinrunde slug. fussball.de — the primary source — provides the real Rückrunde as described above.
 
 ## Legacy: Template injection (retired at cutover)
 

@@ -48,6 +48,12 @@ export function deriveLabels(meta: CompetitionMeta | null): { leagueLabel?: stri
   return { leagueLabel: liga, kicker: `${jug} · ${liga}${region ? ` ${region}` : ""} · Staffel ${staffel}` };
 }
 
+/** True when a fussball.de competition header is the Rückrunde (second leg), e.g.
+ *  "D-Juniorinnen Landesliga St.1 Rück". Hinrunde labels ("…St.1 Hin") do not match. */
+export function isRueck(comp: string): boolean {
+  return /r(ü|ue)ck/i.test(comp);
+}
+
 /** An Empor game with a resolved opponent key (intermediate form before building the Match). */
 export interface KeyedGame {
   date: string;
@@ -57,13 +63,19 @@ export interface KeyedGame {
   score: [number, number] | null;
   venue: MatchVenue | null; // DFB-official venue (fussball.de), per game
   spielId?: string;         // fussball.de match id (detail page)
+  rueck?: boolean;          // Rückrunde leg (from the competition header)
 }
 
-/** Dedup per leg (opponent + home/away): on a duplicate, prefer the game WITH a result. */
+/**
+ * Dedup per leg (opponent + home/away + Hin/Rück): on a duplicate, prefer the game WITH a result.
+ * The leg key includes the round, so a Hinrunde and a Rückrunde game against the same opponent on
+ * the same side never collapse into one — only true reschedule duplicates (same spielId, one empty,
+ * one scored, same round) are merged.
+ */
 export function dedupLegs(games: KeyedGame[]): KeyedGame[] {
   const byLeg = new Map<string, KeyedGame>();
   for (const g of games) {
-    const leg = `${g.oppKey}|${g.empHome ? "H" : "A"}`;
+    const leg = `${g.oppKey}|${g.empHome ? "H" : "A"}|${g.rueck ? "R" : "V"}`;
     const prev = byLeg.get(leg);
     if (!prev || (g.score && !prev.score)) byLeg.set(leg, g);
   }
@@ -259,7 +271,7 @@ export async function generateLeague(
       console.warn(`  ! ${lg.key}: opponent not matched: ${s.oppName}`);
       continue;
     }
-    keyed.push({ date: s.date, time: s.time, oppKey: key, empHome: s.empHome, score: s.score, venue: s.venue, spielId: s.spielId });
+    keyed.push({ date: s.date, time: s.time, oppKey: key, empHome: s.empHome, score: s.score, venue: s.venue, spielId: s.spielId, rueck: isRueck(s.comp) });
   }
 
   // Per-match venue: fussball.de (name+address) + coordinates via geocoding. No venue if fussball
@@ -269,7 +281,9 @@ export async function generateLeague(
     const home = g.empHome ? empor : g.oppKey;
     const away = g.empHome ? g.oppKey : empor;
     const venue = await venueSlugFor(g.venue);
-    matches.push({ date: g.date, time: g.time, home, away, venue, score: g.score, st: null, url: g.spielId ? spielUrl(g.spielId) : "" });
+    const m: Match = { date: g.date, time: g.time, home, away, venue, score: g.score, st: null, url: g.spielId ? spielUrl(g.spielId) : "" };
+    if (g.rueck) m.rueck = true; // second-leg marker; the app draws the "Rückrunde" divider before it
+    matches.push(m);
   }
   matches.sort((a, b) => a.date.localeCompare(b.date));
 

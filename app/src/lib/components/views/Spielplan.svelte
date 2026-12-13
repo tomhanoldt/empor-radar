@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { LeagueModel } from '$lib/model/league';
 	import type { ScheduleItem } from '$lib/model/types';
-	import { isExtra } from '$lib/model/schedule';
+	import { firstRueckKt, isExtra } from '$lib/model/schedule';
 	import { DOW, MONTH, localTime } from '$lib/model/time';
 	import { pct } from '$lib/model/format';
 	import { venueLabel } from '$lib/model/venue';
@@ -26,8 +26,8 @@
 		).sort((a, b) => a.kt - b.kt)
 	);
 	const next = $derived(model.firstUpcoming());
-	// index of the first Rückrunde league game (separator inserted before it)
-	const rueckKt = $derived(items.find((it) => !isExtra(it) && it.rueck)?.kt ?? null);
+	// kickoff of the first Rückrunde league game (separator inserted before it)
+	const rueckKt = $derived(firstRueckKt(items));
 
 	const isMobile = () =>
 		typeof window !== 'undefined' && window.matchMedia('(max-width:820px)').matches;

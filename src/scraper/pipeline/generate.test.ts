@@ -1,5 +1,5 @@
 import { test, expect, describe } from "bun:test";
-import { deriveLabels, matchKeyByName, dedupLegs, splitLeagueGames, crossCheckTable, type KeyedGame } from "./generate.ts";
+import { deriveLabels, matchKeyByName, dedupLegs, isRueck, splitLeagueGames, crossCheckTable, type KeyedGame } from "./generate.ts";
 import type { TeamKey, RawLeagueGame, ResultGame, Match, Team, OfficialStanding } from "../types.ts";
 
 describe("deriveLabels", () => {
@@ -53,14 +53,29 @@ describe("matchKeyByName", () => {
   });
 });
 
+describe("isRueck", () => {
+  test("true for a Rückrunde competition header", () => {
+    expect(isRueck("D-Juniorinnen Landesliga St.1 Rück")).toBe(true);
+    expect(isRueck("D-Juniorinnen Bezirksliga St.1 Rück")).toBe(true);
+    expect(isRueck("... Rückrunde")).toBe(true);
+    expect(isRueck("Landesliga St.1 Rueck")).toBe(true); // ü written as ue
+  });
+  test("false for a Hinrunde header or anything else", () => {
+    expect(isRueck("D-Juniorinnen Landesliga St.1 Hin")).toBe(false);
+    expect(isRueck("Hinrunde")).toBe(false);
+    expect(isRueck("")).toBe(false);
+  });
+});
+
 describe("dedupLegs", () => {
-  const g = (oppKey: string, empHome: boolean, score: [number, number] | null, date = "d"): KeyedGame => ({
+  const g = (oppKey: string, empHome: boolean, score: [number, number] | null, date = "d", rueck = false): KeyedGame => ({
     date,
     time: "",
     oppKey,
     empHome,
     score,
     venue: null,
+    rueck,
   });
 
   test("prefers the scored game over an unscored duplicate leg", () => {
@@ -70,6 +85,11 @@ describe("dedupLegs", () => {
   });
   test("keeps home and away legs of the same opponent separate", () => {
     const out = dedupLegs([g("x", true, [1, 0]), g("x", false, [0, 1])]);
+    expect(out.length).toBe(2);
+  });
+  test("keeps the Hinrunde and Rückrunde game of the same side separate", () => {
+    // Defensive: should the schedule ever pair the same side twice, the round keeps them apart.
+    const out = dedupLegs([g("x", true, [1, 0], "d1", false), g("x", true, [0, 2], "d2", true)]);
     expect(out.length).toBe(2);
   });
   test("keeps the first when neither duplicate is scored", () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { d1, d2 } from '../../tests/leagues';
-import { decorateExtra, decorateMatches, firstUpcoming, isExtra } from './schedule';
+import type { Match } from '$schema/data-contract';
+import { decorateExtra, decorateMatches, firstRueckKt, firstUpcoming, isExtra } from './schedule';
 
 describe('decorateMatches', () => {
 	const fixedNow = Date.parse('2026-09-20T12:00:00+02:00');
@@ -40,6 +41,36 @@ describe('decorateExtra', () => {
 		const extra = decorateExtra(d2(), Date.parse('2026-10-10T12:00:00+02:00'));
 		expect(extra.length).toBe((d2().extra ?? []).length);
 		expect(extra.every((e) => isExtra(e))).toBe(true);
+	});
+});
+
+describe('firstRueckKt (Rückrunde divider)', () => {
+	const now = Date.parse('2026-10-10T12:00:00+02:00');
+	const mk = (date: string, rueck?: boolean): Match => ({
+		date,
+		time: '10:00',
+		home: 'empor',
+		away: 'x',
+		venue: null,
+		score: null,
+		st: null,
+		url: '',
+		...(rueck ? { rueck: true } : {})
+	});
+
+	it('is null when the schedule has no Rückrunde game', () => {
+		const list = decorateMatches({ ...d1(), matches: [mk('2026-09-06'), mk('2026-09-13')] }, now);
+		expect(firstRueckKt(list)).toBeNull();
+	});
+
+	it('returns the kickoff of the first Rückrunde game (chronologically)', () => {
+		const list = decorateMatches(
+			{ ...d1(), matches: [mk('2026-09-06'), mk('2027-03-07', true), mk('2027-03-14', true)] },
+			now
+		);
+		const firstRueck = list.find((m) => m.rueck);
+		expect(firstRueck).toBeDefined();
+		expect(firstRueckKt(list)).toBe(firstRueck?.kt ?? null);
 	});
 });
 

@@ -30,9 +30,10 @@ for (const lg of cfg.leagues) {
   try {
     const data = await generateLeague(cfg, lg, fupa, fussball, geo);
     const played = data.matches.filter((m) => m.score).length;
+    const rueck = data.matches.filter((m) => m.rueck).length;
     console.log(
       `· ${lg.key}: ${Object.keys(data.teams).length} teams, ${data.matches.length} games ` +
-        `(${played} with a result), ${Object.keys(data.venues).length} venues`,
+        `(${played} with a result, ${rueck} Rückrunde), ${Object.keys(data.venues).length} venues`,
     );
     generated.push(data);
   } catch (e) {

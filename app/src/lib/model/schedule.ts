@@ -12,6 +12,12 @@ export function isExtra(x: ScheduleItem): x is DecoratedExtra {
 	return 'comp' in x;
 }
 
+/** Kickoff time of the first Rückrunde (second-leg) league game in a chronologically sorted list,
+ *  used to place the "Rückrunde" divider in the schedule. null when there is no Rückrunde game. */
+export function firstRueckKt(items: ScheduleItem[]): number | null {
+	return items.find((it) => !isExtra(it) && it.rueck)?.kt ?? null;
+}
+
 export function decorateMatches(league: League, now: number): DecoratedMatch[] {
 	const list: DecoratedMatch[] = league.matches
 		.map((m): DecoratedMatch => ({
