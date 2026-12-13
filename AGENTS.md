@@ -60,7 +60,9 @@ as a single-file Claude artifact; that legacy flow was removed at cutover.)
 - **Security scanning (advisory, not a merge gate):** `.github/workflows/security.yml` runs
   `bun audit` + Trivy config/secret scans (SARIF → the repo's Security tab) on push/PR and weekly;
   Dependabot (`.github/dependabot.yml`) watches the Bun workspace + GitHub Actions. Run the
-  dependency audit locally with `make audit`.
+  dependency audit locally with `make audit`. **Patch/minor Dependabot PRs auto-merge** once CI is
+  green (`.github/workflows/dependabot-auto-merge.yml`); **major bumps stay manual** (they tend to
+  need code changes).
 - **The scheduled data refresh goes through a PR too:** on the weekend schedule
   `.github/workflows/deploy.yml` scrapes + schema-validates fresh data, then opens an **auto-merged
   PR** with `public/data.json` + `scraper/geocache.json`. It authenticates with the `BOT_TOKEN`
