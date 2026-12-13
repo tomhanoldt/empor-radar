@@ -48,7 +48,7 @@ jobs:
     steps:
       # Check out with BOT_TOKEN so the branch push + PR are authored by the PAT, not the default
       # GITHUB_TOKEN — only then does the data PR trigger the required CI checks (ci.yml).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           token: ${{ secrets.BOT_TOKEN }}
 
@@ -89,7 +89,7 @@ jobs:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install deps (app + scraper workspaces)
         run: make install
