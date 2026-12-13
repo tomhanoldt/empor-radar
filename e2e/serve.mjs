@@ -1,10 +1,12 @@
 // Static server for the built SvelteKit site (dist/), run by Playwright's webServer inside the
-// Playwright image (Node, no Bun there). Usage: node e2e/serve.mjs [port]
+// Playwright image (Node, no Bun there). Usage: node serve.mjs [port] — serves the repo-root dist/
+// relative to this file, so it works regardless of the current working directory.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { extname, join, normalize } from "node:path";
+import { dirname, extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = join(process.cwd(), "dist");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
 const port = Number(process.argv[2] ?? 4174);
 const types = {
   ".html": "text/html; charset=utf-8",

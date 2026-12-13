@@ -48,7 +48,7 @@ reload.
 | **`app/src/**/*.test.ts`** | Vitest + @testing-library/svelte unit/component tests (co-located). |
 | **`.github/workflows/deploy.yml`** | GitHub Actions: weekend schedule → scrape → `make validate-data` → commit `data.json` on change → build → Pages deploy. Also `push: main` trigger. |
 | `dist/` | SvelteKit build output — static HTML + hashed JS/CSS bundles + assets (**gitignored**). Deployed to GitHub Pages. |
-| `playwright.app.config.ts` · `e2e/` | Playwright e2e tests against the built `dist/`. |
+| `e2e/` | Self-contained Playwright suite (specs + `playwright.config.ts` + `serve.mjs`) against the built `dist/`. |
 | `package.json` · `bun.lock` | Workspace root (`workspaces: ["app", "scraper"]`); each workspace carries its own deps + configs. |
 | `Makefile` · `docker-compose.yml` | Task runners, all containerised via pinned Bun image. |
 | `docs/` | This documentation. `AGENTS.md` (root) is the entry point. |

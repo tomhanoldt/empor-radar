@@ -113,6 +113,7 @@ Two workspaces, each self-contained, mirroring each other:
 
 Shared / root: `schema/` (`data-contract.ts`, the zod contract, imported by both) · `public/`
 (`data.json`, `districts.json`, `logos/` crest store — scraper output + app assets) · `e2e/`
-(Playwright, + `playwright.app.config.ts`) · Bun workspace root `package.json` + one `bun.lock`
+(self-contained Playwright suite: specs + `playwright.config.ts` + a tiny static server) · Bun
+workspace root `package.json` + one `bun.lock`
 (`workspaces: ["app", "scraper"]`) · `Makefile` / `docker-compose.yml` · `.github/workflows/`
 (`ci.yml`, `deploy.yml`) · `docs/`.
