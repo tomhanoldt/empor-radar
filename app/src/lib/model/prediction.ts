@@ -1,5 +1,5 @@
 // Negative-Binomial match prediction with opponent-adjusted strength (Poisson fallback), ported 1:1
-// from the original single-file client. Mirrors the scraper's src/scraper/models (nbPmf/estimateR).
+// from the original single-file client. Mirrors the scraper's scraper/src/models (nbPmf/estimateR).
 
 import type { ModelConfig } from '$schema/data-contract';
 import type { EmporView, MatchLike, Prediction, Ratings, StandingRow } from './types';

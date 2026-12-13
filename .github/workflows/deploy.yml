@@ -2,17 +2,17 @@ name: Deploy to GitHub Pages
 
 # Builds the static SvelteKit site (make app-build -> dist/) and deploys it to GitHub Pages.
 # - push to main / manual dispatch: just build + deploy the committed data.
-# - hourly schedule: scrape fresh data into public/data.json, SCHEMA-VALIDATE it (make
+# - weekend schedule (Sat/Sun, 12/15/18 Berlin): scrape fresh data into public/data.json, SCHEMA-VALIDATE it (make
 #   validate-data) as a hard gate, commit it to main only on change, then build + deploy. A
 #   validation failure aborts the run so a broken data.json never goes live (last-good stays).
 # The custom domain is baked in via public/CNAME (copied into dist/ by the build), so there is
 # no post-build write step into the root-owned dist/ the Docker build produces.
 #
-# Go-live still needs (done once by a human, see docs/migration-sveltekit.md Phase 5):
+# Go-live still needs (done once by a human):
 #   - repo public (or Pages-enabled plan), Settings -> Pages -> Source = "GitHub Actions"
 #   - Settings -> Actions -> General -> Workflow permissions = "Read and write"
 #   - DNS CNAME empor-fans -> tomhanoldt.github.io + custom domain + Enforce HTTPS
-# Note: the hourly commit is pushed with the default GITHUB_TOKEN, which does NOT re-trigger
+# Note: the scheduled commit is pushed with the default GITHUB_TOKEN, which does NOT re-trigger
 # workflows, so there is no deploy loop; this run builds + deploys from its own working tree.
 
 on:
@@ -28,7 +28,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # the hourly job commits public/data.json
+  contents: write # the scheduled job commits public/data.json
   pages: write
   id-token: write
 
@@ -38,15 +38,15 @@ concurrency:
 
 jobs:
   build:
-    name: Scrape (hourly) + build static site
+    name: Scrape (scheduled) + build static site
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install deps (root + app workspace)
+      - name: Install deps (app + scraper workspaces)
         run: make install
 
-      - name: Hourly scrape -> validate -> commit data.json
+      - name: Scheduled scrape -> validate -> commit data.json
         if: github.event_name == 'schedule'
         run: |
           set -euo pipefail
@@ -60,7 +60,7 @@ jobs:
             git config user.name "empor-radar-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add public/data.json scraper/geocache.json
-            git commit -m "chore(data): hourly scrape $(date -u +%Y-%m-%d)"
+            git commit -m "chore(data): scheduled scrape $(date -u +%Y-%m-%d)"
             git push
           else
             echo "No data change."

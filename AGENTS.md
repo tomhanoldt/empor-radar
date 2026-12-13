@@ -93,10 +93,8 @@ deploys). Hand-editing is usually just a new `leagues[]` entry, a `venueNames`/`
 - **[frontend.md](docs/frontend.md)** — the SvelteKit app (`app/src/`): the svelte-query data layer,
   `lib/model/` computation, the four views (Spielplan, Karte, Tabelle, Ligaspiele), the detail sheets,
   the map, Tailwind + self-hosted fonts, the build to `dist/`.
-- **[prediction-model.md](docs/prediction-model.md)** — the NegBinom model, the parity test, the
-  adapters and the backtest.
-- **[migration-sveltekit.md](docs/migration-sveltekit.md)** — the SvelteKit/Pages migration plan
-  (historical; cutover complete).
+- **[prediction-model.md](docs/prediction-model.md)** — the NegBinom model, the adapters and the
+  backtest.
 - **[TODO.md](docs/TODO.md)** — open work.
 
 ## Layout at a glance
