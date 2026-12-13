@@ -1,0 +1,28 @@
+name: Dependabot auto-merge
+
+# Arm auto-merge on Dependabot PRs for patch/minor updates only. main is protected (PRs + required
+# CI), and Dependabot's own PRs trigger ci.yml, so the merge only completes once the required checks
+# are green — as a merge commit, like every other PR. Major bumps are intentionally left for manual
+# review (they tend to need code changes; see e.g. @eslint/js 10 / jest-dom 8).
+
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Dependabot metadata
+        id: meta
+        uses: dependabot/fetch-metadata@v2
+
+      - name: Enable auto-merge (patch/minor only)
+        if: steps.meta.outputs.update-type == 'version-update:semver-patch' || steps.meta.outputs.update-type == 'version-update:semver-minor'
+        run: gh pr merge --auto --merge "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
