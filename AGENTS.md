@@ -33,6 +33,8 @@ as a single-file Claude artifact; that legacy flow was removed at cutover.)
 - **No external requests from the deployed page (DSGVO).** Fonts are self-hosted (`@fontsource`); no
   Google Fonts, no third-party CDN/analytics/tiles. Keep it that way.
 - **Do not commit until asked; never push without asking. No `Co-Authored-By` trailer.**
+- **`main` is protected — all changes land via a pull request with green CI; never push to `main`
+  directly** (see [GitHub workflow](#github-workflow) below).
 - **Minimize visible data-source hints:** no visible "fussball.de"/"fupa" text on the page (hrefs
   may point there; labels stay neutral German).
 
@@ -45,6 +47,23 @@ as a single-file Claude artifact; that legacy flow was removed at cutover.)
   titles, labels, buttons, tooltips, notes) must remain German. Do **not** translate the UI.
 - In short: developers read English, the audience reads German. When you touch a German comment,
   translate it to English; when you touch a German UI string, keep it German.
+
+## GitHub workflow
+
+- **`main` is protected: every change lands via a pull request with green CI.** Never push to `main`
+  directly. Branch off `main` → push the branch → open a PR → wait for CI → merge once it is green.
+  **Only green commits reach `main`.** (Solo repo: no second approver is required, but the green-CI
+  gate is.)
+- **Required checks (the merge gate):** `.github/workflows/ci.yml` — `make check` (scraper
+  lint/typecheck/test + app lint/svelte-check/test/build) and `make app-e2e` (Playwright). A PR
+  cannot merge until both are green.
+- **Security scanning (advisory, not a merge gate):** `.github/workflows/security.yml` runs
+  `bun audit` + Trivy config/secret scans (SARIF → the repo's Security tab) on push/PR and weekly;
+  Dependabot (`.github/dependabot.yml`) watches the Bun workspace + GitHub Actions. Run the
+  dependency audit locally with `make audit`.
+- **The one automated writer to `main`:** the scheduled data refresh in
+  `.github/workflows/deploy.yml` commits `public/data.json` + `scraper/geocache.json` on the weekend
+  schedule. Branch protection is configured to let that bot push; everything else goes through a PR.
 
 ## How it works (the short version)
 

@@ -4,6 +4,9 @@
   "workspaces": {
     "": {
       "name": "empor-radar-e2e",
+      "dependencies": {
+        "zod": "3.23.8",
+      },
       "devDependencies": {
         "@playwright/test": "1.49.1",
       },
@@ -48,7 +51,6 @@
       "name": "empor-scraper",
       "dependencies": {
         "fontkit": "2.0.4",
-        "zod": "3.23.8",
       },
       "devDependencies": {
         "@types/fontkit": "2.0.8",
