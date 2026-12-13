@@ -17,6 +17,7 @@
 	}
 	let { model }: Props = $props();
 	const app = getAppState();
+	let listEl = $state<HTMLElement>();
 
 	const hasExtra = $derived(model.extra.length > 0);
 	const items = $derived<ScheduleItem[]>(
@@ -32,10 +33,70 @@
 	const isMobile = () =>
 		typeof window !== 'undefined' && window.matchMedia('(max-width:820px)').matches;
 
+	// Ported from the legacy layoutSchedule(): on desktop match the scroll box height to the map
+	// panel beside it (the grid is align-items:start, so panels don't auto-equalize), and optionally
+	// scroll the current (sel) or next game into the middle so it isn't buried under the played games.
+	function layoutSchedule(center: boolean) {
+		const box = listEl;
+		if (!box) return;
+		requestAnimationFrame(() => {
+			const mapPanel = document.querySelector<HTMLElement>('.panel.mapwrap');
+			if (window.matchMedia('(min-width:821px)').matches && mapPanel && mapPanel.offsetHeight > 0) {
+				const ph = box.closest<HTMLElement>('.panel')?.querySelector<HTMLElement>('.ph');
+				const h = Math.max(240, mapPanel.offsetHeight - (ph?.offsetHeight ?? 0) - 2);
+				box.style.maxHeight = `${String(h)}px`;
+			} else {
+				box.style.maxHeight = '';
+			}
+			if (center) {
+				const row =
+					box.querySelector<HTMLElement>('.mrow.sel') ??
+					box.querySelector<HTMLElement>('.mrow.next');
+				if (row) {
+					const br = box.getBoundingClientRect();
+					const rr = row.getBoundingClientRect();
+					box.scrollTop += rr.top - br.top - box.clientHeight / 2 + rr.height / 2;
+				}
+			}
+		});
+	}
+
+	// Re-centre on first render and on every league / filter change. The key also carries the next
+	// game's kickoff (stable across the 1 s status tick, but it appears once the async data arrives and
+	// changes when the next game advances), so the first paint after load centres and routine ticks
+	// don't — an open schedule is never yanked once a second.
+	let lastLayoutKey = '';
+	$effect(() => {
+		const key = `${app.activeKey ?? ''}:${app.spFilter}:${String(next?.kt ?? '')}`;
+		if (!listEl || key === lastLayoutKey) return;
+		lastLayoutKey = key;
+		layoutSchedule(true);
+	});
+
+	// Re-match the height (not re-centre) when the window resizes, so the side-by-side columns stay level.
+	$effect(() => {
+		const onResize = () => {
+			layoutSchedule(false);
+		};
+		window.addEventListener('resize', onResize);
+		return () => {
+			window.removeEventListener('resize', onResize);
+		};
+	});
+
 	function selectMatch(mi: number) {
 		app.selMatch = mi;
 		app.selVenue = model.matches[mi]?.venue ?? null;
-		if (isMobile()) app.section = 'karte';
+		if (isMobile()) {
+			app.section = 'karte';
+			return;
+		}
+		// Desktop: keep the chosen row in view (nearest edge, smooth) as the legacy app did.
+		requestAnimationFrame(() => {
+			listEl
+				?.querySelector<HTMLElement>('.mrow.sel')
+				?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+		});
 	}
 
 	function scoreClass(kg: number, og: number) {
@@ -64,7 +125,7 @@
 			>
 		</div>
 	{/if}
-	<div class="mlist">
+	<div class="mlist" bind:this={listEl}>
 		{#each items as item, i (isExtra(item) ? 'x' + item.date + item.opp : 'm' + item.home + item.away + item.date)}
 			{#if !isExtra(item) && item.rueck && item.kt === rueckKt && i > 0}
 				<div class="mround-sep">Rückrunde</div>
