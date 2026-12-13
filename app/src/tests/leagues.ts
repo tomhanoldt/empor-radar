@@ -1,9 +1,17 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import type { League } from '$schema/data-contract';
 import { parseDataFile } from '$lib/data/api';
-import { readPublic } from './fixtures';
 
-/** The real, contract-validated leagues from repo-root public/data.json (test fixtures). */
-const data = parseDataFile(JSON.parse(readPublic('data.json')) as unknown);
+// FROZEN fixture: a captured public/data.json (generatedAt 2026-10-10, d1=24 / d2=21 games), NOT the
+// live repo-root file. The hourly cron rewrites public/data.json every scrape, so the model's exact
+// "golden/anchor" tests (dispersion, game counts, standings rows, prediction regression) must read a
+// stable snapshot or they would go red after every data refresh and make the deploy gate useless.
+// Live-data validity is guarded separately by `make validate-data` (zod + referential cross-checks).
+// NOW below matches this snapshot's date so time-based status stays deterministic.
+const data = parseDataFile(
+	JSON.parse(readFileSync(resolve(import.meta.dirname, 'data.snapshot.json'), 'utf8')) as unknown
+);
 
 export function league(key: string): League {
 	const l = data.leagues.find((x) => x.key === key);

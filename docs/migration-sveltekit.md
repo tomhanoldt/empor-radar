@@ -32,7 +32,7 @@ everything else is sequential.
 ## 1. Goals
 
 1. Move from the CSP-locked single `dist/index.html` (Claude artifact) to a **static site on
-   GitHub Pages** at `sv-empor-fans.tomhanoldt.info`.
+   GitHub Pages** at `empor-fans.tomhanoldt.info`.
 2. **Self-host the fonts** (Inter, Space Grotesk). No request ever leaves the visitor's browser to
    Google. **DSGVO requirement — hard gate for go-live.**
 3. **Images as files, not embedded.** Club crests served from `logos/<clubSlug>.png`; drop the
@@ -82,7 +82,7 @@ everything else is sequential.
 /logos/<clubSlug>.png                     club crests as files
 /districts.json                           static Berlin map geometry
 /data.json             ← the ONLY file the hourly job rewrites
-/CNAME                 sv-empor-fans.tomhanoldt.info
+/CNAME                 empor-fans.tomhanoldt.info
 ```
 
 ### 3.2 Runtime data flow
@@ -274,8 +274,8 @@ componentised views; unit + component tested):
 - [ ] **E2** `User` — Repo settings: **make repo public**; Settings → Pages → Source = "GitHub
       Actions"; Settings → Actions → General → Workflow permissions = "Read and write"; confirm no
       branch protection blocks the bot commit to `main`.
-- [ ] **E3** `User` — DNS at `tomhanoldt.info`: CNAME `sv-empor-fans` → `tomhanoldt.github.io.`;
-      Settings → Pages → Custom domain = `sv-empor-fans.tomhanoldt.info`; after DNS check, enable
+- [ ] **E3** `User` — DNS at `tomhanoldt.info`: CNAME `empor-fans` → `tomhanoldt.github.io.`;
+      Settings → Pages → Custom domain = `empor-fans.tomhanoldt.info`; after DNS check, enable
       **Enforce HTTPS**.
 - [ ] **E4** `Coder`/`User` — Trigger first deploy (`workflow_dispatch`), verify the site on the
       domain, then verify a real hourly cron run updates `data.json` and redeploys.

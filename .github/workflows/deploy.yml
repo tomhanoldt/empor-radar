@@ -9,7 +9,7 @@ name: Deploy to GitHub Pages
 # Go-live still needs (done once by a human, see docs/migration-sveltekit.md Phase 5):
 #   - repo public (or Pages-enabled plan), Settings -> Pages -> Source = "GitHub Actions"
 #   - Settings -> Actions -> General -> Workflow permissions = "Read and write"
-#   - DNS CNAME sv-empor-fans -> tomhanoldt.github.io + custom domain + Enforce HTTPS
+#   - DNS CNAME empor-fans -> tomhanoldt.github.io + custom domain + Enforce HTTPS
 # Note: the hourly commit is pushed with the default GITHUB_TOKEN, which does NOT re-trigger
 # workflows, so there is no deploy loop; this run builds + deploys from its own working tree.
 
@@ -63,7 +63,7 @@ jobs:
         run: make app-build
 
       - name: Write CNAME (custom domain)
-        run: echo "sv-empor-fans.tomhanoldt.info" > dist/CNAME
+        run: echo "empor-fans.tomhanoldt.info" > dist/CNAME
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

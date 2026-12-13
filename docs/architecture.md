@@ -8,7 +8,7 @@ How the whole thing fits together, from a fussball.de/fupa page to the published
 fupa API + fussball.de ──scrape──▶ public/data.json ────┐
    (structure, results,          (zod-validated,        │
     venues, crests)               public/logos/)         ├─build──▶ dist/ ──deploy──▶ GitHub Pages
-                                  app/ (SvelteKit) ──────┘        (static shell +     (sv-empor-fans
+                                  app/ (SvelteKit) ──────┘        (static shell +     (empor-fans
                                   (Svelte components,             runtime fetch)       .tomhanoldt.info)
                                    model, Tailwind)
 ```
@@ -23,7 +23,7 @@ fupa API + fussball.de ──scrape──▶ public/data.json ────┐
    `logos/`, fonts, `districts.json`) → `dist/`.
 4. **Deploy**: GitHub Actions (`deploy.yml`) on push to `main` or hourly: commit validated
    `data.json` (if changed) → run `make app-build` → GitHub Pages auto-deploys `dist/` to
-   `sv-empor-fans.tomhanoldt.info`. Fully automated.
+   `empor-fans.tomhanoldt.info`. Fully automated.
 
 **Runtime data fetch:** The prerendered HTML shell stays byte-identical. The SvelteKit app fetches
 `/data.json` and `/districts.json` at runtime via **TanStack Svelte Query** with `refetchInterval`

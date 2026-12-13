@@ -1,3 +1,5 @@
 .svelte-kit/
 node_modules/
 bun.lock
+# Frozen test fixture: a captured public/data.json snapshot, kept byte-identical to its source.
+src/tests/data.snapshot.json

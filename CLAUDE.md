@@ -6,7 +6,7 @@ D-youth teams of SV Empor Berlin. Holds **both** teams — **D I** (Landesliga S
 **UI language is German** (keep all user-facing strings German).
 
 **Migration in progress (branch `feat/sveltekit-static`).** The app is moving from the single-file
-Claude artifact to a **static SvelteKit site on GitHub Pages** at **sv-empor-fans.tomhanoldt.info**.
+Claude artifact to a **static SvelteKit site on GitHub Pages** at **empor-fans.tomhanoldt.info**.
 Both flows coexist on this branch until cutover; the legacy single-file flow (`src/template.html` +
 `src/client/app.ts` → `dist/index.html` → artifact) still works and is retired at cutover.
 Plan: [docs/migration-sveltekit.md](docs/migration-sveltekit.md). Legacy artifact:
@@ -37,7 +37,7 @@ https://claude.ai/artifact/RPGqwngFbJAqTEdjqN5Qvc
     fupa + fussball.de ──scrape──▶ public/data.json ──(zod-validated)──┐
                                                                        │ fetched at runtime
     app/src/** ──vite/adapter-static build──▶ dist/ (shell + assets) ──┴──▶ GitHub Pages
-                                                                              (sv-empor-fans.tomhanoldt.info)
+                                                                              (empor-fans.tomhanoldt.info)
 
 - **Scrape** writes `public/data.json` (`{ generatedAt, leagues[] }`), validated by the zod contract.
   Runs in Docker, no Claude. Club crests are files in `public/logos/<clubSlug>.png`.
