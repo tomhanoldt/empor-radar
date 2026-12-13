@@ -19,8 +19,9 @@ as a single-file Claude artifact; that legacy flow was removed at cutover.)
 - **Code and docs are always English; user-facing UI strings stay German.** Comments, identifiers,
   logs, commit messages and everything in `docs/` are English; the strings the audience sees in the
   app (`app/src/**`) stay German. See the language policy below.
-- **Docker-first, all TypeScript/Bun — no Python.** A **Bun workspace**: one root `package.json` +
-  `app/package.json`, a single root `bun.lock`. The SvelteKit app uses Vite (a bundler — the
+- **Docker-first, all TypeScript/Bun — no Python.** A **Bun workspace** (`workspaces: ["app",
+  "scraper"]`): a thin root `package.json` + `app/package.json` + `scraper/package.json`, one root
+  `bun.lock`. Each workspace carries its own deps and configs. The SvelteKit app uses Vite (a bundler — the
   authorized exception to the old "no bundler" rule). One pinned Bun image (+ pinned Playwright
   image). **Never install anything without asking.** Pin images by **tag + digest**.
 - **Single source of truth for data is the zod contract** `schema/data-contract.ts`; the scraper
@@ -100,10 +101,18 @@ deploys). Hand-editing is usually just a new `leagues[]` entry, a `venueNames`/`
 
 ## Layout at a glance
 
-`app/` (SvelteKit SPA — `src/lib/{data,model,components,styles}`, `src/routes/`) · `schema/`
-(`data-contract.ts`, the zod contract) · `scraper/src/` (scraper — `cli/` `pipeline/` `adapters/`
-`io/` `models/`) · `e2e/` (Playwright) · `public/` (`data.json`, `districts.json`, `logos/`
-crest store) · `scraper.config.json` · `geocache.json` (persistent venue address→coords cache;
-additive, never hand-edit/prune) · Bun workspace: root `package.json` + `app/package.json`, one
-`bun.lock`; `tsconfig.json` (+ `biome.json` for the scraper, `app/eslint.config.js` for the app) ·
-`Makefile` / `docker-compose.yml` · `.github/workflows/` (`ci.yml`, `deploy.yml`) · `docs/`.
+Two workspaces, each self-contained, mirroring each other:
+
+- **`app/`** — SvelteKit SPA: `src/lib/{data,model,components,styles}`, `src/routes/`, plus its own
+  `package.json`, `tsconfig.json`, `vite.config.ts`, `eslint.config.js`, …
+- **`scraper/`** — the scraper: `src/` (`cli/` `pipeline/` `adapters/` `io/` `models/`), plus its own
+  `package.json`, `tsconfig.json`, `biome.json`, `scraper.config.json` (league list + globals) and
+  `geocache.json` (persistent venue address→coords cache; additive, never hand-edit/prune). The
+  scraper runs with the **repo root as cwd**, so it reads `scraper/scraper.config.json` and writes
+  the shared `public/`.
+
+Shared / root: `schema/` (`data-contract.ts`, the zod contract, imported by both) · `public/`
+(`data.json`, `districts.json`, `logos/` crest store — scraper output + app assets) · `e2e/`
+(Playwright, + `playwright.app.config.ts`) · Bun workspace root `package.json` + one `bun.lock`
+(`workspaces: ["app", "scraper"]`) · `Makefile` / `docker-compose.yml` · `.github/workflows/`
+(`ci.yml`, `deploy.yml`) · `docs/`.

@@ -56,10 +56,10 @@ jobs:
           make validate-data
           # Commit data.json and geocache.json together: a brand-new venue adds a cache entry that
           # must persist, else it would be re-geocoded (and re-risk a 429) every run.
-          if [ -n "$(git status --porcelain public/data.json geocache.json)" ]; then
+          if [ -n "$(git status --porcelain public/data.json scraper/geocache.json)" ]; then
             git config user.name "empor-radar-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add public/data.json geocache.json
+            git add public/data.json scraper/geocache.json
             git commit -m "chore(data): hourly scrape $(date -u +%Y-%m-%d)"
             git push
           else

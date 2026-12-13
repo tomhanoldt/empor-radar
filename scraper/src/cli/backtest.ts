@@ -95,7 +95,7 @@ async function backtestLeague(
 
 // Args are position-independent: the *.json arg is the config, the rest are the model-key list.
 const args = Bun.argv.slice(2);
-const cfgPath = args.find((a) => a.endsWith(".json")) ?? "scraper.config.json";
+const cfgPath = args.find((a) => a.endsWith(".json")) ?? "scraper/scraper.config.json";
 const cfg = await loadConfig(cfgPath);
 const keys = args.filter((a) => a !== cfgPath).flatMap((a) => a.split(",")).map((s) => s.trim()).filter(Boolean);
 const models: PredictionModel[] = keys.length

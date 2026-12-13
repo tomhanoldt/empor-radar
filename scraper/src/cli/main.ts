@@ -12,9 +12,9 @@ import { Geocoder } from "../io/geocode.ts";
 import { GeoCache } from "../io/geocache.ts";
 import type { LeagueData } from "../types.ts";
 
-const configPath = Bun.argv[2] ?? "scraper.config.json";
+const configPath = Bun.argv[2] ?? "scraper/scraper.config.json";
 const outPath = Bun.argv[3] ?? "public/data.json";
-const geoCachePath = "geocache.json";
+const geoCachePath = "scraper/geocache.json";
 
 const cfg = await loadConfig(configPath);
 const fupa = new FupaAdapter(cfg);

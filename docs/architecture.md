@@ -42,14 +42,14 @@ reload.
 | **`public/`** | **Static assets** served from the site root: `data.json` (scraper output, the ONLY file that changes on data refresh), `logos/<clubSlug>.png` (crest files), `districts.json` (Berlin map geometry). |
 | `scraper/src/` | **Data pipeline** (TypeScript/Bun), in thematic folders: `cli/`, `pipeline/`, `adapters/`, `io/`, `models/`. Output: validated `public/data.json`. See [scraper.md](scraper.md). |
 | `scraper/src/models/` | Switchable prediction-model adapters + backtest. See [prediction-model.md](prediction-model.md). |
-| `scraper.config.json` | The scraper's config (league list + globals) — repo root, configuration not code. |
+| `scraper/scraper.config.json` | The scraper's config (league list + globals) — configuration, not code. |
+| `scraper/geocache.json` | Persistent venue address→coords cache (committed, additive). |
+| `scraper/package.json` · `scraper/tsconfig.json` · `scraper/biome.json` | The scraper workspace's own deps + TS/lint configs. |
 | **`app/src/**/*.test.ts`** | Vitest + @testing-library/svelte unit/component tests (co-located). |
 | **`.github/workflows/deploy.yml`** | GitHub Actions: weekend schedule → scrape → `make validate-data` → commit `data.json` on change → build → Pages deploy. Also `push: main` trigger. |
 | `dist/` | SvelteKit build output — static HTML + hashed JS/CSS bundles + assets (**gitignored**). Deployed to GitHub Pages. |
 | `playwright.app.config.ts` · `e2e/` | Playwright e2e tests against the built `dist/`. |
-| `package.json` · `bun.lock` | One workspace for scraper + app (includes Vite, ESLint, Prettier, Tailwind, testing deps). |
-| `tsconfig.json` (scraper) · `app/tsconfig.json` (app) | TypeScript configs per workspace. |
-| `biome.json` | Scraper linting (ESLint owns `app/`). |
+| `package.json` · `bun.lock` | Workspace root (`workspaces: ["app", "scraper"]`); each workspace carries its own deps + configs. |
 | `Makefile` · `docker-compose.yml` | Task runners, all containerised via pinned Bun image. |
 | `docs/` | This documentation. `AGENTS.md` (root) is the entry point. |
 
@@ -73,8 +73,8 @@ Vite/SvelteKit run inside the container. Never install anything without asking.
 
 ### Quality gates (all run in `make check`)
 
-    make lint             # ESLint (app + scraper), Prettier, svelte-check
-    make typecheck        # tsc --noEmit: scraper (tsconfig.json) + app (app/tsconfig.json)
+    make lint             # Biome on the scraper + e2e (the app has its own ESLint in app-lint)
+    make typecheck        # tsc --noEmit: scraper (scraper/tsconfig.json); app runs its own in app-lint
     make test             # bun test (scraper) + Vitest (app) — no network
     make app-e2e          # Playwright browser tests against built dist/
 

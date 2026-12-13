@@ -44,9 +44,9 @@ import-logos:
 validate-data:
 	docker compose run --rm validate-data
 
-# Typecheck the Bun scraper (tsconfig.json)
+# Typecheck the Bun scraper (scraper/tsconfig.json)
 typecheck:
-	$(BUN) bunx tsc --noEmit
+	$(BUN) bunx tsc --noEmit -p scraper/tsconfig.json
 
 # Unit tests (built-in bun test runner, no dependency, no network)
 test:
@@ -54,7 +54,7 @@ test:
 
 # Linter (Biome) - ephemeral via pinned bunx, no committed dependency
 lint:
-	$(BUN) bunx @biomejs/biome@$(BIOME_VERSION) lint scraper e2e
+	$(BUN) bunx @biomejs/biome@$(BIOME_VERSION) lint --config-path=scraper scraper e2e
 
 # Full check before shipping: scraper lint/types/tests + SvelteKit app lint/svelte-check/tests/build.
 check: lint typecheck test app-lint app-test app-build

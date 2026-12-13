@@ -2,21 +2,9 @@
   "name": "empor-radar",
   "private": true,
   "type": "module",
-  "workspaces": ["app"],
-  "description": "Empor Radar: scraper (TS/Bun) + static SvelteKit app - one package.json for the whole repo.",
-  "scripts": {
-    "scrape": "bun run scraper/src/cli/main.ts",
-    "backtest": "bun run scraper/src/cli/backtest.ts",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "fontkit": "2.0.4",
-    "zod": "3.23.8"
-  },
+  "workspaces": ["app", "scraper"],
+  "description": "Empor Radar: scraper (scraper/) + static SvelteKit app (app/) - one Bun workspace.",
   "devDependencies": {
-    "@playwright/test": "1.49.1",
-    "@types/fontkit": "2.0.8",
-    "bun-types": "1.4.2",
-    "typescript": "5.6.3"
+    "@playwright/test": "1.49.1"
   }
 }

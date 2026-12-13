@@ -5,7 +5,7 @@ populates `public/logos/` (crest files). It is TypeScript/Bun, adapter-based, an
 except for the network calls in the adapters (all unit tests are network-free).
 
 Entry points:
-- **`main.ts`** — generate every league in `scraper.config.json` (repo root) and write validated
+- **`main.ts`** — generate every league in `scraper/scraper.config.json` and write validated
   `public/data.json`. The schema is `DataFile` from `schema/data-contract.ts`.
 - **`import-logos.ts`** — fetch missing club crests from fupa into `public/logos/`.
 
@@ -29,7 +29,8 @@ for the `League` structure.
 | **`models/`** | Prediction-model adapters, `metrics.ts`, backtest. See [prediction-model.md](prediction-model.md). |
 | **`config.ts` · `types.ts`** | Config load/validate, scraper-internal types (pipeline stages, adapters). |
 
-The config lives at the **repo root** as `scraper.config.json` (configuration, not code). The
+The config lives in the scraper workspace as **`scraper/scraper.config.json`** (configuration, not
+code; the scraper runs with the repo root as cwd, so it reads it from there). The
 **data contract** lives at **`schema/data-contract.ts`** (the zod schema that scraper produces and
 app consumes).
 
@@ -107,14 +108,16 @@ up automatically — no manual entry needed.
   **Non-league** Empor games in the matchplan (cup/friendly) go to `extra[]` (schedule-only).
 - **Geocoding** (`geocode.ts` + `geocache.ts`) — the venue address → lat/lng via OpenStreetMap
   Nominatim, at scrape time (≤1 req/s). Coords are embedded; the shipped artifact never fetches.
-  **Cache-first:** resolved coordinates are kept in a committed `geocache.json` (key = normalized
+  **Cache-first:** resolved coordinates are kept in a committed `scraper/geocache.json` (key = normalized
   address), so a known venue is served from the file with **no network call** — Nominatim is only
   hit for a brand-new venue. The cache is **additive**: entries are added or updated, **never
   deleted** (do not hand-edit or prune it), and written back only on change. This makes refreshes
   resilient: a Nominatim outage or **429 rate-limit** can neither block an update nor wipe the map.
   An HTTP error is **not** swallowed — it throws, and the run aborts with the last-good data intact
   (a safety net in `cli/main.ts` also aborts if a league resolves 0 venues). The hourly deploy job
-  commits `geocache.json` alongside `public/data.json`.
+  commits `scraper/geocache.json` in the same commit as `public/data.json` (they change together
+  each scrape). The cache is scraper-internal — the app never reads it; coordinates reach the app
+  already embedded in `data.json`, so the cache does not belong in the served `public/`.
 
 **Consistency:** table/model build from all known league results; Empor dates + all venues come from
 fussball.de, with fupa only as the identity backbone and a results fallback. Non-league games

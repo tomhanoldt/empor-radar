@@ -33,12 +33,12 @@ deployed page makes **no external requests** (self-hosted fonts, no CDN/analytic
     make help         # all targets
 
 Every task runs in a **pinned** Bun image (tag + digest); there is **no Python**, and it is a Bun
-workspace with one root `package.json` + `app/package.json` and a single `bun.lock`.
+workspace (`app/` + `scraper/`, each with its own `package.json`) with a single root `bun.lock`.
 
 ## Layout
 
 The app lives in **`app/src/`** (SvelteKit / Svelte 5); the scraper in **`scraper/src/`** (`cli/`,
-`pipeline/`, `adapters/`, `io/`, `models/`), with config `scraper.config.json` at the repo root. The
+`pipeline/`, `adapters/`, `io/`, `models/`), with its config in `scraper/scraper.config.json`. The
 zod data contract is `schema/data-contract.ts`. `dist/` is build output (gitignored) — never
 hand-edit it.
 

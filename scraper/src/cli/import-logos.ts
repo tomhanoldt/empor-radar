@@ -11,7 +11,7 @@ import type { TeamKey } from "../types.ts";
 
 const args = Bun.argv.slice(2);
 const force = args.includes("--force");
-const configPath = args.find((a) => !a.startsWith("--")) ?? "scraper.config.json";
+const configPath = args.find((a) => !a.startsWith("--")) ?? "scraper/scraper.config.json";
 
 const cfg = await loadConfig(configPath);
 const fupa = new FupaAdapter(cfg);

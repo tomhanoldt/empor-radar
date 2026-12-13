@@ -17,6 +17,6 @@
     "skipLibCheck": true,
     "types": ["bun-types"]
   },
-  "include": ["scraper/src", "schema"],
-  "exclude": ["node_modules"]
+  "include": ["src", "../schema"],
+  "exclude": ["../node_modules"]
 }

@@ -1,0 +1,18 @@
+{
+  "name": "empor-scraper",
+  "private": true,
+  "type": "module",
+  "description": "Empor Radar scraper (TS/Bun): fussball.de + fupa -> public/data.json. Run from the repo root (cwd) so it reads scraper/scraper.config.json and writes the shared public/.",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "fontkit": "2.0.4",
+    "zod": "3.23.8"
+  },
+  "devDependencies": {
+    "@types/fontkit": "2.0.8",
+    "bun-types": "1.4.2",
+    "typescript": "5.6.3"
+  }
+}
