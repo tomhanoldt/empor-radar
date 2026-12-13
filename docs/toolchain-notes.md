@@ -49,7 +49,7 @@ current versions and wires most of this automatically.
 - **Prettier** with `prettier-plugin-svelte` + `prettier-plugin-tailwindcss`.
 - **`svelte-check`** for Svelte/TS diagnostics.
 - Strict `tsconfig` (`strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`).
-- Biome stays on `src/scraper/` only; ESLint owns `app/`.
+- Biome stays on `scraper/src/` only; ESLint owns `app/`.
 
 ## Docker / Makefile
 

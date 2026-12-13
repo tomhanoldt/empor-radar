@@ -1,4 +1,4 @@
-// Client-side standings, ported 1:1 from src/client/app.ts (mirrors the scraper's buildTable).
+// Client-side standings, ported 1:1 from the original single-file client (mirrors the scraper's buildTable).
 // Nothing is pre-generated: the table is computed from all individually known results.
 
 import type { League } from '$schema/data-contract';

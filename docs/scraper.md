@@ -1,6 +1,6 @@
 # Scraper
 
-`src/scraper/` turns the two data sources (fupa + fussball.de) into validated `public/data.json` and
+`scraper/src/` turns the two data sources (fupa + fussball.de) into validated `public/data.json` and
 populates `public/logos/` (crest files). It is TypeScript/Bun, adapter-based, and pure/offline
 except for the network calls in the adapters (all unit tests are network-free).
 
@@ -10,24 +10,24 @@ Entry points:
 - **`import-logos.ts`** — fetch missing club crests from fupa into `public/logos/`.
 
 ```bash
-make scrape-ts              # = bun run src/scraper/cli/main.ts
-make validate-data          # = bun run src/scraper/cli/validate.ts (deployment gate)
+make scrape-ts              # = bun run scraper/src/cli/main.ts
+make validate-data          # = bun run scraper/src/cli/validate-data.ts (deployment gate)
 make import-logos           # fetch crests into public/logos/
 ```
 
 See [data-contract.md](data-contract.md) for the data.json schema and [data-model.md](data-model.md)
 for the `League` structure.
 
-## Files (thematic folders under `src/scraper/`)
+## Files (thematic folders under `scraper/src/`)
 
 | Folder / file | Role |
 | --- | --- |
-| **`cli/`** | Runnable entrypoints: `main.ts` (generate all leagues → write `public/data.json`), `validate.ts` (zod-validate `data.json`; deployment gate), `backtest.ts`, `import-logos.ts`. |
+| **`cli/`** | Runnable entrypoints: `main.ts` (generate all leagues → write `public/data.json`), `validate-data.ts` (zod-validate `data.json`; deployment gate), `backtest.ts`, `import-logos.ts`. |
 | **`pipeline/`** | Compose: `generate.ts` (one league from both sources), `datafile.ts` (write validated `public/data.json` via the `DataFile` zod schema from `schema/data-contract.ts`). |
 | **`adapters/`** | External data sources: `fupa.ts`, `fussball.ts` (schedule/results/fixtures, per-match venue, match `/spiel/{id}` URLs, team links; matchplans cached per team-id), `openapi.yaml` (fupa endpoint reference). |
 | **`io/`** | Low-level fetch/decode: `http.ts`, `geocode.ts` (Nominatim, **cache-first**), `geocache.ts` (persistent address→coords cache), `fontdecode.ts` (fussball WOFF). |
 | **`models/`** | Prediction-model adapters, `metrics.ts`, backtest. See [prediction-model.md](prediction-model.md). |
-| **`config.ts` · `types.ts` · `frontend-extract.ts`** | Config load/validate, scraper-internal types (pipeline stages, adapters), parity-test harness. |
+| **`config.ts` · `types.ts`** | Config load/validate, scraper-internal types (pipeline stages, adapters). |
 
 The config lives at the **repo root** as `scraper.config.json` (configuration, not code). The
 **data contract** lives at **`schema/data-contract.ts`** (the zod schema that scraper produces and
@@ -144,7 +144,7 @@ Because team keys *are* clubSlugs, a club that plays in both leagues (e.g. `empo
 ## Validation: `make validate-data` (deployment gate)
 
 After `make scrape-ts` writes `public/data.json`, the deployment workflow (`deploy.yml`) runs
-`make validate-data` (see `src/scraper/cli/validate.ts`):
+`make validate-data` (see `scraper/src/cli/validate-data.ts`):
 
 1. Read `public/data.json`.
 2. Parse it through the zod `DataFile` schema from `schema/data-contract.ts` — fails loudly with the
@@ -211,10 +211,5 @@ This is true for every team, so `fetchLeagueGames` picks up all opponents' retur
 implausible "played" results) and is only a *fallback* source anyway; the config pins fupa to the
 Hinrunde slug. fussball.de — the primary source — provides the real Rückrunde as described above.
 
-## Legacy: Template injection (retired at cutover)
-
-The old flow injected league data directly into `src/template.html` via `AUTO:leagues` and
-`AUTO:logos` markers (see the single-file artifact legacy in [architecture.md](architecture.md)).
-That flow still works on the `feat/sveltekit-static` branch but will be removed after the Pages
-cutover. The new scraper writes to `public/data.json` exclusively, which is fetched and rendered
-by the SvelteKit app at runtime.
+The scraper writes to `public/data.json` exclusively, which the SvelteKit app fetches and renders
+at runtime.

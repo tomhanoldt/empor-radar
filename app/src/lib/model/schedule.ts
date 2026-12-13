@@ -1,4 +1,4 @@
-// Match / extra decoration + "next game" selection, ported 1:1 from src/client/app.ts.
+// Match / extra decoration + "next game" selection, ported 1:1 from the original single-file client.
 // Status is time-based: "next" switches automatically ~80 min after kickoff.
 
 import type { League } from '$schema/data-contract';

@@ -8,7 +8,7 @@
 //  - the app parses the fetched JSON through the same schema, so a malformed `data.json` surfaces
 //    as an error instead of crashing.
 //
-// Shapes mirror the old `src/client/types.ts` / `src/scraper/types.ts` EXCEPT: `Team.logo` is now a
+// Shapes mirror `scraper/src/types.ts` EXCEPT: `Team.logo` is now a
 // crest FILENAME (e.g. "borussia-pankow-1960.png"), present only when that file exists in
 // `public/logos/` — no more base64 `data:` URIs. Prediction/standings/decorated types stay
 // runtime-only in the app and are not part of this contract.

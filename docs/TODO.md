@@ -1,23 +1,41 @@
-# TODO — open work
+# TODO – offene Arbeit
 
-Only what's still **open**. How things already work lives in the other `docs/` files and `CLAUDE.md`.
+Nur was noch **offen** ist. Was schon existiert und wie es funktioniert, steht in `AGENTS.md`
+und unter `docs/`. (Erledigt seit dem Cutover: SvelteKit-Umstellung, Tailwind, statisches Hosting
+auf GitHub Pages, TypeScript/Bun-Toolchain, Rückrunde via fussball.de.)
 
-## Prediction model
-NegBinom is shipped and is still the best on the current data (backtest 2026-09-28, n=32:
-RPS 0.231 / LogLoss 0.891, clearly ahead of the rest). Re-measure over more matchdays and revisit:
-- Dixon-Coles: fixed ρ=-0.1 is **worse** than plain Poisson. A ρ-sweep on the NegBinom base showed
-  only a monotonic, tiny gain toward the edge of the range (best at ρ=+0.1, wrong sign vs theory) —
-  **overfitting on n=32, not a real signal.** Refit once there are clearly more games.
-- **Time-weighting** was marginally worse than NegBinom; re-measure over a longer season.
-- Bivariate Poisson (goal correlation) and hierarchical/Bayes (fit offline, embed only the ratings).
-- (`make backtest [ARGS=key,…]`, adapters in `src/scraper/models/`; see [prediction-model.md](prediction-model.md).)
+## Mehr Ligen / Self-Service
 
-## Data integrity
-- **Rückrunde:** re-enable in the scraper once fupa's second-half data is usable (logic is dormant).
-- (Done) Cross-source table check against the fussball.de standings — see
-  [scraper.md](scraper.md#data-integrity--why-the-guards-exist).
+Aktuell sind D I und D II fest in `scraper.config.json` konfiguriert. Ausbau-Idee
+(contribution welcome):
 
-## Infrastructure
-- **Static deployment** (GitHub Pages): serve `dist/` + `public/` as a static site, so refreshing
-  the data no longer needs a manual artifact re-publish (blocked today only by the artifact CSP).
-- Optional: generate a typed client from `src/scraper/adapters/openapi.yaml`.
+- Neue Vereine/Ligen als weiterer `leagues[]`-Eintrag (ist schon config-getrieben).
+- Katalog-Ansicht: „diese Ligen gibt es – welche möchtest du in deinem Switch sehen?" – jede:r
+  stellt sich die eigene Auswahl zusammen.
+
+## Prognosemodell
+
+NegBinom ist ausgeliefert (bester Backtest-Kandidat). Offen: über mehr Spieltage nachmessen und
+ggf. bessere Modelle prüfen (`make backtest [ARGS=key,…]`, Adapter in `scraper/src/models/`):
+
+- Dixon-Coles mit **gefittetem ρ** (fester Default bringt nichts).
+- **Zeitgewichtung** über eine längere Saison neu messen.
+- Bivariate Poisson (Tor-Korrelation) und hierarchisch/Bayes (offline fitten, nur Ratings einbetten).
+- Kalibrierungs-Buckets ergänzen (erst bei mehr Spielen aussagekräftig).
+
+## Daten-Integrität (Cross-Source-Check)
+
+- fussball.de-Tabelle als Zweitquelle gegen die berechnete Tabelle prüfen; bei Diskrepanz
+  **soft-flaggen** (`meta.dataWarning` + Datum) statt Build-Abbruch, dazu ein dezenter UI-Hinweis.
+- fupa-„rueckrunde" bleibt ausgeschlossen (unbrauchbare Daten); die echte Rückrunde kommt über
+  fussball.de und wird bereits angezeigt. Fallback nur reaktivieren, falls fupa dort je brauchbare
+  Daten liefert.
+
+## Code / Tests
+
+- Mehr Integrationstests; ggf. Parser-Helfer aus `adapters/fupa.ts` extrahieren.
+
+## Ideen / vielleicht
+
+- Datenhaltung in SQLite statt einer einzelnen `data.json` – nur falls die Daten je zu
+  groß/komplex werden; aktuell nicht nötig.

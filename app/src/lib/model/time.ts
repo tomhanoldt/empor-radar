@@ -1,4 +1,4 @@
-// Date / time helpers, ported 1:1 from src/client/app.ts. Kickoff times are Berlin wall-clock; the
+// Date / time helpers, ported 1:1 from the original single-file client. Kickoff times are Berlin wall-clock; the
 // helpers convert to real instants and to the viewer's local display time, timezone-correct.
 
 export const MONTH = [

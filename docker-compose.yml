@@ -1,29 +1,19 @@
 # Docker-first, all TypeScript/Bun - no Python.
 #
-#   docker compose run --rm scrape-ts                # fussball.de + fupa -> patches src/template.html
-#   docker compose run --rm build                    # builds dist/index.html from src/template.html + districts.json
-#   docker compose run --rm test                     # unit tests (bun:test)
-#   docker compose run --rm --service-ports preview  # serve dist/ locally (port 8137)
+#   docker compose run --rm scrape-ts   # fussball.de + fupa -> write public/data.json
+#   docker compose run --rm test        # unit tests (bun:test)
+#   docker compose run --rm app-build   # build the static SvelteKit site -> dist/
 #
-# One Bun image, exactly pinned (tag + digest). 'build'/'test' run without network; scrape-ts needs network.
+# One Bun image, exactly pinned (tag + digest). Only scrape-ts/import-logos need network.
 services:
-  # Build dist/index.html from src/template.html + districts.json (pure local transform).
-  build:
-    image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
-    working_dir: /repo
-    network_mode: "none"
-    volumes:
-      - ./:/repo
-    command: ["bun", "run", "src/build.ts"]
-
   # Type-safe scraper (TS/Bun): fussball.de primary (fresh, font-decoded results + venues)
-  # + fupa for structure/logos/meta. Patches src/template.html (AUTO:leagues).
+  # + fupa for structure/logos/meta. Writes public/data.json (zod-validated).
   scrape-ts:
     image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
     working_dir: /repo
     volumes:
       - ./:/repo
-    command: ["bun", "run", "src/scraper/cli/main.ts"]
+    command: ["bun", "run", "scraper/src/cli/main.ts"]
 
   # Import task: fetch club crests from fupa into the store (public/logos) - only the missing ones
   # (or all with `--force`). Not run on every scrape, only for a new club/crest.
@@ -32,7 +22,7 @@ services:
     working_dir: /repo
     volumes:
       - ./:/repo
-    command: ["bun", "run", "src/scraper/cli/import-logos.ts"]
+    command: ["bun", "run", "scraper/src/cli/import-logos.ts"]
 
   # Unit tests (bun:test, network-free) - fast regression guard for the model.
   test:
@@ -41,7 +31,7 @@ services:
     network_mode: "none"
     volumes:
       - ./:/repo
-    command: ["bun", "test", "src/scraper"]
+    command: ["bun", "test", "scraper/src"]
 
   # Validate public/data.json against the shared zod contract + referential cross-checks (deploy
   # gate). Network-free: it only reads local files.
@@ -51,17 +41,7 @@ services:
     network_mode: "none"
     volumes:
       - ./:/repo
-    command: ["bun", "run", "src/scraper/cli/validate-data.ts"]
-
-  # Serve dist/index.html locally (Bun server). With `--service-ports` the port is published.
-  preview:
-    image: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
-    working_dir: /repo
-    ports:
-      - "8137:8137"
-    volumes:
-      - ./:/repo:ro
-    command: ["bun", "run", "src/serve.ts", "8137"]
+    command: ["bun", "run", "scraper/src/cli/validate-data.ts"]
 
   # --- SvelteKit app (app/) -> static SPA in dist/. Vite runs inside the pinned Bun image. ---
 

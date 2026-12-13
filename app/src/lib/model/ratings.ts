@@ -1,4 +1,4 @@
-// Opponent-adjusted attack/defense ratings, ported 1:1 from src/client/app.ts (computeRatings).
+// Opponent-adjusted attack/defense ratings, ported 1:1 from the original single-file client (computeRatings).
 // Strength is solved iteratively from all known individual results (accounting for WHOM goals were
 // scored against), then blended with the pure table-goal strength by how complete the results are.
 

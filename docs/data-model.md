@@ -59,7 +59,7 @@ from the schema via `z.infer<typeof DataFile>`, guaranteeing producer and consum
 - **Scraper:** uses the inferred type to build league objects and validates before writing.
 - **App:** imports the inferred type and the zod schema; parses the fetched JSON at runtime.
 
-The scraper's internal pipeline types (adapters, intermediate stages) remain in `src/scraper/types.ts`;
+The scraper's internal pipeline types (adapters, intermediate stages) remain in `scraper/src/types.ts`;
 only the output (`League` and its fields) flows through the shared contract.
 
 **Logo change:** `Team.logo` is now a **crest filename** (e.g. `"borussia-pankow-1960.png"`),

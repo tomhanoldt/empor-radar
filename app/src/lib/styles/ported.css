@@ -1,4 +1,4 @@
-/* Visual styles ported verbatim from src/template.html (the single <style> block, minus the
+/* Visual styles ported verbatim from the original single-file app (the single <style> block, minus the
    :root color tokens which live in app.css). Plain CSS using the shared CSS variables; gives the
    Svelte views pixel parity with the old single-file app. */
 * {

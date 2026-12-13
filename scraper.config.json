@@ -6,7 +6,6 @@
   "fussballMatchplan": "https://www.fussball.de/ajax.team.matchplan/-/team-id/{id}/max/100/offset/0/datum-von/{von}/datum-bis/{bis}",
   "logoSize": "64x64",
   "logoDir": "public/logos",
-  "templateFile": "template.html",
   "browserUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
   "requestDelaySeconds": 0.4,
   "emporKey": "empor",

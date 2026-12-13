@@ -108,7 +108,7 @@ app/src/lib/components/ view components + overlays + the SVG map
 public/data.json        scraper output (source of truth, committed)
 public/logos/*.png      crest store (unchanged)
 public/districts.json   unchanged
-src/scraper/            unchanged except the OUTPUT step (writes data.json, not template patch)
+scraper/src/            unchanged except the OUTPUT step (writes data.json, not template patch)
 ```
 Old `src/template.html` + `src/build.ts` + `src/client/` stay on `main` and remain on the branch
 (parked) until cutover F2, so the old way keeps working.
@@ -163,7 +163,7 @@ Phase 6  F1 ∥ F2 docs + cleanup ................ (parallel, late)
       base64; `make validate-data` spec). User-confirmed 2026-10-11.
 - [x] **A2** `Coder` (Opus subagent, 2026-10-11) — ✅ Done. `schema/data-contract.ts` (zod, types
       via `z.infer`) is the single source of truth; the scraper now writes a schema-validated
-      `public/data.json` (`src/scraper/pipeline/datafile.ts`) instead of patching `template.html`
+      `public/data.json` (`scraper/src/pipeline/datafile.ts`) instead of patching `template.html`
       (`AUTO:leagues`/`AUTO:logos`); crests are filenames, model/geocode/adapters untouched; the
       no-partial guards fail the run; `make validate-data` + compose service added; initial
       `public/data.json` (d1, d2, 22 teams) produced offline from the committed data.
@@ -179,7 +179,7 @@ Phase 6  F1 ∥ F2 docs + cleanup ................ (parallel, late)
       flat config + type-aware `typescript-eslint` + `eslint-plugin-svelte`, Prettier
       (`prettier-plugin-svelte`, `prettier-plugin-tailwindcss`), `svelte-check`, strict `tsconfig`.
       Decide how Biome and ESLint coexist (recommended: ESLint owns the SvelteKit app; Biome stays
-      on `src/scraper/`). Define how Vite runs **inside the pinned Bun image** and the
+      on `scraper/src/`). Define how Vite runs **inside the pinned Bun image** and the
       Makefile/compose targets (`app-dev`, `app-build`, `app-preview`, `lint`, `format`). Pick output
       dir and how `public/*` assets are served.
 - [x] **B2** `Coder` — Scaffold the app, wire Tailwind + CSS-variable theming (port the light/dark
@@ -254,9 +254,9 @@ componentised views; unit + component tested):
       Makefile/compose targets updated (`make build` builds the SvelteKit shell + copies assets).
 - [ ] **D2** `Coder` — Quality gates wired into `make check` (all must pass with zero warnings):
       ESLint (flat, type-aware) + Prettier `--check` + `svelte-check` + unit tests + build; Biome
-      still on `src/scraper/`.
+      still on `scraper/src/`.
 - [x] **D3** `Coder` — Port Playwright e2e to the new built site (served statically with runtime
-      `data.json`). ✅ `make app-e2e`: `playwright.app.config.ts` + `src/e2e-app/` (12 tests, Node static server in the PW image).
+      `data.json`). ✅ `make app-e2e`: `playwright.app.config.ts` + `e2e/` (12 tests, Node static server in the PW image).
 - [ ] **DR** `Reviewer` — Full review; `make check` and `make e2e` green. **← gate to Phase 5**
 
 ---

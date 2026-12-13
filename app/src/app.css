@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* ---------- theme tokens (ported from the old src/template.html) ---------- */
+/* ---------- theme tokens (ported from the old the original single-file app) ---------- */
 :root {
 	--bg: #e9eef7;
 	--surface: #ffffff;

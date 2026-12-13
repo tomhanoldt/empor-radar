@@ -1,7 +1,7 @@
 // Runtime-only view types derived from the data contract. The wire shapes (League, Team, Venue,
 // Match, ...) live in the shared zod contract ($schema/data-contract); this file adds the types the
 // app computes at runtime (decorated matches, prediction, standings, ratings, ...), ported 1:1 from
-// the old src/client/types.ts so the ported algorithms keep the same shapes.
+// the old the original single-file client so the ported algorithms keep the same shapes.
 
 import type { ExtraGame, Score } from '$schema/data-contract';
 

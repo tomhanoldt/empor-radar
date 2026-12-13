@@ -1,4 +1,4 @@
-// Small formatting + labelling helpers, ported 1:1 from src/client/app.ts.
+// Small formatting + labelling helpers, ported 1:1 from the original single-file client.
 
 /** Probability (0..1) as an integer percentage. */
 export const pct = (x: number): number => Math.round(x * 100);

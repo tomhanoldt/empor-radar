@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	// Single-color line icons (currentColor), ported from the ICON map in src/client/app.ts.
+	// Single-color line icons (currentColor), ported from the ICON map in the original single-file client.
 	interface Part {
 		t: 'path' | 'circle';
 		a: Record<string, string>;

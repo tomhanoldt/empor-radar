@@ -1,4 +1,4 @@
-// Venue helpers + the self-drawn map projection, ported 1:1 from src/client/app.ts.
+// Venue helpers + the self-drawn map projection, ported 1:1 from the original single-file client.
 
 import type { Districts, Venue } from '$schema/data-contract';
 import type { DecoratedExtra, DecoratedMatch, VenueMark } from './types';

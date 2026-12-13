@@ -22,8 +22,8 @@ it is generated. See [data-contract.md](data-contract.md) for the data.json sche
 
 ## Pure TypeScript model
 
-**`app/src/lib/model/`** contains ported logic from the old `src/client/app.ts`, kept as unit-tested
-pure-TS functions (no Svelte coupling, no side effects):
+**`app/src/lib/model/`** contains the pure-TS computation (ratings, prediction, standings, schedule,
+venue/map projection), kept as unit-tested functions (no Svelte coupling, no side effects):
 
 - **`standings.ts`** — `computeStandings()`: builds the league table from `results[]` + played
   `matches[]`, mirroring the scraper's `buildTable` (guarded by a parity test).
@@ -40,7 +40,7 @@ All are unit-tested via Vitest (no network, deterministic).
 ## Validation & testing
 
 - **ESLint** — flat config (`eslint.config.js`): `typescript-eslint` (type-aware via `projectService`),
-  `eslint-plugin-svelte`, strict rules, zero warnings. Runs on `app/` + `src/scraper/` (Biome stays
+  `eslint-plugin-svelte`, strict rules, zero warnings. Runs on `app/` + `scraper/src/` (Biome stays
   scraper-only).
 - **Prettier** — via `prettier-plugin-svelte` + `prettier-plugin-tailwindcss`. Enforced in `make check`.
 - **`svelte-check`** — Svelte/TypeScript diagnostics.
@@ -109,7 +109,7 @@ auto-reloads on source changes.
 
 **Testing:** 
 - Unit tests (`make app-test`) via Vitest: model functions, component interactions.
-- E2e tests (`make e2e`) via Playwright: core flows against the built `dist/`.
+- E2e tests (`make app-e2e`) via Playwright: core flows against the built `dist/`.
 - All tests run in `make check`.
 
 **Linting:** `make lint` runs ESLint (flat, type-aware) + Prettier + svelte-check on the app code.
@@ -119,6 +119,6 @@ Zero warnings required.
 
 Most changes are **data**, not code (a `leagues[]` entry in `scraper.config.json`, a `venueNames`
 or `nameToKey` entry — see [scraper.md](scraper.md)). When you do edit components or the model,
-run `make app-test` (model parity test included), `make lint`, and `make e2e` before committing.
+run `make app-test` (model unit tests included), `make lint`, and `make app-e2e` before committing.
 The data.json schema is the contract between scraper and app — keep both sides in sync via
 `schema/data-contract.ts`.

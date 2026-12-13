@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Unified venue/route link, ported from venueLink() in src/client/app.ts. Robust against a missing
+	// Unified venue/route link, ported from venueLink() in the original single-file client. Robust against a missing
 	// venue (the scraper may return venue: null). variant: "text" | "btn" | "route".
 	import type { Venue } from '$schema/data-contract';
 	import { venueDir, venueLabel } from '$lib/model/venue';

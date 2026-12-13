@@ -1,4 +1,4 @@
-// Ligaspiele row building (all league games + live/done status), ported 1:1 from src/client/app.ts.
+// Ligaspiele row building (all league games + live/done status), ported 1:1 from the original single-file client.
 
 import type { League, Team } from '$schema/data-contract';
 import type { DecoratedMatch, LeagueGameRow } from './types';

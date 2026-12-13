@@ -1,6 +1,6 @@
 // Shared, reactive UI state (Svelte 5 runes). One instance is created in the Shell and shared via
 // context, so every view + overlay reads the same active league, selection, filters and sheet stack.
-// Mirrors the module-global state of the old src/client/app.ts, but scoped and test-friendly.
+// Mirrors the module-global state of the old the original single-file client, but scoped and test-friendly.
 
 import { getContext, setContext } from 'svelte';
 import type { MatchLike } from './model/types';

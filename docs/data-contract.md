@@ -9,10 +9,9 @@ The single source of truth exchanged between the scraper (producer) and the Svel
 - the app parses the fetched JSON through the same schema in the Svelte Query `queryFn`, so a
   malformed `data.json` surfaces as a query error (last-good cache stays shown) instead of crashing.
 
-Proposed location: `schema/data-contract.ts` (neutral, imported by both `src/scraper/**` and the
-SvelteKit app). This becomes the authoritative contract; `src/client/types.ts` and the data.json
-side of `src/scraper/types.ts` are superseded by the inferred types (the scraper keeps its internal
-pipeline types).
+Location: `schema/data-contract.ts` (neutral, imported by both `scraper/src/**` and the SvelteKit
+app). It is the authoritative contract; the scraper keeps its internal pipeline types in
+`scraper/src/types.ts` and maps onto this schema at the output boundary.
 
 ## Top-level shape
 
@@ -28,8 +27,7 @@ Svelte Query cache keys) and add future top-level fields without breaking consum
 
 ## `League`
 
-Identical to the current `League` interface in `src/client/types.ts` **except** the logo change
-below. Fields: `ready?`, `key`, `switchLabel`, `title`, `kicker`, `meta` (`updated`, `season`,
+Mirrors the `League` shape the app consumes **except** the logo change below. Fields: `ready?`, `key`, `switchLabel`, `title`, `kicker`, `meta` (`updated`, `season`,
 `fupa`, `dataWarning?`), `config` (`pseudoGames`, `iters`, `homeAdvFallback`, `maxGoals`), `teams`
 (`Record<clubSlug, Team>`), `venues` (`Record<slug, Venue>`), `teamVenues?`, `matches` (`Match[]`),
 `extra?` (`ExtraGame[]`), `results?` (`ResultGame[]`), `fixtures?` (`Fixture[]`), `links?`
@@ -38,9 +36,9 @@ below. Fields: `ready?`, `key`, `switchLabel`, `title`, `kicker`, `meta` (`updat
 All prediction/standings/decorated-match types stay **runtime-only** in the app (derived from this
 data); they are not part of `data.json`.
 
-## The one change vs. today: logos are files, not base64
+## Logos are files, not base64
 
-- **Remove** the `SCRAPED_LOGOS` / `AUTO:logos` base64 pool entirely.
+- There is **no** base64 logo pool (the old `SCRAPED_LOGOS` / `AUTO:logos` embedding is gone).
 - `Team.logo` changes meaning: instead of a `data:` URI it becomes the **crest filename**, e.g.
   `"borussia-pankow-1960.png"`, and is present **only when that file exists** in `public/logos/`.
   The scraper sets it by checking the crest store; teams without a crest omit `logo`.
@@ -72,4 +70,4 @@ effectively `"<key>.png"`; we still store it explicitly so the app needs no exis
 - Confirm zod is the chosen validator (vs. a dependency-free hand-written validator). Recommended:
   zod, shared by scraper + app ("validate the most you can", runtime parsing included).
 - Decide exact file path (`schema/data-contract.ts`) and how the scraper's internal
-  `src/scraper/types.ts` maps onto it at the output boundary.
+  `scraper/src/types.ts` maps onto it at the output boundary.
