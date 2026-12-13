@@ -5,6 +5,8 @@ name: Deploy to GitHub Pages
 # - hourly schedule: scrape fresh data into public/data.json, SCHEMA-VALIDATE it (make
 #   validate-data) as a hard gate, commit it to main only on change, then build + deploy. A
 #   validation failure aborts the run so a broken data.json never goes live (last-good stays).
+# The custom domain is baked in via public/CNAME (copied into dist/ by the build), so there is
+# no post-build write step into the root-owned dist/ the Docker build produces.
 #
 # Go-live still needs (done once by a human, see docs/migration-sveltekit.md Phase 5):
 #   - repo public (or Pages-enabled plan), Settings -> Pages -> Source = "GitHub Actions"
@@ -61,9 +63,6 @@ jobs:
 
       - name: Build static site (-> dist/)
         run: make app-build
-
-      - name: Write CNAME (custom domain)
-        run: echo "empor-fans.tomhanoldt.info" > dist/CNAME
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
