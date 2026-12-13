@@ -1,0 +1,71 @@
+name: Security
+
+on:
+  push:
+  pull_request:
+  schedule:
+    # Vulnerability databases update independently of our own commits, so re-scan the
+    # already-pinned dependencies weekly even when nothing in the repo has changed.
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+env:
+  # Same pinned Bun image as the Makefile / docker-compose (tag + digest).
+  BUN_IMAGE: oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
+
+jobs:
+  # Advisory scan of the workspace dependencies (app + scraper) against Bun's advisory DB.
+  bun-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Advisory only: known transitive / dev-only advisories (e.g. zod, jsdom > ws) currently make
+      # this non-zero. We surface them (job logs) without failing the run — security scanning is not
+      # a merge gate. `make audit` shows the real exit code locally; tighten once upstream fixes land.
+      - run: docker run --rm -v "$PWD":/repo -w /repo "$BUN_IMAGE" bun audit || true
+
+  # Trivy misconfiguration scan of the repo (docker-compose.yml, GitHub workflows, …).
+  config-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "config"
+          scan-ref: "."
+          format: "sarif"
+          output: "trivy-config.sarif"
+          severity: "CRITICAL,HIGH"
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: "trivy-config.sarif"
+          category: "trivy-config"
+
+  # Trivy secret scan over the full history.
+  secret-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history, not just the latest commit
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          scanners: "secret"
+          format: "sarif"
+          output: "trivy-secrets.sarif"
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: "trivy-secrets.sarif"
+          category: "trivy-secrets"

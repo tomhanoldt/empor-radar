@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # Workspace dependencies (root + app/ + scraper/ package.json, bun.lock).
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # Actions used by our own CI/deploy/security workflows.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

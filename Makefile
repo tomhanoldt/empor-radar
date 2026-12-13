@@ -101,6 +101,13 @@ app-lint:
 app-format:
 	docker compose run --rm app-format
 
+##@ Security
+
+# Audit workspace dependencies (app + scraper) against Bun's advisory DB. Advisory only
+# (mirrors the bun-audit job in .github/workflows/security.yml); does not gate `make check`.
+audit:
+	$(BUN) bun audit
+
 ##@ Maintenance
 
 # Pre-pull the pinned images
