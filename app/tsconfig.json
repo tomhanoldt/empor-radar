@@ -8,7 +8,7 @@
 		"noImplicitOverride": true,
 		"noFallthroughCasesInSwitch": true,
 		"skipLibCheck": true,
-		"types": ["node", "vite/client", "@testing-library/jest-dom"]
+		"types": ["node", "vite/client", "@testing-library/jest-dom/vitest"]
 	},
 	"include": [
 		"src/**/*.ts",

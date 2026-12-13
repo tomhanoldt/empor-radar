@@ -73,7 +73,7 @@ export class AppState {
 	}
 
 	toggleTheme = (): void => {
-		let isDark = false;
+		let isDark: boolean;
 		try {
 			const attr =
 				typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme');
