@@ -41,7 +41,7 @@ jobs:
           format: "sarif"
           output: "trivy-config.sarif"
           severity: "CRITICAL,HIGH"
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
           sarif_file: "trivy-config.sarif"
@@ -64,7 +64,7 @@ jobs:
           scanners: "secret"
           format: "sarif"
           output: "trivy-secrets.sarif"
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
           sarif_file: "trivy-secrets.sarif"
