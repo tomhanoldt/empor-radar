@@ -20,7 +20,7 @@ jobs:
   bun-audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Advisory only: known transitive / dev-only advisories (e.g. zod, jsdom > ws) currently make
       # this non-zero. We surface them (job logs) without failing the run — security scanning is not
       # a merge gate. `make audit` shows the real exit code locally; tighten once upstream fixes land.
@@ -33,7 +33,7 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: "config"
@@ -41,7 +41,7 @@ jobs:
           format: "sarif"
           output: "trivy-config.sarif"
           severity: "CRITICAL,HIGH"
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
           sarif_file: "trivy-config.sarif"
@@ -54,7 +54,7 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # full history, not just the latest commit
       - uses: aquasecurity/trivy-action@v0.36.0
@@ -64,7 +64,7 @@ jobs:
           scanners: "secret"
           format: "sarif"
           output: "trivy-secrets.sarif"
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
           sarif_file: "trivy-secrets.sarif"

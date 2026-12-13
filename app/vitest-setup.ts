@@ -13,12 +13,10 @@ if (typeof w.matchMedia !== 'function') {
 			matches: false,
 			media: query,
 			onchange: null,
-			addListener: noop,
-			removeListener: noop,
 			addEventListener: noop,
 			removeEventListener: noop,
 			dispatchEvent: () => false
-		}) as MediaQueryList;
+		}) as unknown as MediaQueryList;
 }
 if (typeof w.requestAnimationFrame !== 'function') {
 	w.requestAnimationFrame = (cb: FrameRequestCallback): number => {
