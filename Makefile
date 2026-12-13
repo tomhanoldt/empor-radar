@@ -4,7 +4,7 @@ TOPDIR=$(PWD)
 
 # Pinned images (tag + digest) - kept in sync with docker-compose.yml. No Python.
 BUN_IMAGE := oven/bun@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f
-PW_IMAGE := mcr.microsoft.com/playwright:v1.49.1-noble@sha256:70e367e0cbf60340a5b5fd562f6247a34eb3196efab9f88a3dd56482d9fe09d2
+PW_IMAGE := mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
 BIOME_VERSION := 1.9.4
 BUN := docker run --rm -v "$(TOPDIR)":/repo -w /repo $(BUN_IMAGE)
 
