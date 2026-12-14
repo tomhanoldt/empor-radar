@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:12:57.008Z",
+  "generatedAt": "2026-12-14T04:50:04.243Z",
   "leagues": [
     {
       "ready": true,
@@ -8,7 +8,7 @@
       "title": "SV Empor Berlin D I",
       "kicker": "D-Juniorinnen · Landesliga",
       "meta": {
-        "updated": "2026-12-13",
+        "updated": "2026-12-14",
         "season": "2026/27",
         "fupa": "https://www.fupa.net/league/d-juniorinnen-landesliga-staffel-1-hinrunde"
       },
@@ -710,13 +710,6 @@
       ],
       "fixtures": [
         {
-          "home": "fsv-hansa-07",
-          "away": "sv-bw-hohen-neuendorf",
-          "date": "2026-12-13",
-          "time": "09:45",
-          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH92S000000VS5489BTVVG7L386"
-        },
-        {
           "home": "vfb-einheit-zu-pankow-1893",
           "away": "sc-siemensstadt",
           "date": "2026-12-16",
@@ -779,7 +772,7 @@
       "title": "SV Empor Berlin D II",
       "kicker": "D-Juniorinnen · Bezirksliga",
       "meta": {
-        "updated": "2026-12-13",
+        "updated": "2026-12-14",
         "season": "2026/27",
         "fupa": "https://www.fupa.net/league/d-juniorinnen-bl-1-hinrunde"
       },
@@ -1427,20 +1420,6 @@
         }
       ],
       "fixtures": [
-        {
-          "home": "borussia-pankow-1960",
-          "away": "sg-rotation-prenzlauer-berg",
-          "date": "2026-12-13",
-          "time": "09:00",
-          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELRL4000000VS5489BTVVG7L386"
-        },
-        {
-          "home": "fc-concordia-wilhelmsruh-1895",
-          "away": "sv-buchholz",
-          "date": "2026-12-13",
-          "time": "09:00",
-          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELRK0000000VS5489BTVVG7L386"
-        },
         {
           "home": "fc-concordia-wilhelmsruh-1895",
           "away": "borussia-pankow-1960",
