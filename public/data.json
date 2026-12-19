@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T04:50:04.243Z",
+  "generatedAt": "2026-12-19T15:41:30.248Z",
   "leagues": [
     {
       "ready": true,
@@ -8,7 +8,7 @@
       "title": "SV Empor Berlin D I",
       "kicker": "D-Juniorinnen · Landesliga",
       "meta": {
-        "updated": "2026-12-14",
+        "updated": "2026-12-19",
         "season": "2026/27",
         "fupa": "https://www.fupa.net/league/d-juniorinnen-landesliga-staffel-1-hinrunde"
       },
@@ -304,12 +304,15 @@
           "url": "https://www.fussball.de/spiel/-/spiel/031G0EH9D8000000VS5489BTVVG7L386"
         },
         {
-          "date": "2026-12-12",
-          "time": "09:00",
+          "date": "2026-12-15",
+          "time": "17:00",
           "home": "empor",
           "away": "borussia-pankow-1960",
           "venue": "fb-cantianstrasse2410437berlin",
-          "score": null,
+          "score": [
+            4,
+            0
+          ],
           "st": null,
           "url": "https://www.fussball.de/spiel/-/spiel/031G0EH94C000000VS5489BTVVG7L386"
         },
@@ -319,7 +322,10 @@
           "home": "empor",
           "away": "fsv-hansa-07",
           "venue": "fb-cantianstrasse2410437berlin",
-          "score": null,
+          "score": [
+            6,
+            0
+          ],
           "st": null,
           "url": "https://www.fussball.de/spiel/-/spiel/031G0EH80G000000VS5489BTVVG7L386"
         }
@@ -468,6 +474,14 @@
           "url": "https://www.fussball.de/spiel/-/spiel/031G0EH95O000000VS5489BTVVG7L386"
         },
         {
+          "home": "vfb-einheit-zu-pankow-1893",
+          "away": "sc-siemensstadt",
+          "hs": 6,
+          "as": 0,
+          "date": "2026-12-16",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH83G000000VS5489BTVVG7L386"
+        },
+        {
           "home": "bsc-rehberge-1945",
           "away": "sc-staaken",
           "hs": 1,
@@ -514,6 +528,14 @@
           "as": 4,
           "date": "2026-11-28",
           "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7A8000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "bsc-rehberge-1945",
+          "away": "bsc-kickers-1900",
+          "hs": 0,
+          "as": 6,
+          "date": "2026-12-19",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH82G000000VS5489BTVVG7L386"
         },
         {
           "home": "sc-staaken",
@@ -636,6 +658,14 @@
           "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8C0000000VS5489BTVVG7L386"
         },
         {
+          "home": "fsv-hansa-07",
+          "away": "bsc-kickers-1900",
+          "hs": 1,
+          "as": 2,
+          "date": "2026-12-17",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7I4000000VS5489BTVVG7L386"
+        },
+        {
           "home": "bsc-kickers-1900",
           "away": "sc-siemensstadt",
           "hs": 3,
@@ -692,6 +722,14 @@
           "url": "https://www.fussball.de/spiel/-/spiel/031G0EH9ES000000VS5489BTVVG7L386"
         },
         {
+          "home": "borussia-pankow-1960",
+          "away": "tuerkiyemspor-berlin",
+          "hs": 4,
+          "as": 2,
+          "date": "2026-12-19",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7VG000000VS5489BTVVG7L386"
+        },
+        {
           "home": "sv-bw-hohen-neuendorf",
           "away": "borussia-pankow-1960",
           "hs": 3,
@@ -709,27 +747,6 @@
         }
       ],
       "fixtures": [
-        {
-          "home": "vfb-einheit-zu-pankow-1893",
-          "away": "sc-siemensstadt",
-          "date": "2026-12-16",
-          "time": "18:30",
-          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH83G000000VS5489BTVVG7L386"
-        },
-        {
-          "home": "borussia-pankow-1960",
-          "away": "tuerkiyemspor-berlin",
-          "date": "2026-12-19",
-          "time": "09:00",
-          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7VG000000VS5489BTVVG7L386"
-        },
-        {
-          "home": "bsc-rehberge-1945",
-          "away": "bsc-kickers-1900",
-          "date": "2026-12-19",
-          "time": "10:30",
-          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH82G000000VS5489BTVVG7L386"
-        },
         {
           "home": "sv-rot-weiss-viktoria-mitte-08",
           "away": "sv-bw-hohen-neuendorf",
@@ -772,7 +789,7 @@
       "title": "SV Empor Berlin D II",
       "kicker": "D-Juniorinnen · Bezirksliga",
       "meta": {
-        "updated": "2026-12-14",
+        "updated": "2026-12-19",
         "season": "2026/27",
         "fupa": "https://www.fupa.net/league/d-juniorinnen-bl-1-hinrunde"
       },
@@ -1062,7 +1079,10 @@
           "home": "empor",
           "away": "berlin-pandas",
           "venue": "fb-cantianstrasse2410437berlin",
-          "score": null,
+          "score": [
+            1,
+            2
+          ],
           "st": null,
           "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQJG000000VS5489BTVVG7L386"
         }
