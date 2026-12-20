@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T20:01:50.181Z",
+  "generatedAt": "2026-12-20T15:57:36.006Z",
   "leagues": [
     {
       "ready": true,
@@ -8,7 +8,7 @@
       "title": "SV Empor Berlin D I",
       "kicker": "D-Juniorinnen · Landesliga",
       "meta": {
-        "updated": "2026-12-19",
+        "updated": "2026-12-20",
         "season": "2026/27",
         "fupa": "https://www.fupa.net/league/d-juniorinnen-landesliga-staffel-1-hinrunde"
       },
@@ -141,6 +141,12 @@
           "address": "Chamissostr. 9-11, 13127 Berlin",
           "lat": 52.6025893,
           "lng": 13.4348687
+        },
+        "fb-kleinehamburgerstrasse610117berlin": {
+          "name": "Auguststraße",
+          "address": "Kleine Hamburger Straße 6, 10117 Berlin",
+          "lat": 52.5271179,
+          "lng": 13.3969123
         },
         "fb-anderwuhlheide16112459berlin": {
           "name": "SV Askania Coepenick",
@@ -406,6 +412,16 @@
           "venue": null,
           "score": null,
           "url": "https://www.fussball.de/spiel/-/spiel/032689MM18000000VS5489BUVV5UN1SE"
+        },
+        {
+          "date": "2027-02-20",
+          "time": "09:00",
+          "comp": "Freundschaft",
+          "opp": "Berolina Mitte",
+          "empHome": false,
+          "venue": "fb-kleinehamburgerstrasse610117berlin",
+          "score": null,
+          "url": "https://www.fussball.de/spiel/-/spiel/0332HTEA08000000VS5489BUVVI69V28"
         }
       ],
       "results": [
@@ -634,6 +650,14 @@
           "url": "https://www.fussball.de/spiel/-/spiel/031G0EH9A8000000VS5489BTVVG7L386"
         },
         {
+          "home": "sv-rot-weiss-viktoria-mitte-08",
+          "away": "sv-bw-hohen-neuendorf",
+          "hs": 1,
+          "as": 5,
+          "date": "2026-12-20",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7UG000000VS5489BTVVG7L386"
+        },
+        {
           "home": "tuerkiyemspor-berlin",
           "away": "bsc-kickers-1900",
           "hs": 1,
@@ -746,15 +770,7 @@
           "url": "https://www.fussball.de/spiel/-/spiel/031G0EH8PK000000VS5489BTVVG7L386"
         }
       ],
-      "fixtures": [
-        {
-          "home": "sv-rot-weiss-viktoria-mitte-08",
-          "away": "sv-bw-hohen-neuendorf",
-          "date": "2026-12-20",
-          "time": "10:30",
-          "url": "https://www.fussball.de/spiel/-/spiel/031G0EH7UG000000VS5489BTVVG7L386"
-        }
-      ],
+      "fixtures": [],
       "links": {
         "borussia-pankow-1960": "https://www.fupa.net/team/borussia-pankow-1960-wu13-1-autumn2026",
         "fsv-hansa-07": "https://www.fupa.net/team/fsv-hansa-07-wu13-1-autumn2026",
@@ -789,7 +805,7 @@
       "title": "SV Empor Berlin D II",
       "kicker": "D-Juniorinnen · Bezirksliga",
       "meta": {
-        "updated": "2026-12-19",
+        "updated": "2026-12-20",
         "season": "2026/27",
         "fupa": "https://www.fupa.net/league/d-juniorinnen-bl-1-hinrunde"
       },
@@ -1231,6 +1247,14 @@
           "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQ0G000000VS5489BTVVG7L386"
         },
         {
+          "home": "fc-concordia-wilhelmsruh-1895",
+          "away": "borussia-pankow-1960",
+          "hs": 1,
+          "as": 4,
+          "date": "2026-12-20",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQL4000000VS5489BTVVG7L386"
+        },
+        {
           "home": "sv-bw-berolina-mitte-49",
           "away": "sv-buchholz",
           "hs": 2,
@@ -1325,6 +1349,14 @@
           "as": 2,
           "date": "2026-12-06",
           "url": "https://www.fussball.de/spiel/-/spiel/031G0ELRMC000000VS5489BTVVG7L386"
+        },
+        {
+          "home": "sv-buchholz",
+          "away": "berliner-tsc",
+          "hs": 8,
+          "as": 0,
+          "date": "2026-12-20",
+          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQHS000000VS5489BTVVG7L386"
         },
         {
           "home": "berliner-tsc",
@@ -1439,22 +1471,7 @@
           "url": "https://www.fussball.de/spiel/-/spiel/031G0ELR9O000000VS5489BTVVG7L386"
         }
       ],
-      "fixtures": [
-        {
-          "home": "fc-concordia-wilhelmsruh-1895",
-          "away": "borussia-pankow-1960",
-          "date": "2026-12-20",
-          "time": "09:00",
-          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQL4000000VS5489BTVVG7L386"
-        },
-        {
-          "home": "sv-buchholz",
-          "away": "berliner-tsc",
-          "date": "2026-12-20",
-          "time": "09:00",
-          "url": "https://www.fussball.de/spiel/-/spiel/031G0ELQHS000000VS5489BTVVG7L386"
-        }
-      ],
+      "fixtures": [],
       "links": {
         "fc-concordia-wilhelmsruh-1895": "https://www.fupa.net/team/fc-concordia-wilhelmsruh-1895-wu13-1-autumn2026",
         "sv-bw-berolina-mitte-49": "https://www.fupa.net/team/sv-bw-berolina-mitte-49-wu13-2-autumn2026",
