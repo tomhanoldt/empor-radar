@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T20:27:23.576Z",
+  "generatedAt": "2026-12-26T16:46:34.082Z",
   "leagues": [
     {
       "ready": true,
@@ -8,7 +8,7 @@
       "title": "SV Empor Berlin D I",
       "kicker": "D-Juniorinnen · Landesliga",
       "meta": {
-        "updated": "2026-12-20",
+        "updated": "2026-12-26",
         "season": "2026/27",
         "fupa": "https://www.fupa.net/league/d-juniorinnen-landesliga-staffel-1-hinrunde"
       },
@@ -805,7 +805,7 @@
       "title": "SV Empor Berlin D II",
       "kicker": "D-Juniorinnen · Bezirksliga",
       "meta": {
-        "updated": "2026-12-20",
+        "updated": "2026-12-26",
         "season": "2026/27",
         "fupa": "https://www.fupa.net/league/d-juniorinnen-bl-1-hinrunde"
       },
