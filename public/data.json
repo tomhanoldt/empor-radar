@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T20:39:10.866Z",
+  "generatedAt": "2026-12-27T13:28:46.175Z",
   "leagues": [
     {
       "ready": true,
@@ -8,7 +8,7 @@
       "title": "SV Empor Berlin D I",
       "kicker": "D-Juniorinnen · Landesliga",
       "meta": {
-        "updated": "2026-12-26",
+        "updated": "2026-12-27",
         "season": "2026/27",
         "fupa": "https://www.fupa.net/league/d-juniorinnen-landesliga-staffel-1-hinrunde"
       },
@@ -805,7 +805,7 @@
       "title": "SV Empor Berlin D II",
       "kicker": "D-Juniorinnen · Bezirksliga",
       "meta": {
-        "updated": "2026-12-26",
+        "updated": "2026-12-27",
         "season": "2026/27",
         "fupa": "https://www.fupa.net/league/d-juniorinnen-bl-1-hinrunde"
       },
@@ -1499,5 +1499,114 @@
         "berlin-pandas": "https://www.fussball.de/mannschaft/berlin-pandas-berlin-pandas-berlin/-/saison/2627/team-id/02U10N8RGG000000VS5489BRVV0SAKJS"
       }
     }
-  ]
+  ],
+  "homeGames": {
+    "updated": "2026-12-27T13:28:46.095Z",
+    "venue": {
+      "name": "Friedrich-Ludwig-Jahn-Sportpark",
+      "address": "Cantianstr. 24, 10437 Berlin"
+    },
+    "games": [
+      {
+        "date": "2027-01-10",
+        "time": "10:00",
+        "ageClass": "C-Junioren",
+        "comp": "Freundschaftsspiel",
+        "home": "SV Empor Berlin U14",
+        "away": "FC Hertha 03 II",
+        "pitch": "Kunstrasen 1",
+        "url": "https://www.fussball.de/spiel/-/spiel/0332VEKGQG000000VS5489BTVUE3G84H"
+      },
+      {
+        "date": "2027-01-16",
+        "time": "11:30",
+        "ageClass": "A-Junioren",
+        "comp": "Freundschaftsspiel",
+        "home": "SV Empor Berlin II",
+        "away": "SG Rotation Prenzlauer Berg U19",
+        "pitch": "Kunstrasen 1",
+        "url": "https://www.fussball.de/spiel/-/spiel/032T4ETRTO000000VS5489BUVSA3K24A"
+      },
+      {
+        "date": "2027-01-16",
+        "time": "14:00",
+        "ageClass": "Herren",
+        "comp": "Freundschaftsspiel",
+        "home": "SV Empor Berlin",
+        "away": "BSV Eintracht Mahlsdorf",
+        "pitch": "Kunstrasen 1",
+        "url": "https://www.fussball.de/spiel/-/spiel/032OJO9QV8000000VS5489BUVT7T9F23"
+      },
+      {
+        "date": "2027-01-16",
+        "time": "16:00",
+        "ageClass": "Herren",
+        "comp": "Freundschaftsspiel",
+        "home": "SV Empor Berlin III",
+        "away": "Berolina Mitte II",
+        "pitch": "Kunstrasen 1",
+        "url": "https://www.fussball.de/spiel/-/spiel/032OJP30LG000000VS5489BUVT7T9F23"
+      },
+      {
+        "date": "2027-01-19",
+        "time": "19:15",
+        "ageClass": "Herren",
+        "comp": "Freundschaftsspiel",
+        "home": "SV Empor Berlin",
+        "away": "BFC Dynamo",
+        "pitch": "Rasen 2",
+        "url": "https://www.fussball.de/spiel/-/spiel/032OJOT4DK000000VS5489BUVT7T9F23"
+      },
+      {
+        "date": "2027-01-23",
+        "time": "10:30",
+        "ageClass": "B-Junioren",
+        "comp": "Freundschaftsspiel",
+        "home": "SV Empor Berlin U16",
+        "away": "SV Babelsberg 03 U16",
+        "pitch": "Kunstrasen 1",
+        "url": "https://www.fussball.de/spiel/-/spiel/032QHGNCM4000000VS5489BTVSIO88SN"
+      },
+      {
+        "date": "2027-01-23",
+        "time": "12:15",
+        "ageClass": "A-Junioren",
+        "comp": "Freundschaftsspiel",
+        "home": "SV Empor Berlin II",
+        "away": "VfB Berlin 1911",
+        "pitch": "Kunstrasen 1",
+        "url": "https://www.fussball.de/spiel/-/spiel/032T4FCROO000000VS5489BUVSA3K24A"
+      },
+      {
+        "date": "2027-01-24",
+        "time": "10:00",
+        "ageClass": "C-Junioren",
+        "comp": "Freundschaftsspiel",
+        "home": "SV Empor Berlin U14",
+        "away": "TSV Rudow II",
+        "pitch": "Kunstrasen 1",
+        "url": "https://www.fussball.de/spiel/-/spiel/0330VKF4QO000000VS5489BUVVBS2TP8"
+      },
+      {
+        "date": "2027-01-24",
+        "time": "12:00",
+        "ageClass": "Herren",
+        "comp": "Freundschaftsspiel",
+        "home": "SV Empor Berlin",
+        "away": "Sportfreunde Charlottenburg-Wilmersdorf 03",
+        "pitch": "Kunstrasen 1",
+        "url": "https://www.fussball.de/spiel/-/spiel/032V1E5K20000000VS5489BUVSA3K24A"
+      },
+      {
+        "date": "2027-01-24",
+        "time": "14:00",
+        "ageClass": "A-Junioren",
+        "comp": "Freundschaftsspiel",
+        "home": "SV Empor Berlin U19",
+        "away": "SV Babelsberg 03 U17",
+        "pitch": "Kunstrasen 1",
+        "url": "https://www.fussball.de/spiel/-/spiel/0332VFS1KK000000VS5489BTVUE3G84H"
+      }
+    ]
+  }
 }
