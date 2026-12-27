@@ -115,14 +115,18 @@
 				class:on={app.spFilter === 'all'}
 				onclick={() => {
 					app.setSpFilter('all');
-				}}>Alle</button
+				}}
 			>
+				Alle
+			</button>
 			<button
 				class:on={app.spFilter === 'liga'}
 				onclick={() => {
 					app.setSpFilter('liga');
-				}}>Nur Liga</button
+				}}
 			>
+				Nur Liga
+			</button>
 		</div>
 	{/if}
 	<div class="mlist" bind:this={listEl}>
@@ -155,19 +159,21 @@
 						<div class="mmeta">
 							<CompTag label={item.comp} />
 							{#if item.empHome !== null}
-								<span class="ha {item.empHome ? 'home' : 'away'}"
-									>{item.empHome ? 'Heim' : 'Auswärts'}</span
-								>
+								<span class="ha {item.empHome ? 'home' : 'away'}">
+									{item.empHome ? 'Heim' : 'Auswärts'}
+								</span>
 							{/if}
 							{#if item.time}
-								<span class="mtime"
-									><Icon name="clock" size={13} /> {localTime(item.date, item.time)}</span
-								>
+								<span class="mtime">
+									<Icon name="clock" size={13} />
+									{localTime(item.date, item.time)}
+								</span>
 							{/if}
 							{#if item.venue}
-								<span class="mvenue"
-									><Icon name="pin" size={13} /> {venueLabel(model.venues, item.venue)}</span
-								>
+								<span class="mvenue">
+									<Icon name="pin" size={13} />
+									{venueLabel(model.venues, item.venue)}
+								</span>
 							{/if}
 						</div>
 					</div>
@@ -222,19 +228,23 @@
 										e.stopPropagation();
 										app.openTeam(opp);
 									}
-								}}>{model.team(opp).name}</span
+								}}
 							>
+								{model.team(opp).name}
+							</span>
 						</div>
 						<div class="mmeta">
 							<span class="ha {emHome ? 'home' : 'away'}">{emHome ? 'Heim' : 'Auswärts'}</span>
 							{#if item.time}
-								<span class="mtime"
-									><Icon name="clock" size={13} /> {localTime(item.date, item.time)}</span
-								>
+								<span class="mtime">
+									<Icon name="clock" size={13} />
+									{localTime(item.date, item.time)}
+								</span>
 							{/if}
-							<span class="mvenue"
-								><Icon name="pin" size={13} /> {venueLabel(model.venues, item.venue)}</span
-							>
+							<span class="mvenue">
+								<Icon name="pin" size={13} />
+								{venueLabel(model.venues, item.venue)}
+							</span>
 						</div>
 					</div>
 					<div class="mright">

@@ -66,9 +66,10 @@
 						}}
 					>
 						<span class="gm-loc">{emHome ? 'H' : 'A'}</span>
-						<span class="gm-opp"
-							><Badge team={model.team(opp)} size={20} /> {model.team(opp).name}</span
-						>
+						<span class="gm-opp">
+							<Badge team={model.team(opp)} size={20} />
+							{model.team(opp).name}
+						</span>
 						<span class="gm-res r-{res}">
 							{#if kg != null && og != null}{kg}:{og}{:else}{m.dt.getDate()}.{m.dt.getMonth() +
 									1}.{/if}

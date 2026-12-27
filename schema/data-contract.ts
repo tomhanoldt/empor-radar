@@ -124,7 +124,7 @@ export const LeagueSchema = z.object({
 /** The top-level `data.json` shape: a wrapper object so we can carry `generatedAt` (freshness /
  *  cache key) and add future top-level fields without breaking consumers. */
 export const DataFileSchema = z.object({
-  generatedAt: z.string().datetime({ offset: true }), // ISO 8601, set by the scraper each run
+  generatedAt: z.iso.datetime({ offset: true }), // ISO 8601, set by the scraper each run
   leagues: z.array(LeagueSchema).min(1), // switcher order: D I, then D II (at least one)
 });
 

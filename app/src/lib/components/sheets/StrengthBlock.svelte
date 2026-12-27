@@ -17,9 +17,9 @@
 </div>
 <div class="kv">
 	<span>Abwehr</span>
-	<b
-		>{s.def}×
-		<span style="color:var(--muted);font-weight:500">(niedriger = weniger Gegentore)</span></b
-	>
+	<b>
+		{s.def}×
+		<span style="color:var(--muted);font-weight:500">(niedriger = weniger Gegentore)</span>
+	</b>
 </div>
 <div class="kv"><span>Datenbasis</span><b>{s.source}</b></div>

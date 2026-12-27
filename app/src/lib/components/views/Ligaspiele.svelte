@@ -90,8 +90,10 @@
 				class:on={app.lgFilter === f.id}
 				onclick={() => {
 					app.lgFilter = f.id;
-				}}>{f.label}</button
+				}}
 			>
+				{f.label}
+			</button>
 		{/each}
 	</div>
 	<div id="lgMount" bind:this={mountEl}>
@@ -133,11 +135,11 @@
 							if (e.key === 'Enter') app.openMatch(g);
 						}}
 					>
-						<span class="lg-h"
-							><Badge team={model.team(g.home)} size={26} /><span class="lg-nm"
-								>{model.team(g.home).name}</span
-							></span
-						>
+						<span class="lg-h">
+							<Badge team={model.team(g.home)} size={26} /><span class="lg-nm">
+								{model.team(g.home).name}
+							</span>
+						</span>
 						<span class="lg-vs">
 							{#if g.live}
 								<span class="lg-live"><span class="dot"></span>Live</span>
@@ -145,12 +147,12 @@
 								{center(g)}
 							{/if}
 						</span>
-						<span class="lg-a"
-							><span class="lg-nm">{model.team(g.away).name}</span><Badge
+						<span class="lg-a">
+							<span class="lg-nm">{model.team(g.away).name}</span><Badge
 								team={model.team(g.away)}
 								size={26}
-							/></span
-						>
+							/>
+						</span>
 						<span class="lg-right">
 							{#if g.played && g.score}
 								<span class="lg-score">{g.score[0]}:{g.score[1]}</span>

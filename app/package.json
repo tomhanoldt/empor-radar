@@ -17,7 +17,7 @@
 		"@fontsource/inter": "^5",
 		"@fontsource/space-grotesk": "^5",
 		"@tanstack/svelte-query": "^6",
-		"zod": "3.23.8"
+		"zod": "4.6.7"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10",
@@ -32,7 +32,7 @@
 		"eslint": "^9",
 		"eslint-config-prettier": "^10",
 		"eslint-plugin-svelte": "^3",
-		"globals": "^16",
+		"globals": "^17",
 		"jsdom": "^26",
 		"prettier": "^3",
 		"prettier-plugin-svelte": "^4",
@@ -43,6 +43,6 @@
 		"typescript": "~5.9",
 		"typescript-eslint": "^8",
 		"vite": "^7",
-		"vitest": "^3"
+		"vitest": "^5"
 	}
 }

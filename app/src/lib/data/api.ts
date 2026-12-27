@@ -22,11 +22,7 @@ function describeIssues(error: z.ZodError): string {
 }
 
 /** Validate an unknown payload against a schema; contract violations become a `DataError`. */
-export function parseWith<T>(
-	schema: z.ZodType<T, z.ZodTypeDef, unknown>,
-	raw: unknown,
-	what: string
-): T {
+export function parseWith<T>(schema: z.ZodType<T>, raw: unknown, what: string): T {
 	const result = schema.safeParse(raw);
 	if (!result.success) {
 		throw new DataError(

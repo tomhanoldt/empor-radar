@@ -290,16 +290,20 @@
 				disabled={app.mapZoom >= MAP_ZMAX}
 				onclick={() => {
 					setZoom(app.mapZoom + 0.5);
-				}}>+</button
+				}}
 			>
+				+
+			</button>
 			<button
 				type="button"
 				aria-label="Verkleinern"
 				disabled={app.mapZoom <= 1}
 				onclick={() => {
 					setZoom(app.mapZoom - 0.5);
-				}}>−</button
+				}}
 			>
+				−
+			</button>
 		</div>
 		<svg
 			class="map"
