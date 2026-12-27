@@ -45,6 +45,9 @@ export interface ScraperConfig {
   apiBase: string;
   matchesPath: string;      // "/competitions/{slug}/seasons/current/matches"
   fussballMatchplan: string;
+  fussballClubMatchplan: string; // all matches of all club teams ({id}, {von}, {bis})
+  fussballClubId: string;
+  homeGround: { name: string; address: string }; // "Heimspiele" view; matched by address
   logoSize: string;
   logoDir: string;          // club-crest store (one PNG per clubSlug, deduplicated)
   browserUserAgent: string; // browser-like UA for all fussball.de/fupa requests

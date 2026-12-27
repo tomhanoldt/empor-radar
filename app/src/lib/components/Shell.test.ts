@@ -163,4 +163,88 @@ describe('Shell', () => {
 		expect(score, 'expected the injected 3:1 friendly to render a coloured score').toBeTruthy();
 		expect(score?.classList.contains('win')).toBe(true);
 	});
+
+	describe('Heimspiele', () => {
+		/** The real data plus a Heimspiele block relative to now (or without the block). */
+		function renderWith(games: Record<string, unknown>[] | null) {
+			const raw = JSON.parse(readPublic('data.json')) as Record<string, unknown>;
+			delete raw.homeGames;
+			if (games)
+				raw.homeGames = {
+					updated: '2027-01-03T08:00:00Z',
+					venue: {
+						name: 'Friedrich-Ludwig-Jahn-Sportpark',
+						address: 'Cantianstr. 24, 10437 Berlin'
+					},
+					games
+				};
+			vi.stubGlobal(
+				'fetch',
+				fakeFetch({
+					'/data.json': JSON.stringify(raw),
+					'/districts.json': readPublic('districts.json')
+				})
+			);
+			return render(Harness);
+		}
+		const inDays = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+		const game = {
+			date: inDays(3),
+			time: '14:00',
+			ageClass: 'Herren Ü40',
+			comp: 'Verbandsliga',
+			home: 'SV Empor Berlin 7er',
+			away: 'Testgegner',
+			url: 'https://www.fussball.de/spiel/-/spiel/1'
+		};
+
+		it('lists the matches of all teams instead of the league views', async () => {
+			const { container } = renderWith([
+				game,
+				{ ...game, home: 'SV Empor Berlin U8', away: null, ageClass: 'F-Junioren', url: undefined },
+				{ ...game, date: inDays(20), away: 'Zu spät' }
+			]);
+			await userEvent.click(await screen.findByRole('button', { name: 'Heimspiele' }));
+
+			expect(screen.getByRole('button', { name: 'Heimspiele' })).toHaveAttribute(
+				'aria-pressed',
+				'true'
+			);
+			const rows = container.querySelectorAll('.hg-row');
+			expect(rows).toHaveLength(2);
+			expect(rows[0]).toHaveTextContent('SV Empor Berlin 7er gegen Testgegner');
+			expect(rows[0]).toHaveTextContent('Herren Ü40');
+			expect(rows[0]).toHaveTextContent('Verbandsliga');
+			expect(rows[0]).toHaveAttribute('href', game.url);
+			expect(rows[1]).toHaveTextContent('SV Empor Berlin U8 · Kinderfestival');
+			expect(screen.queryByRole('heading', { name: 'Spielplan' })).toBeNull();
+			expect(container.querySelector('.sub')).toHaveTextContent('Stand 03.01.2027');
+			expect(document.body.textContent.toLowerCase()).not.toContain('fussball.de');
+		});
+
+		it('returns to a league with its next game pre-selected again', async () => {
+			const { container } = renderWith([game]);
+			await userEvent.click(await screen.findByRole('button', { name: 'D I' }));
+			const selected = () => container.querySelector('.mrow.sel')?.textContent;
+			const before = selected();
+			await userEvent.click(screen.getByRole('button', { name: 'Heimspiele' }));
+			await userEvent.click(screen.getByRole('button', { name: 'D I' }));
+			expect(screen.getByRole('heading', { name: 'Spielplan' })).toBeInTheDocument();
+			expect(selected()).toBe(before);
+		});
+
+		it('says so when nothing is scheduled', async () => {
+			renderWith([]);
+			await userEvent.click(await screen.findByRole('button', { name: 'Heimspiele' }));
+			expect(screen.getByText(/ist hier kein Spiel angesetzt/)).toBeInTheDocument();
+		});
+
+		it('hides the button without data and falls back from a stored selection', async () => {
+			localStorage.setItem('empor-league', 'heimspiele');
+			renderWith(null);
+			await screen.findByRole('group', { name: 'Mannschaft wählen' });
+			expect(screen.queryByRole('button', { name: 'Heimspiele' })).toBeNull();
+			expect(screen.getByRole('heading', { name: 'Spielplan' })).toBeInTheDocument();
+		});
+	});
 });

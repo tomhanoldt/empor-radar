@@ -39,6 +39,9 @@ const ls = {
 
 export const MAP_ZMAX = 6;
 
+/** `activeKey` of the "Heimspiele" view, which sits next to the leagues in the title switcher. */
+export const HOME_KEY = 'heimspiele';
+
 export class AppState {
 	/** ms clock, ticked by the Shell; keeps match status + countdown live. */
 	now = $state(Date.now());

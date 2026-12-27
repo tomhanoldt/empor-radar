@@ -18,7 +18,8 @@ app). It is the authoritative contract; the scraper keeps its internal pipeline 
 ```jsonc
 {
   "generatedAt": "2026-10-11T06:07:00Z",   // ISO 8601, UTC — set by the scraper each run
-  "leagues": [ League, League ]            // switcher order: D I, then D II
+  "leagues": [ League, League ],           // switcher order: D I, then D II
+  "homeGames": HomeGames                   // optional: all club matches at the home ground
 }
 ```
 
@@ -35,6 +36,17 @@ Mirrors the `League` shape the app consumes **except** the logo change below. Fi
 
 All prediction/standings/decorated-match types stay **runtime-only** in the app (derived from this
 data); they are not part of `data.json`.
+
+## `HomeGames` (optional)
+
+The "Heimspiele" view: upcoming matches of **all** club teams (children to seniors) at the home
+ground. `{ updated, venue: { name, address }, games: HomeGame[] }`, where `HomeGame` is `date`, `time`
+(`""` = not set yet), `ageClass`, `comp`, `home`, `away` (`null` = children's festival, no single
+opponent), `pitch?`, `url?`. Team names are plain display names, not keys into `teams`.
+
+- `updated` can be older than `generatedAt`: when the source fails, the last good block is kept.
+- The scraper stores 28 days; the app shows 14, counted from the moment the page is viewed.
+- Without the block the app hides the "Heimspiele" button.
 
 ## Logos are files, not base64
 

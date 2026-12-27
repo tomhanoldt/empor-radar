@@ -7,7 +7,8 @@ pointer to this file; keep the content here.
 
 A shareable web app (schedule, self-drawn map, table, opponent-adjusted predictions) for the girls'
 **D-Juniorinnen** of SV Empor Berlin. It holds **both** teams — **D I** (Landesliga St. 1) and **D II**
-(Bezirksliga St. 1), switchable in the title. Season 2026/27. Audience: players, coaches, parents.
+(Bezirksliga St. 1), switchable in the title, plus **Heimspiele**: the next 14 days of matches of all
+club teams at the home ground. Season 2026/27. Audience: players, coaches, parents.
 It is an **unofficial fan site**, not run by the club. **UI language is German** — keep all
 user-facing strings German.
 
@@ -77,7 +78,7 @@ as a single-file Claude artifact; that legacy flow was removed at cutover.)
     app/src/** ──vite/adapter-static build──▶ dist/ (shell + assets) ──┴──▶ GitHub Pages
                                                                               (empor-fans.tomhanoldt.info)
 
-- **Scrape** writes `public/data.json` (`{ generatedAt, leagues[] }`), validated by the zod contract.
+- **Scrape** writes `public/data.json` (`{ generatedAt, leagues[], homeGames? }`), validated by the zod contract.
   Runs in Docker, no Claude. Club crests are files in `public/logos/<clubSlug>.png`.
 - **Build** (`make app-build`) compiles the SvelteKit SPA to `dist/` (prerendered shell, `ssr=false`,
   `404.html` fallback), self-hosted fonts bundled, `public/` assets copied in. No network.

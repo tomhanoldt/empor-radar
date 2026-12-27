@@ -2,7 +2,7 @@
 	import { untrack } from 'svelte';
 	import { useData, useDistricts } from '$lib/data/queries';
 	import { buildLeagueModel } from '$lib/model/league';
-	import { AppState, setAppState } from '$lib/state.svelte';
+	import { AppState, HOME_KEY, setAppState } from '$lib/state.svelte';
 	import type { League } from '$schema/data-contract';
 	import LeagueSwitcher from './LeagueSwitcher.svelte';
 	import Icon from './Icon.svelte';
@@ -11,6 +11,7 @@
 	import Karte from './views/Karte.svelte';
 	import Tabelle from './views/Tabelle.svelte';
 	import Ligaspiele from './views/Ligaspiele.svelte';
+	import Heimspiele from './views/Heimspiele.svelte';
 	import Overlay from './Overlay.svelte';
 	import '../styles/ported.css';
 
@@ -26,6 +27,15 @@
 		avail.find((l) => l.key === (app.activeKey ?? 'd2')) ?? avail[0] ?? null
 	);
 	const model = $derived(activeLeague ? buildLeagueModel(activeLeague, app.now) : null);
+
+	const homeGames = $derived(data.data?.homeGames ?? null);
+	const showHome = $derived(app.activeKey === HOME_KEY && homeGames !== null);
+	const switchItems = $derived(
+		homeGames ? [...avail, { key: HOME_KEY, switchLabel: 'Heimspiele' }] : avail
+	);
+
+	const DISCLAIMER =
+		'Privates, nicht-kommerzielles Projekt für die Mannschaft — keine offizielle Vereinsseite.';
 
 	const TABS = [
 		{ id: 'spiele', label: 'Spiele' },
@@ -52,7 +62,7 @@
 	// on league change: load its map state and pre-select the next game (highlighted in list + map)
 	$effect(() => {
 		const lg = activeLeague;
-		if (!lg) return;
+		if (!lg || showHome) return; // re-runs when leaving Heimspiele
 		untrack(() => {
 			app.loadMapState(lg.key);
 			const m = buildLeagueModel(lg, app.now);
@@ -62,15 +72,20 @@
 		});
 	});
 
-	const subline = $derived(
-		model
-			? `Saison ${model.league.meta.season} · Stand ${model.league.meta.updated.split('-').reverse().join('.')}`
-			: ''
-	);
+	const deDate = (iso: string) => iso.slice(0, 10).split('-').reverse().join('.');
+	const subline = $derived.by(() => {
+		if (!model) return '';
+		const updated = showHome && homeGames ? homeGames.updated : model.league.meta.updated;
+		return `Saison ${model.league.meta.season} · Stand ${deDate(updated)}`;
+	});
+	const pageTitle = $derived.by(() => {
+		if (!model) return 'SV Empor Berlin D-Juniorinnen';
+		return showHome ? 'Heimspiele · SV Empor Berlin' : `${model.league.title} · D-Juniorinnen`;
+	});
 </script>
 
 <svelte:head>
-	<title>{model ? model.league.title + ' · D-Juniorinnen' : 'SV Empor Berlin D-Juniorinnen'}</title>
+	<title>{pageTitle}</title>
 </svelte:head>
 
 <div class="wrap">
@@ -104,7 +119,9 @@
 			{/if}
 			<div class="id">
 				{#if model}
-					{#if model.league.meta.fupa}
+					{#if showHome}
+						<span class="kick">Alle Mannschaften</span>
+					{:else if model.league.meta.fupa}
 						<a class="kick link" href={model.league.meta.fupa} target="_blank" rel="noopener">
 							{model.league.kicker}
 						</a>
@@ -112,9 +129,13 @@
 						<span class="kick">{model.league.kicker}</span>
 					{/if}
 					<h1>
-						{#if avail.length > 1}
+						{#if switchItems.length > 1}
 							SV Empor Berlin
-							<LeagueSwitcher leagues={avail} activeKey={model.key} onselect={app.setLeague} />
+							<LeagueSwitcher
+								leagues={switchItems}
+								activeKey={showHome ? HOME_KEY : model.key}
+								onselect={app.setLeague}
+							/>
 						{:else}
 							{model.league.title}
 						{/if}
@@ -149,6 +170,10 @@
 		</div>
 	{:else if !model}
 		<p class="panel" style="padding:16px">Keine Spiele vorhanden.</p>
+	{:else if showHome && homeGames}
+		<Heimspiele {homeGames} />
+
+		<div class="foot">{DISCLAIMER}</div>
 	{:else}
 		<Spotlight {model} />
 
@@ -183,8 +208,7 @@
 		</section>
 
 		<div class="foot">
-			Privates, nicht-kommerzielles Projekt für die Mannschaft — keine offizielle Vereinsseite.<br
-			/>
+			{DISCLAIMER}<br />
 			Prognosen sind ein statistisches Modell, kein Orakel.
 		</div>
 

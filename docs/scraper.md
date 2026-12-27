@@ -23,8 +23,8 @@ for the `League` structure.
 | Folder / file | Role |
 | --- | --- |
 | **`cli/`** | Runnable entrypoints: `main.ts` (generate all leagues → write `public/data.json`), `validate-data.ts` (zod-validate `data.json`; deployment gate), `backtest.ts`, `import-logos.ts`. |
-| **`pipeline/`** | Compose: `generate.ts` (one league from both sources), `datafile.ts` (write validated `public/data.json` via the `DataFile` zod schema from `schema/data-contract.ts`). |
-| **`adapters/`** | External data sources: `fupa.ts`, `fussball.ts` (schedule/results/fixtures, per-match venue, match `/spiel/{id}` URLs, team links; matchplans cached per team-id), `openapi.yaml` (fupa endpoint reference). |
+| **`pipeline/`** | Compose: `generate.ts` (one league from both sources), `homegames.ts` (all club matches at the home ground → `homeGames`), `datafile.ts` (write validated `public/data.json` via the `DataFile` zod schema from `schema/data-contract.ts`). |
+| **`adapters/`** | External data sources: `fupa.ts`, `fussball.ts` (schedule/results/fixtures, per-match venue, match `/spiel/{id}` URLs, team links; matchplans cached per team-id), `clubplan.ts` (club-wide match plan, for `homeGames`), `openapi.yaml` (fupa endpoint reference). |
 | **`io/`** | Low-level fetch/decode: `http.ts`, `geocode.ts` (Nominatim, **cache-first**), `geocache.ts` (persistent address→coords cache), `fontdecode.ts` (fussball WOFF). |
 | **`models/`** | Prediction-model adapters, `metrics.ts`, backtest. See [prediction-model.md](prediction-model.md). |
 | **`config.ts` · `types.ts`** | Config load/validate, scraper-internal types (pipeline stages, adapters). |
@@ -57,7 +57,8 @@ Everything else is derived:
 - `manualGames` — optional, hand-entered non-league games / tournaments (see below).
 
 **Team keys = fupa `clubSlug`s** (our club → `emporKey`, `"empor"`). There is no hand-maintained
-key map. Global config keys: `apiBase`, `matchesPath`, `fussballMatchplan`, `logoSize`, `logoDir`,
+key map. Global config keys: `apiBase`, `matchesPath`, `fussballMatchplan`,
+`fussballClubMatchplan`, `fussballClubId`, `homeGround`, `logoSize`, `logoDir`,
 `templateFile`, `browserUserAgent`, `requestDelaySeconds`, `emporKey`, `emporClubSlug`, `season`,
 `seasonVon/Bis`, `modelConfig`, `palette`, `venueNames`.
 
@@ -122,6 +123,23 @@ up automatically — no manual entry needed.
 **Consistency:** table/model build from all known league results; Empor dates + all venues come from
 fussball.de, with fupa only as the identity backbone and a results fallback. Non-league games
 (scraped cup/friendly + hand-entered `manualGames`) live in `extra[]` and never touch the model.
+
+### Home games of the whole club (`homeGames`)
+
+The "Heimspiele" view needs every team of the club. fussball.de's **club match plan**
+(`ajax.club.matchplan`, the "Spielplan" tab of the club page) returns all of them, venue included, in
+**one request**. Only the club id is configured (`fussballClubId`), so new teams need no maintenance.
+
+- The ground is matched by **address** (`homeGround.address`); the name carries a changing pitch code
+  (KR1, KR2, NR1, …), which becomes `pitch`.
+- Dropped rows: byes (`spielfrei`), called off matches (`Absetzung`) and the pointer a moved match
+  leaves at its old date (the match has its own row at the new date).
+- **An unknown club id answers HTTP 200 with an empty body.** The parser therefore throws unless it
+  finds the plan's table, and also when the response is truncated or no row can be read.
+- If anything fails, the run logs a warning and keeps the previous `homeGames` block with its old
+  `updated`; the league update is not affected.
+- 28 days are stored for a 14-day view, because the scheduled scrape only runs on weekends.
+- Matches of **other** clubs at the ground are not included, nor are `manualGames`.
 
 ### Per-match venue ≠ home stadium
 

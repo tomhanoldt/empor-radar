@@ -17,13 +17,16 @@ a single source of truth. Both producer (scraper) and consumer (app) import this
 ```json
 {
   "generatedAt": "2026-10-11T06:07:00Z",
-  "leagues": [ League, League ]
+  "leagues": [ League, League ],
+  "homeGames": HomeGames
 }
 ```
 
 - **`generatedAt`** — ISO 8601 UTC timestamp, set by the scraper each run (debugging, Svelte Query
   cache keys, freshness checks).
 - **`leagues[]`** — one `League` per configured team (D I, D II, etc.), in switcher order.
+- **`homeGames`** — optional; upcoming matches of all club teams at the home ground (see
+  [data-contract.md](data-contract.md)).
 
 ## League object fields
 

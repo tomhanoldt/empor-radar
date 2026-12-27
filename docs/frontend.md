@@ -33,6 +33,8 @@ venue/map projection), kept as unit-tested functions (no Svelte coupling, no sid
 - **`schedule.ts`** — `leagueGamesList()`: merges Empor's `matches[]` + `results[]`/`fixtures[]`
   from all teams, deduped, with live/done/upcoming states.
 - **`teams.ts`** — `teamSheet()`: a team's upcoming opponents, home venue, crest fallback.
+- **`homegames.ts`** — `upcomingHomeGames()`: running + next-14-days matches from `homeGames`,
+  grouped by day. How long a match counts as live depends on the age class.
 - **`venues.ts`** — venue markers: next/upcoming/past/extra, per `venueMark()`.
 
 All are unit-tested via Vitest (no network, deterministic).
@@ -51,7 +53,8 @@ All are unit-tested via Vitest (no network, deterministic).
 
 ## Components and state
 
-- **`Shell.svelte`** — Header (Empor crest + club selector), D I / D II league switcher,
+- **`Shell.svelte`** — Header (Empor crest + club selector), D I / D II / Heimspiele switcher
+  (`HOME_KEY` in `state.svelte.ts`; it replaces the spotlight, tabs and league views),
   segmented nav (desktop all-visible, mobile one-at-a-time), theme toggle, subline/footer.
   Uses `AppState` from context to switch leagues.
 - **`Overlay.svelte`** — Sheet stack (back/close/esc), hosts `TeamSheet`, `MatchSheet`,
@@ -67,6 +70,8 @@ All are unit-tested via Vitest (no network, deterministic).
     data-warning icon.
   - **`Ligaspiele.svelte`** — All league games (Empor + others), day-grouped, played→upcoming
     boundary with auto-scroll, fuzzy team search, live/forecast/1X2 percentages.
+  - **`Heimspiele.svelte`** — Upcoming matches of all club teams at the home ground, day-grouped,
+    with age class, competition and pitch. The button is hidden without `homeGames` data.
 - **Badge.svelte** — Renders `<img src="/logos/…">` with fallback to a coloured monogram (no
   crest file). Self-hosted font glyphs for the monogram (Tailwind, no external requests).
 

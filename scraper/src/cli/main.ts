@@ -6,8 +6,10 @@
 import { loadConfig } from "../config.ts";
 import { FupaAdapter } from "../adapters/fupa.ts";
 import { FussballAdapter } from "../adapters/fussball.ts";
+import { fetchClubMatchplan } from "../adapters/clubplan.ts";
 import { generateLeague } from "../pipeline/generate.ts";
-import { writeDataFile } from "../pipeline/datafile.ts";
+import { buildHomeGames } from "../pipeline/homegames.ts";
+import { readHomeGames, writeDataFile } from "../pipeline/datafile.ts";
 import { Geocoder } from "../io/geocode.ts";
 import { GeoCache } from "../io/geocache.ts";
 import type { LeagueData } from "../types.ts";
@@ -59,10 +61,13 @@ if (venueless.length > 0) {
   process.exit(1);
 }
 
+// All club matches at the home ground ("Heimspiele"); keeps the previous block if the source fails.
+const homeGames = await buildHomeGames(cfg, fetchClubMatchplan, await readHomeGames(outPath));
+
 // Write public/data.json, validated against the shared zod contract (writeDataFile throws on a
 // mismatch -> nothing is written). Crests are set as filenames from the store; missing ones -> hint.
 try {
-  const { data, missing } = await writeDataFile(outPath, generated, cfg.logoDir);
+  const { data, missing } = await writeDataFile(outPath, generated, cfg.logoDir, homeGames);
   if (missing.length) {
     console.warn(`  ! no crest in the store for: ${missing.join(", ")} → run 'make import-logos'`);
   }
