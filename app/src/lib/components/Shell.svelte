@@ -93,8 +93,10 @@
 							font-weight="700"
 							font-size="19"
 							fill="#122a6b"
-							letter-spacing="1">EB</text
+							letter-spacing="1"
 						>
+							EB
+						</text>
 						<circle cx="27" cy="46" r="6.8" fill="#1b4fd8" />
 						<path d="M27 42.6l3.4 2.35-1.3 3.85h-4.2L23.6 45z" fill="#fff" />
 					</svg>
@@ -103,9 +105,9 @@
 			<div class="id">
 				{#if model}
 					{#if model.league.meta.fupa}
-						<a class="kick link" href={model.league.meta.fupa} target="_blank" rel="noopener"
-							>{model.league.kicker}</a
-						>
+						<a class="kick link" href={model.league.meta.fupa} target="_blank" rel="noopener">
+							{model.league.kicker}
+						</a>
 					{:else}
 						<span class="kick">{model.league.kicker}</span>
 					{/if}
@@ -156,8 +158,10 @@
 					class:on={app.section === tab.id}
 					onclick={() => {
 						app.section = tab.id;
-					}}>{tab.label}</button
+					}}
 				>
+					{tab.label}
+				</button>
 			{/each}
 		</nav>
 

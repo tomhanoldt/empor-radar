@@ -76,9 +76,10 @@
 				{#if next.empHome === null}
 					<span class="team"><ExtraBadge name={next.opp} size={30} /> {next.opp}</span>
 				{:else}
-					<span class="team"
-						><Badge team={model.team('empor')} size={30} /> {model.team('empor').name}</span
-					>
+					<span class="team">
+						<Badge team={model.team('empor')} size={30} />
+						{model.team('empor').name}
+					</span>
 					<span class="vs">gegen</span>
 					<span class="team"><ExtraBadge name={next.opp} size={30} /> {next.opp}</span>
 				{/if}
@@ -223,8 +224,10 @@
 					onclick={(e) => {
 						e.stopPropagation();
 						openNext();
-					}}>Head 2 Head</button
+					}}
 				>
+					Head 2 Head
+				</button>
 			</div>
 		</div>
 	{/if}
