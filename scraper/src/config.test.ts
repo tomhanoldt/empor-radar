@@ -6,6 +6,9 @@ const valid = (): ScraperConfig => ({
   apiBase: "https://api.example",
   matchesPath: "/c/{slug}/matches",
   fussballMatchplan: "https://fb/{id}/{von}/{bis}",
+  fussballClubMatchplan: "https://fb/club/{id}/{von}/{bis}",
+  fussballClubId: "club1",
+  homeGround: { name: "Stadion", address: "Weg 1, 10437 Berlin" },
   logoSize: "3",
   logoDir: "public/logos",
   browserUserAgent: "ua",
@@ -34,6 +37,10 @@ describe("validateConfig", () => {
     const c = valid() as unknown as Record<string, unknown>;
     c.apiBase = undefined;
     expect(() => validateConfig(c)).toThrow(/apiBase/);
+  });
+  test("reports an incomplete home ground", () => {
+    const c = { ...valid(), homeGround: { name: "Stadion" } };
+    expect(() => validateConfig(c)).toThrow(/homeGround\.address missing/);
   });
   test("reports an empty leagues array", () => {
     const c = { ...valid(), leagues: [] };

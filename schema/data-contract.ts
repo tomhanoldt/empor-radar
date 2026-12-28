@@ -121,11 +121,35 @@ export const LeagueSchema = z.object({
   fussball: z.record(z.string(), z.string()).optional(), // clubSlug -> fussball.de team page
 });
 
+/** One match at the club's home ground, last week's or upcoming - any team of the club, from children
+ *  to seniors. Names are plain display names (these teams are not part of `leagues[].teams`). */
+export const HomeGameSchema = z.object({
+  date: z.string(), // YYYY-MM-DD
+  time: z.string(), // "HH:MM" or "" (kickoff not set yet)
+  ageClass: z.string(), // "Herren", "C-Juniorinnen", "Herren Ü40", …
+  comp: z.string(), // "Landesliga", "Berlin-Pokal", …
+  home: z.string(),
+  away: z.string().nullable(), // null = children's festival (no single opponent)
+  pitch: z.string().optional(), // "Kunstrasen 1"
+  score: ScoreSchema.optional(), // absent = not played yet, not reported or not published
+  scoreNote: z.string().optional(), // "n. E.", "n. V.", "gewertet"
+  url: z.string().optional(),
+});
+
+/** The "Heimspiele" view. `updated` is separate from `generatedAt`: if the source fails, the last
+ *  good block is carried over with its old timestamp. */
+export const HomeGamesSchema = z.object({
+  updated: z.iso.datetime({ offset: true }),
+  venue: z.object({ name: z.string(), address: z.string() }),
+  games: z.array(HomeGameSchema),
+});
+
 /** The top-level `data.json` shape: a wrapper object so we can carry `generatedAt` (freshness /
  *  cache key) and add future top-level fields without breaking consumers. */
 export const DataFileSchema = z.object({
   generatedAt: z.iso.datetime({ offset: true }), // ISO 8601, set by the scraper each run
   leagues: z.array(LeagueSchema).min(1), // switcher order: D I, then D II (at least one)
+  homeGames: HomeGamesSchema.optional(), // absent -> the app hides the "Heimspiele" button
 });
 
 /** The Berlin map geometry in `public/districts.json` (its own static asset, not part of data.json). */
@@ -144,5 +168,7 @@ export type Fixture = z.infer<typeof FixtureSchema>;
 export type ExtraGame = z.infer<typeof ExtraGameSchema>;
 export type LeagueMeta = z.infer<typeof LeagueMetaSchema>;
 export type League = z.infer<typeof LeagueSchema>;
+export type HomeGame = z.infer<typeof HomeGameSchema>;
+export type HomeGames = z.infer<typeof HomeGamesSchema>;
 export type DataFile = z.infer<typeof DataFileSchema>;
 export type Districts = z.infer<typeof DistrictsSchema>;

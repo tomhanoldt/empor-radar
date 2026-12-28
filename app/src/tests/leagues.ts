@@ -4,7 +4,7 @@ import type { League } from '$schema/data-contract';
 import { parseDataFile } from '$lib/data/api';
 
 // FROZEN fixture: a captured public/data.json (generatedAt 2026-10-10, d1=24 / d2=21 games), NOT the
-// live repo-root file. The hourly cron rewrites public/data.json every scrape, so the model's exact
+// live repo-root file. The scheduled scrape rewrites public/data.json, so the model's exact
 // "golden/anchor" tests (dispersion, game counts, standings rows, prediction regression) must read a
 // stable snapshot or they would go red after every data refresh and make the deploy gate useless.
 // Live-data validity is guarded separately by `make validate-data` (zod + referential cross-checks).

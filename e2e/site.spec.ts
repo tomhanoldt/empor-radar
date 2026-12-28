@@ -20,10 +20,11 @@ async function open(page: Page) {
   // Hard-block anything external so a leak can never silently succeed.
   await page.route((u) => u.origin !== ORIGIN, (route) => route.abort());
   await page.goto("/");
-  await expect(page.locator(".lseg-btn")).toHaveCount(2);
+  await expect(leagueBtn(page, "D II")).toBeVisible();
   return { external, errors };
 }
 
+const leagueBtn = (page: Page, name: string) => page.locator(".lseg").getByRole("button", { name, exact: true });
 const tab = (page: Page, name: string) => page.locator("nav.seg").getByRole("button", { name, exact: true });
 
 test("loads data.json and renders; D II is the default league", async ({ page }) => {
@@ -41,12 +42,12 @@ test("D I / D II switch changes the content", async ({ page }) => {
   await open(page);
   const before = await page.locator("section[data-sec=spiele] .mlist").innerText();
   const subBefore = await page.locator("h1").innerText();
-  await page.locator(".lseg-btn:not(.active)").click();
+  await leagueBtn(page, "D I").click();
   await expect(page.locator(".lseg-btn.active")).toHaveText("D I");
   await expect(page).toHaveTitle(/D I(?!I)/);
   await expect(page.locator("section[data-sec=spiele] .mlist")).not.toHaveText(before);
   expect(await page.locator("h1").innerText()).toBe(subBefore); // same shell, new league
-  await page.locator(".lseg-btn:not(.active)").click();
+  await leagueBtn(page, "D II").click();
   await expect(page.locator(".lseg-btn.active")).toHaveText("D II");
 });
 
@@ -119,10 +120,8 @@ test("match sheet opens from the Spielplan and closes", async ({ page }) => {
   // season may have none — switch to the other league until a forecast bar is present.
   const bars = page.locator("section[data-sec=spiele] .mrow .mwin");
   if ((await bars.count()) === 0) {
-    const toActivate = page.locator(".lseg-btn:not(.active)").first();
-    const label = (await toActivate.textContent()) ?? "";
-    await toActivate.click();
-    await expect(page.locator(".lseg-btn.active")).toHaveText(label); // wait for the switch to render
+    await leagueBtn(page, "D I").click(); // D II is the default
+    await expect(page.locator(".lseg-btn.active")).toHaveText("D I"); // wait for the switch to render
   }
   test.skip((await bars.count()) === 0, "no upcoming forecast game in either league right now");
   await bars.first().click();
@@ -131,6 +130,45 @@ test("match sheet opens from the Spielplan and closes", async ({ page }) => {
   await expect(sheet.locator(".sh")).toBeVisible();
   await sheet.getByLabel("Schließen").click();
   await expect(page.locator(".ov.on")).toHaveCount(0);
+});
+
+test("Heimspiele lists the club's matches at the home ground, without external requests", async ({ page }) => {
+  // Fixed clock + injected matches: the live data may have none (winter break).
+  await page.clock.setFixedTime(new Date("2027-03-13T13:30:00Z")); // Saturday, 14:30 in Berlin
+  await page.route("**/data.json", async (route) => {
+    const res = await route.fetch();
+    const game = { date: "2027-03-13", time: "14:00", ageClass: "Herren", comp: "Verbandsliga", home: "SV Empor Berlin", away: "Spandauer Kickers", pitch: "Kunstrasen 1", url: "https://www.fussball.de/spiel/-/spiel/1" };
+    await route.fulfill({
+      response: res,
+      json: {
+        ...(await res.json()),
+        homeGames: {
+          updated: "2027-03-13T06:00:00Z",
+          venue: { name: "Friedrich-Ludwig-Jahn-Sportpark", address: "Cantianstr. 24, 10437 Berlin" },
+          games: [
+            { ...game, date: "2027-03-07", away: "BFC Preussen", score: [3, 1] },
+            game,
+            { ...game, date: "2027-03-20", ageClass: "Frauen", away: "FFC Berlin 2004" },
+          ],
+        },
+      },
+    });
+  });
+  const { external, errors } = await open(page);
+  await leagueBtn(page, "Heimspiele").click();
+  await expect(page).toHaveTitle(/^Heimspiele/);
+  const rows = page.locator(".hg-row");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toContainText("Live");
+  await expect(rows.first()).toContainText("SV Empor Berlin gegen Spandauer Kickers");
+  await expect(rows.last()).toContainText("BFC Preussen"); // last week's result, below the upcoming ones
+  await expect(rows.last().locator(".hg-score")).toHaveText("3:1");
+  await expect(page.locator("nav.seg")).toHaveCount(0);
+  expect(await page.evaluate(() => document.body.innerText)).not.toMatch(/fussball\.de|fupa/i);
+  // the third button must not make the phone layout scroll sideways
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  expect(external).toEqual([]);
+  expect(errors).toEqual([]);
 });
 
 test("theme toggle flips data-theme", async ({ page }) => {

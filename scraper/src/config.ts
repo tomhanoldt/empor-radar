@@ -4,6 +4,8 @@ const REQUIRED_STRINGS: (keyof ScraperConfig)[] = [
   "apiBase",
   "matchesPath",
   "fussballMatchplan",
+  "fussballClubMatchplan",
+  "fussballClubId",
   "logoSize",
   "logoDir",
   "browserUserAgent",
@@ -37,6 +39,10 @@ export function validateConfig(cfg: unknown): ScraperConfig {
   if (!mc || typeof mc !== "object") errors.push('field "modelConfig" missing');
   else for (const k of MODEL_NUMBERS) {
     if (typeof mc[k] !== "number") errors.push(`modelConfig.${k} missing or not a number`);
+  }
+
+  for (const k of ["name", "address"] as const) {
+    if (!nonEmpty(c.homeGround?.[k])) errors.push(`homeGround.${k} missing or empty`);
   }
 
   const leagues = c.leagues;

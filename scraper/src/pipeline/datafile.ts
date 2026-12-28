@@ -5,7 +5,7 @@
 // a monogram). The payload is validated against the shared zod contract BEFORE writing, so a broken
 // or partial data.json is never produced.
 
-import { DataFileSchema, type DataFile } from "../../../schema/data-contract.ts";
+import { DataFileSchema, type DataFile, type HomeGames } from "../../../schema/data-contract.ts";
 import type { LeagueData } from "../types.ts";
 import { loadLogoFilenames } from "./logos.ts";
 
@@ -19,6 +19,7 @@ export async function buildDataFile(
   leagues: LeagueData[],
   logoDir: string,
   generatedAt: string = new Date().toISOString(),
+  homeGames?: HomeGames,
 ): Promise<{ data: DataFile; missing: string[] }> {
   const usedKeys = new Set<string>();
   for (const lg of leagues) for (const k of Object.keys(lg.teams)) usedKeys.add(k);
@@ -32,8 +33,17 @@ export async function buildDataFile(
       if (file) team.logo = file;
     }
 
-  const data = DataFileSchema.parse({ generatedAt, leagues });
+  const data = DataFileSchema.parse({ generatedAt, leagues, homeGames });
   return { data, missing };
+}
+
+/** The `homeGames` block of the current data file; undefined if there is none (or it is unreadable). */
+export async function readHomeGames(path: string): Promise<HomeGames | undefined> {
+  try {
+    return DataFileSchema.parse(await Bun.file(path).json()).homeGames;
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -44,9 +54,10 @@ export async function writeDataFile(
   outPath: string,
   leagues: LeagueData[],
   logoDir: string,
+  homeGames?: HomeGames,
   generatedAt?: string,
 ): Promise<{ data: DataFile; missing: string[] }> {
-  const { data, missing } = await buildDataFile(leagues, logoDir, generatedAt);
+  const { data, missing } = await buildDataFile(leagues, logoDir, generatedAt, homeGames);
   await Bun.write(outPath, `${JSON.stringify(data, null, 2)}\n`);
   return { data, missing };
 }

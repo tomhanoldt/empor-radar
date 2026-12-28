@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 # Builds the static SvelteKit site (make app-build -> dist/) and deploys it to GitHub Pages.
 # - push to main / manual dispatch: just build + deploy the committed data.
-# - weekend schedule (Sat/Sun, 12/15/18 Berlin): scrape fresh data into public/data.json,
+# - schedule (Friday and Monday night): scrape fresh data into public/data.json,
 #   SCHEMA-VALIDATE it (make validate-data) as a hard gate, then land it on main through an
 #   AUTO-MERGED PR. main is protected (PRs only), so the bot authenticates with BOT_TOKEN (a
 #   fine-grained PAT) — that makes its PR trigger the required CI checks, which the default
@@ -23,12 +23,10 @@ on:
   push:
     branches: [main]
   schedule:
-    # Weekends only (Sat=6, Sun=0), targeting 12:00 / 15:00 / 18:00 Berlin — the slots that catch
-    # the morning, early- and late-afternoon kickoffs. GitHub cron is UTC and does NOT follow DST:
-    # these UTC hours equal 12/15/18 in CET (winter, the core season); in CEST (summer) they fire an
-    # hour later (13/16/19 Berlin), which still lands after the games. Revisit at the DST switch if
-    # you want them pinned to local time year-round.
-    - cron: "0 11,14,17 * * 6,0"
+    # Twice a week, 22:17 Berlin in winter (GitHub cron is UTC and does not follow DST, so 23:17 in
+    # summer): Friday night for the last fixture changes before the weekend, Monday night for the
+    # weekend's results. GitHub often starts scheduled runs hours late, more so on the full hour.
+    - cron: "17 21 * * 1,5"
   workflow_dispatch:
 
 permissions:
@@ -80,7 +78,7 @@ jobs:
           git push -u origin "$BRANCH"
           gh pr create --base main --head "$BRANCH" \
             --title "chore(data): scheduled scrape ${STAMP}" \
-            --body "Automated weekend data refresh — scrape + schema-validated. Auto-merges once CI is green."
+            --body "Automated data refresh — scrape + schema-validated. Auto-merges once CI is green."
           # Queue the merge; GitHub completes it as a merge commit once the required checks pass.
           gh pr merge "$BRANCH" --auto --merge --delete-branch
 
