@@ -159,10 +159,16 @@ test("Heimspiele lists the club's matches at the home ground, without external r
   await expect(page).toHaveTitle(/^Heimspiele/);
   const rows = page.locator(".hg-row");
   await expect(rows).toHaveCount(3);
-  await expect(rows.first()).toContainText("Live");
-  await expect(rows.first()).toContainText("SV Empor Berlin gegen Spandauer Kickers");
-  await expect(rows.last()).toContainText("BFC Preussen"); // last week's result, below the upcoming ones
-  await expect(rows.last().locator(".hg-score")).toHaveText("3:1");
+  await expect(rows.nth(1)).toContainText("Live");
+  await expect(rows.nth(1)).toContainText("Spandauer Kickers");
+  // the next match is at the top of the box; last week's result only shows after scrolling up
+  const played = rows.first();
+  await expect(played).toContainText("BFC Preussen");
+  await expect(played.locator(".score")).toHaveText("3:1");
+  await expect(played).not.toBeInViewport();
+  await expect(rows.nth(1)).toBeInViewport({ ratio: 1 });
+  await page.locator(".hg-box").evaluate((box) => box.scrollTo(0, 0));
+  await expect(played).toBeInViewport({ ratio: 1 });
   await expect(page.locator("nav.seg")).toHaveCount(0);
   expect(await page.evaluate(() => document.body.innerText)).not.toMatch(/fussball\.de|fupa/i);
   // the third button must not make the phone layout scroll sideways

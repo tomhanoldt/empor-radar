@@ -212,17 +212,17 @@ describe('Shell', () => {
 			);
 			const rows = container.querySelectorAll('.hg-row');
 			expect(rows).toHaveLength(2);
-			expect(rows[0]).toHaveTextContent('SV Empor Berlin 7er gegen Testgegner');
-			expect(rows[0]).toHaveTextContent('Herren Ü40');
+			expect(rows[0]).toHaveTextContent('Testgegner');
+			expect(rows[0]).toHaveTextContent('Herren Ü40 7er');
 			expect(rows[0]).toHaveTextContent('Verbandsliga');
 			expect(rows[0]).toHaveAttribute('href', game.url);
-			expect(rows[1]).toHaveTextContent('SV Empor Berlin U8 · Kinderfestival');
+			expect(rows[1]).toHaveTextContent(/Kinderfestival.*F-Junioren U8/);
 			expect(screen.queryByRole('heading', { name: 'Spielplan' })).toBeNull();
 			expect(container.querySelector('.sub')).toHaveTextContent('Stand 03.01.2027');
 			expect(document.body.textContent.toLowerCase()).not.toContain('fussball.de');
 		});
 
-		it("shows last week's results below the upcoming matches", async () => {
+		it("shows last week's results above the upcoming matches, in one list", async () => {
 			const { container } = renderWith([
 				{ ...game, date: inDays(-2), away: 'Pokalgegner', score: [5, 4], scoreNote: 'n. E.' },
 				{ ...game, date: inDays(-3), away: 'Ohne Meldung' },
@@ -230,12 +230,13 @@ describe('Shell', () => {
 				game
 			]);
 			await userEvent.click(await screen.findByRole('button', { name: 'Heimspiele' }));
-			expect(screen.getByRole('heading', { name: 'Ergebnisse' })).toBeInTheDocument();
-			const rows = container.querySelectorAll('.hg-row');
-			expect(rows).toHaveLength(3);
-			expect(rows[0]?.querySelector('.hg-score')).toBeNull();
-			expect(rows[1]).toHaveTextContent(/Pokalgegner.*5:4 n\. E\./);
-			expect(rows[2]).toHaveTextContent(/Ohne Meldung.*–:–/);
+			const rows = container.querySelectorAll('.hg-box .hg-row, .hg-box .lg-sep');
+			expect(rows).toHaveLength(4);
+			expect(rows[0]).toHaveTextContent(/Ohne Meldung.*–:–/);
+			expect(rows[1]).toHaveTextContent(/Pokalgegner.*5:4 ?n\. E\./);
+			expect(rows[2]).toHaveClass('lg-sep');
+			expect(rows[3]).toHaveTextContent('Testgegner');
+			expect(rows[3]?.querySelector('.nextmark')).not.toBeNull();
 		});
 
 		it('returns to a league with its next game pre-selected again', async () => {
