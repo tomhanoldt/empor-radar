@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T13:28:46.175Z",
+  "generatedAt": "2026-12-28T15:19:57.846Z",
   "leagues": [
     {
       "ready": true,
@@ -8,7 +8,7 @@
       "title": "SV Empor Berlin D I",
       "kicker": "D-Juniorinnen · Landesliga",
       "meta": {
-        "updated": "2026-12-27",
+        "updated": "2026-12-28",
         "season": "2026/27",
         "fupa": "https://www.fupa.net/league/d-juniorinnen-landesliga-staffel-1-hinrunde"
       },
@@ -805,7 +805,7 @@
       "title": "SV Empor Berlin D II",
       "kicker": "D-Juniorinnen · Bezirksliga",
       "meta": {
-        "updated": "2026-12-27",
+        "updated": "2026-12-28",
         "season": "2026/27",
         "fupa": "https://www.fupa.net/league/d-juniorinnen-bl-1-hinrunde"
       },
@@ -1501,7 +1501,7 @@
     }
   ],
   "homeGames": {
-    "updated": "2026-12-27T13:28:46.095Z",
+    "updated": "2026-12-28T15:19:57.696Z",
     "venue": {
       "name": "Friedrich-Ludwig-Jahn-Sportpark",
       "address": "Cantianstr. 24, 10437 Berlin"
