@@ -1,10 +1,11 @@
 // fussball.de club match plan: every match of EVERY team of the club in one response, venue included.
 // It backs the "Heimspiele" view. New teams show up on their own - only the club id is configured,
-// never the individual team ids. Scores are font-obfuscated here too, but this view needs none.
+// never the individual team ids. Scores are font-obfuscated here too (one font per response).
 
 import type { ScraperConfig } from "../types.ts";
+import { FontDecoder } from "../io/fontdecode.ts";
 import { getText } from "../io/http.ts";
-import { spielUrl } from "./fussball.ts";
+import { parseScore, spielUrl } from "./fussball.ts";
 
 /** One row of the club match plan (any team, any venue). */
 export interface ClubGame {
@@ -16,6 +17,9 @@ export interface ClubGame {
   away: string | null; // null = children's festival (a group event without a single opponent)
   venue: string; // raw "<pitch type>, <ground> <pitch code>, <street>, <zip city>"; "" if none is set
   url: string; // "" if the row has no detail page
+  scoreCell: string; // still font-obfuscated, tags removed; "" for a festival
+  score?: [number, number]; // set by fetchClubMatchplan
+  scoreNote?: string; // "n. E.", "n. V.", "gewertet"
 }
 
 /** Decodes the entities the widget uses in text; zero-width spaces (&#8203;) are dropped. */
@@ -72,10 +76,37 @@ export function parseClubMatchplan(html: string): ClubGame[] {
       away: festival ? null : away,
       venue: text(block.match(/\brow-venue\b[\s\S]*?<td colspan[^>]*>([\s\S]*?)<\/td>/)?.[1] ?? ""),
       url: spielId ? spielUrl(spielId) : (detail ?? ""),
+      scoreCell: festival ? "" : scoreCell.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim(),
     });
   }
   if (blocks.length > 0 && read === 0) throw new Error("club match plan: no row could be read (markup changed?)");
   return games;
+}
+
+/** Suffixes of a score cell. W/U/V mark a result set by the association instead of played out. */
+const SCORE_NOTE: Record<string, string> = { nE: "n. E.", nV: "n. V.", W: "gewertet", U: "gewertet", V: "gewertet" };
+
+/** Pure: a decoded score cell ("3:1", "5:4 nE", "0:6 W"). Anything else, such as the digit-less ":" of
+ *  an open match or an unknown suffix, is no score. */
+export function readScoreCell(decoded: string): Pick<ClubGame, "score" | "scoreNote"> {
+  const m = decoded.trim().match(/^(\d+\s*:\s*\d+)\s*([A-Za-z]+)?$/);
+  const score = parseScore(m?.[1] ?? "");
+  if (!score) return {};
+  if (!m?.[2]) return { score };
+  const scoreNote = SCORE_NOTE[m[2]];
+  return scoreNote ? { score, scoreNote } : {};
+}
+
+/** Adds the decoded scores. A font that cannot be loaded only costs the scores, not the matches. */
+async function withScores(games: ClubGame[], html: string, dec: FontDecoder): Promise<ClubGame[]> {
+  const font = html.match(/data-obfuscation="([^"]+)"/)?.[1];
+  if (!font) return games;
+  try {
+    return await Promise.all(games.map(async (g) => ({ ...g, ...readScoreCell(await dec.decode(font, g.scoreCell)) })));
+  } catch (e) {
+    console.warn(`  ! club match plan: scores not decoded: ${(e as Error).message}`);
+    return games;
+  }
 }
 
 /** "2026-12-27" -> "27.12.2026" (the date format of the endpoint). */
@@ -87,5 +118,6 @@ export async function fetchClubMatchplan(cfg: ScraperConfig, from: string, to: s
     .replace("{id}", cfg.fussballClubId)
     .replace("{von}", deDate(from))
     .replace("{bis}", deDate(to));
-  return parseClubMatchplan(await getText(url, cfg.browserUserAgent, { "X-Requested-With": "XMLHttpRequest" }));
+  const html = await getText(url, cfg.browserUserAgent, { "X-Requested-With": "XMLHttpRequest" });
+  return withScores(parseClubMatchplan(html), html, new FontDecoder(cfg.browserUserAgent));
 }

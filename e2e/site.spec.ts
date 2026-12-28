@@ -145,7 +145,11 @@ test("Heimspiele lists the club's matches at the home ground, without external r
         homeGames: {
           updated: "2027-03-13T06:00:00Z",
           venue: { name: "Friedrich-Ludwig-Jahn-Sportpark", address: "Cantianstr. 24, 10437 Berlin" },
-          games: [game, { ...game, date: "2027-03-20", ageClass: "Frauen", away: "FFC Berlin 2004" }],
+          games: [
+            { ...game, date: "2027-03-07", away: "BFC Preussen", score: [3, 1] },
+            game,
+            { ...game, date: "2027-03-20", ageClass: "Frauen", away: "FFC Berlin 2004" },
+          ],
         },
       },
     });
@@ -154,9 +158,11 @@ test("Heimspiele lists the club's matches at the home ground, without external r
   await leagueBtn(page, "Heimspiele").click();
   await expect(page).toHaveTitle(/^Heimspiele/);
   const rows = page.locator(".hg-row");
-  await expect(rows).toHaveCount(2);
+  await expect(rows).toHaveCount(3);
   await expect(rows.first()).toContainText("Live");
   await expect(rows.first()).toContainText("SV Empor Berlin gegen Spandauer Kickers");
+  await expect(rows.last()).toContainText("BFC Preussen"); // last week's result, below the upcoming ones
+  await expect(rows.last().locator(".hg-score")).toHaveText("3:1");
   await expect(page.locator("nav.seg")).toHaveCount(0);
   expect(await page.evaluate(() => document.body.innerText)).not.toMatch(/fussball\.de|fupa/i);
   // the third button must not make the phone layout scroll sideways

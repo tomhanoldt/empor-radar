@@ -1,4 +1,4 @@
-// "Heimspiele": the upcoming matches of all club teams at the home ground (config.homeGround),
+// "Heimspiele": last week's and the upcoming matches of all club teams at the home ground (config.homeGround),
 // written to the top-level `homeGames` of public/data.json.
 
 import type { HomeGame, HomeGames } from "../../../schema/data-contract.ts";
@@ -7,10 +7,13 @@ import type { ScraperConfig } from "../types.ts";
 
 /**
  * Days to scrape ahead. The app shows the next 14 days, counted from the moment it is opened, and
- * the scheduled scrape only runs on weekends - so there has to be enough data for a page opened days
- * later, even if one weekend's run fails.
+ * the scheduled scrape only runs twice a week - so there has to be enough data for a page opened days
+ * later, even if a run or two fails.
  */
 export const LOOKAHEAD_DAYS = 28;
+
+/** Days to scrape back: the app lists the results of the last 7 days. */
+export const LOOKBACK_DAYS = 7;
 
 /** Today in Berlin (YYYY-MM-DD) plus `days`. */
 export function berlinDate(now: Date, days = 0): string {
@@ -45,6 +48,8 @@ export function selectHomeGames(games: ClubGame[], groundAddress: string): HomeG
       const pitch = pitchLabel(g.venue);
       if (pitch) out.pitch = pitch;
       if (g.url) out.url = g.url;
+      if (g.score) out.score = g.score;
+      if (g.scoreNote) out.scoreNote = g.scoreNote;
       return out;
     })
     .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time) || a.home.localeCompare(b.home));
@@ -61,9 +66,9 @@ export async function buildHomeGames(
   now: Date = new Date(),
 ): Promise<HomeGames | undefined> {
   try {
-    const plan = await fetchPlan(cfg, berlinDate(now), berlinDate(now, LOOKAHEAD_DAYS));
+    const plan = await fetchPlan(cfg, berlinDate(now, -LOOKBACK_DAYS), berlinDate(now, LOOKAHEAD_DAYS));
     const games = selectHomeGames(plan, cfg.homeGround.address);
-    console.log(`· home games: ${games.length} at the home ground (${plan.length} club matches in ${LOOKAHEAD_DAYS} days)`);
+    console.log(`· home games: ${games.length} at the home ground (${plan.length} club matches from -${LOOKBACK_DAYS} to +${LOOKAHEAD_DAYS} days)`);
     return { updated: now.toISOString(), venue: { ...cfg.homeGround }, games };
   } catch (e) {
     console.warn(`  ! home games failed, keeping the previous ones: ${(e as Error).message}`);

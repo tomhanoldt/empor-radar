@@ -39,13 +39,15 @@ data); they are not part of `data.json`.
 
 ## `HomeGames` (optional)
 
-The "Heimspiele" view: upcoming matches of **all** club teams (children to seniors) at the home
+The "Heimspiele" view: last week's and the upcoming matches of **all** club teams (children to seniors) at the home
 ground. `{ updated, venue: { name, address }, games: HomeGame[] }`, where `HomeGame` is `date`, `time`
 (`""` = not set yet), `ageClass`, `comp`, `home`, `away` (`null` = children's festival, no single
-opponent), `pitch?`, `url?`. Team names are plain display names, not keys into `teams`.
+opponent), `pitch?`, `score?`, `scoreNote?` (`"n. E."`, `"n. V."`, `"gewertet"`), `url?`. Team names are plain display names, not keys into `teams`.
 
 - `updated` can be older than `generatedAt`: when the source fails, the last good block is kept.
-- The scraper stores 28 days; the app shows 14, counted from the moment the page is viewed.
+- The scraper stores the last 7 and the next 28 days; the app shows the last 7 (results) and the next
+  14, counted from the moment the page is viewed.
+- `score` is absent when a match is not played yet, not reported or its result is not published.
 - Without the block the app hides the "Heimspiele" button.
 
 ## Logos are files, not base64

@@ -222,6 +222,22 @@ describe('Shell', () => {
 			expect(document.body.textContent.toLowerCase()).not.toContain('fussball.de');
 		});
 
+		it("shows last week's results below the upcoming matches", async () => {
+			const { container } = renderWith([
+				{ ...game, date: inDays(-2), away: 'Pokalgegner', score: [5, 4], scoreNote: 'n. E.' },
+				{ ...game, date: inDays(-3), away: 'Ohne Meldung' },
+				{ ...game, date: inDays(-12), away: 'Zu alt', score: [1, 0] },
+				game
+			]);
+			await userEvent.click(await screen.findByRole('button', { name: 'Heimspiele' }));
+			expect(screen.getByRole('heading', { name: 'Ergebnisse' })).toBeInTheDocument();
+			const rows = container.querySelectorAll('.hg-row');
+			expect(rows).toHaveLength(3);
+			expect(rows[0]?.querySelector('.hg-score')).toBeNull();
+			expect(rows[1]).toHaveTextContent(/Pokalgegner.*5:4 n\. E\./);
+			expect(rows[2]).toHaveTextContent(/Ohne Meldung.*–:–/);
+		});
+
 		it('returns to a league with its next game pre-selected again', async () => {
 			const { container } = renderWith([game]);
 			await userEvent.click(await screen.findByRole('button', { name: 'D I' }));

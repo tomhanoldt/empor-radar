@@ -25,7 +25,7 @@ a single source of truth. Both producer (scraper) and consumer (app) import this
 - **`generatedAt`** — ISO 8601 UTC timestamp, set by the scraper each run (debugging, Svelte Query
   cache keys, freshness checks).
 - **`leagues[]`** — one `League` per configured team (D I, D II, etc.), in switcher order.
-- **`homeGames`** — optional; upcoming matches of all club teams at the home ground (see
+- **`homeGames`** — optional; last week's and the upcoming matches of all club teams at the home ground (see
   [data-contract.md](data-contract.md)).
 
 ## League object fields

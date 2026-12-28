@@ -115,7 +115,7 @@ up automatically — no manual entry needed.
   deleted** (do not hand-edit or prune it), and written back only on change. This makes refreshes
   resilient: a Nominatim outage or **429 rate-limit** can neither block an update nor wipe the map.
   An HTTP error is **not** swallowed — it throws, and the run aborts with the last-good data intact
-  (a safety net in `cli/main.ts` also aborts if a league resolves 0 venues). The hourly deploy job
+  (a safety net in `cli/main.ts` also aborts if a league resolves 0 venues). The scheduled deploy job
   commits `scraper/geocache.json` in the same commit as `public/data.json` (they change together
   each scrape). The cache is scraper-internal — the app never reads it; coordinates reach the app
   already embedded in `data.json`, so the cache does not belong in the served `public/`.
@@ -138,7 +138,10 @@ The "Heimspiele" view needs every team of the club. fussball.de's **club match p
   finds the plan's table, and also when the response is truncated or no row can be read.
 - If anything fails, the run logs a warning and keeps the previous `homeGames` block with its old
   `updated`; the league update is not affected.
-- 28 days are stored for a 14-day view, because the scheduled scrape only runs on weekends.
+- 28 days are stored for a 14-day view, because the scheduled scrape only runs twice a week (Friday
+  and Monday night). The last 7 days are stored too, with their results.
+- Scores are font-obfuscated with one font per response. If it cannot be decoded, only the scores are
+  missing. Suffixes: `nE`/`nV` (penalties/extra time), `W`/`U`/`V` (result set by the association).
 - Matches of **other** clubs at the ground are not included, nor are `manualGames`.
 
 ### Per-match venue ≠ home stadium

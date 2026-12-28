@@ -1,6 +1,6 @@
 // Parser tests on markup trimmed from real club match plan responses (network-free).
 import { describe, expect, test } from "bun:test";
-import { parseClubMatchplan } from "./clubplan.ts";
+import { parseClubMatchplan, readScoreCell } from "./clubplan.ts";
 
 const KR1 = "Kunstrasenplatz, Friedr-Ludwig-Jahn-Spp KR1, Cantianstr. 24, 10437 Berlin";
 const club = (name: string): string => `<a href="#" class="club-wrapper"><div class="club-name">
@@ -39,6 +39,7 @@ describe("parseClubMatchplan", () => {
         away: "1.FC Lübars",
         venue: KR1,
         url: "https://www.fussball.de/spiel/-/spiel/0332VEKGQG000000VS5489BTVUE3G84H",
+        scoreCell: "&#xE6B7;:",
       },
     ]);
   });
@@ -77,7 +78,7 @@ describe("parseClubMatchplan", () => {
         detail,
       }),
     );
-    expect(g).toMatchObject({ home: "SV Empor Berlin U6/U7 (2)", away: null, url: detail });
+    expect(g).toMatchObject({ home: "SV Empor Berlin U6/U7 (2)", away: null, url: detail, scoreCell: "" });
   });
 
   test("an empty plan is valid, but a wrong club id (empty body) throws", () => {
@@ -89,4 +90,11 @@ describe("parseClubMatchplan", () => {
     expect(() => parseClubMatchplan(`${plan()}<a class="load-more-button">`)).toThrow(/truncated/);
     expect(() => parseClubMatchplan(plan({ head: "new format", home: "A", away: "B" }))).toThrow(/no row/);
   });
+});
+
+test("readScoreCell reads a score and its suffix, and nothing it does not know", () => {
+  expect(readScoreCell("10:0")).toEqual({ score: [10, 0] });
+  expect(readScoreCell("5:4 nE")).toEqual({ score: [5, 4], scoreNote: "n. E." });
+  expect(readScoreCell("0:6 W ")).toEqual({ score: [0, 6], scoreNote: "gewertet" });
+  for (const cell of ["", ":", "-:-", "1:2 X", "1:2 W 0:6"]) expect(readScoreCell(cell)).toEqual({});
 });

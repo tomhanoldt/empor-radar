@@ -1746,6 +1746,9 @@ details.explain .ex b {
 .hg {
 	padding-bottom: 6px;
 }
+.hg + .hg {
+	margin-top: 18px;
+}
 .hg-route {
 	display: inline-flex;
 	align-items: center;
@@ -1755,8 +1758,7 @@ details.explain .ex b {
 	color: var(--brand);
 }
 .hg-row {
-	display: grid;
-	grid-template-columns: 52px 1fr auto;
+	display: flex;
 	align-items: center;
 	gap: 12px;
 	padding: 10px 16px;
@@ -1771,6 +1773,7 @@ a.hg-row:hover {
 	box-shadow: inset 3px 0 0 var(--loss);
 }
 .hg-time {
+	flex: 0 0 52px;
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
@@ -1779,6 +1782,7 @@ a.hg-row:hover {
 	font-variant-numeric: tabular-nums;
 }
 .hg-main {
+	flex: 1;
 	min-width: 0;
 }
 .hg-teams {
@@ -1804,6 +1808,23 @@ a.hg-row:hover {
 	display: inline-flex;
 	align-items: center;
 	gap: 4px;
+}
+.hg-score {
+	flex: none;
+	text-align: center;
+	font-weight: 700;
+	font-size: 16px;
+	font-variant-numeric: tabular-nums;
+}
+.hg-score.open {
+	color: var(--muted);
+	font-weight: 400;
+}
+.hg-score small {
+	display: block;
+	font-size: 11px;
+	font-weight: 400;
+	color: var(--muted);
 }
 .hg-ext {
 	color: var(--muted);

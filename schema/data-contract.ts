@@ -121,8 +121,8 @@ export const LeagueSchema = z.object({
   fussball: z.record(z.string(), z.string()).optional(), // clubSlug -> fussball.de team page
 });
 
-/** One upcoming match at the club's home ground - any team of the club, from children to seniors.
- *  Names are plain display names (these teams are not part of `leagues[].teams`). */
+/** One match at the club's home ground, last week's or upcoming - any team of the club, from children
+ *  to seniors. Names are plain display names (these teams are not part of `leagues[].teams`). */
 export const HomeGameSchema = z.object({
   date: z.string(), // YYYY-MM-DD
   time: z.string(), // "HH:MM" or "" (kickoff not set yet)
@@ -131,6 +131,8 @@ export const HomeGameSchema = z.object({
   home: z.string(),
   away: z.string().nullable(), // null = children's festival (no single opponent)
   pitch: z.string().optional(), // "Kunstrasen 1"
+  score: ScoreSchema.optional(), // absent = not played yet, not reported or not published
+  scoreNote: z.string().optional(), // "n. E.", "n. V.", "gewertet"
   url: z.string().optional(),
 });
 

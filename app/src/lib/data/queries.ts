@@ -3,7 +3,7 @@ import { fetchData, fetchDistricts } from './api';
 
 const REFETCH_MS = 15 * 60_000;
 
-/** Query options for `/data.json`. A page left open picks up the hourly deploy via the interval. */
+/** Query options for `/data.json`. A page left open picks up a new deploy via the interval. */
 export const dataQueryOptions = () =>
 	queryOptions({
 		queryKey: ['data'],

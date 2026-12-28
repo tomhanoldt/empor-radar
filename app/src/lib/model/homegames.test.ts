@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { HomeGame } from '$schema/data-contract';
-import { matchMinutes, upcomingHomeGames } from './homegames';
+import { matchMinutes, recentHomeGames, upcomingHomeGames } from './homegames';
 
 const game = (date: string, time: string, over: Partial<HomeGame> = {}): HomeGame => ({
 	date,
@@ -49,5 +49,37 @@ describe('upcomingHomeGames', () => {
 		const days = upcomingHomeGames([game('2027-03-12', ''), game('2027-03-13', '')], NOW);
 		expect(days).toHaveLength(1);
 		expect(days[0]?.games[0]).toMatchObject({ date: '2027-03-13', live: false });
+	});
+});
+
+describe('recentHomeGames', () => {
+	it('lists finished matches of the last 7 days, latest day first, by kickoff within a day', () => {
+		const days = recentHomeGames(
+			[
+				game('2027-03-05', '18:00'), // 8 days ago
+				game('2027-03-06', '10:00', { score: [2, 1] }),
+				game('2027-03-12', '19:00', { score: [0, 0] }),
+				game('2027-03-12', '17:00'), // no result reported
+				game('2027-03-13', '14:00'), // running
+				game('2027-03-14', '10:00')
+			],
+			NOW
+		);
+		expect(days.map((d) => [d.date, d.games.map((g) => [g.time, g.score])])).toEqual([
+			[
+				'2027-03-12',
+				[
+					['17:00', undefined],
+					['19:00', [0, 0]]
+				]
+			],
+			['2027-03-06', [['10:00', [2, 1]]]]
+		]);
+	});
+
+	it('moves a match over as soon as it has a score, so none is listed twice or lost', () => {
+		const early = [game('2027-03-13', '13:30', { score: [3, 1] })]; // estimated end: 15:20
+		expect(upcomingHomeGames(early, NOW)).toEqual([]);
+		expect(recentHomeGames(early, NOW)[0]?.games[0]).toMatchObject({ done: true, live: false });
 	});
 });

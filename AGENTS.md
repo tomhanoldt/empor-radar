@@ -7,8 +7,8 @@ pointer to this file; keep the content here.
 
 A shareable web app (schedule, self-drawn map, table, opponent-adjusted predictions) for the girls'
 **D-Juniorinnen** of SV Empor Berlin. It holds **both** teams — **D I** (Landesliga St. 1) and **D II**
-(Bezirksliga St. 1), switchable in the title, plus **Heimspiele**: the next 14 days of matches of all
-club teams at the home ground. Season 2026/27. Audience: players, coaches, parents.
+(Bezirksliga St. 1), switchable in the title, plus **Heimspiele**: all club teams' matches at the home
+ground (next 14 days, plus last week's results). Season 2026/27. Audience: players, coaches, parents.
 It is an **unofficial fan site**, not run by the club. **UI language is German** — keep all
 user-facing strings German.
 
@@ -64,7 +64,7 @@ as a single-file Claude artifact; that legacy flow was removed at cutover.)
   dependency audit locally with `make audit`. **Patch/minor Dependabot PRs auto-merge** once CI is
   green (`.github/workflows/dependabot-auto-merge.yml`); **major bumps stay manual** (they tend to
   need code changes).
-- **The scheduled data refresh goes through a PR too:** on the weekend schedule
+- **The scheduled data refresh goes through a PR too:** on the schedule (Friday and Monday night)
   `.github/workflows/deploy.yml` scrapes + schema-validates fresh data, then opens an **auto-merged
   PR** with `public/data.json` + `scraper/geocache.json`. It authenticates with the `BOT_TOKEN`
   secret (a fine-grained PAT) so the PR triggers the required CI checks — the default `GITHUB_TOKEN`
@@ -84,7 +84,7 @@ as a single-file Claude artifact; that legacy flow was removed at cutover.)
   `404.html` fallback), self-hosted fonts bundled, `public/` assets copied in. No network.
 - **Runtime:** the app fetches `/data.json` (+ `/districts.json`) via TanStack svelte-query and parses
   it through the zod schema; a data refresh therefore only rewrites `data.json` — no code regen.
-- **Deploy** (`.github/workflows/deploy.yml`): push/dispatch builds + deploys; on a weekend schedule it
+- **Deploy** (`.github/workflows/deploy.yml`): push/dispatch builds + deploys; on the schedule it
   scrapes → `make validate-data` (gate) → commits `data.json` on change → builds → Pages deploy.
 
 ## Commands (all containerised — `make help` lists them)

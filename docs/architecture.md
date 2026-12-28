@@ -21,13 +21,13 @@ fupa API + fussball.de ──scrape──▶ public/data.json ────┐
 3. **Build** (`make app-build`, no network): SvelteKit + Vite transpile `app/` (Svelte components,
    TypeScript model, Tailwind CSS), prerender the static shell, bundle JS/CSS, copy assets (`data.json`,
    `logos/`, fonts, `districts.json`) → `dist/`.
-4. **Deploy**: GitHub Actions (`deploy.yml`) on push to `main` or hourly: commit validated
+4. **Deploy**: GitHub Actions (`deploy.yml`) on push to `main` or on the schedule: commit validated
    `data.json` (if changed) → run `make app-build` → GitHub Pages auto-deploys `dist/` to
    `empor-fans.tomhanoldt.info`. Fully automated.
 
 **Runtime data fetch:** The prerendered HTML shell stays byte-identical. The SvelteKit app fetches
 `/data.json` and `/districts.json` at runtime via **TanStack Svelte Query** with `refetchInterval`
-and `refetchOnWindowFocus`, so an open page picks up new data from the hourly cron without a manual
+and `refetchOnWindowFocus`, so an open page picks up new data from the scheduled scrape without a manual
 reload.
 
 **Editable sources:** `app/` (Svelte app), `scraper/src/` (data pipeline), `schema/data-contract.ts` 
@@ -46,7 +46,7 @@ reload.
 | `scraper/geocache.json` | Persistent venue address→coords cache (committed, additive). |
 | `scraper/package.json` · `scraper/tsconfig.json` · `scraper/biome.json` | The scraper workspace's own deps + TS/lint configs. |
 | **`app/src/**/*.test.ts`** | Vitest + @testing-library/svelte unit/component tests (co-located). |
-| **`.github/workflows/deploy.yml`** | GitHub Actions: weekend schedule → scrape → `make validate-data` → commit `data.json` on change → build → Pages deploy. Also `push: main` trigger. |
+| **`.github/workflows/deploy.yml`** | GitHub Actions: schedule (Friday + Monday night) → scrape → `make validate-data` → commit `data.json` on change → build → Pages deploy. Also `push: main` trigger. |
 | `dist/` | SvelteKit build output — static HTML + hashed JS/CSS bundles + assets (**gitignored**). Deployed to GitHub Pages. |
 | `e2e/` | Self-contained Playwright suite (specs + `playwright.config.ts` + `serve.mjs`) against the built `dist/`. |
 | `package.json` · `bun.lock` | Workspace root (`workspaces: ["app", "scraper"]`); each workspace carries its own deps + configs. |
@@ -89,7 +89,7 @@ The deploy gate (`deploy.yml`) runs `make scrape-ts` → `make validate-data` �
 
 ## Automated deployment
 
-The weekend schedule in `deploy.yml` handles the refresh: scrapes, validates, commits `data.json` on
+The schedule in `deploy.yml` (Friday and Monday night) handles the refresh: scrapes, validates, commits `data.json` on
 change, and redeploys the site. **No manual steps needed for routine data updates.**
 
 For code changes, push to `main` and the workflow auto-builds + deploys `dist/`.

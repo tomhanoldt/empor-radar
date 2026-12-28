@@ -1,7 +1,12 @@
 <script lang="ts">
 	import type { HomeGames } from '$schema/data-contract';
-	import { HOME_WINDOW_DAYS, upcomingHomeGames } from '$lib/model/homegames';
-	import type { HomeGameRow } from '$lib/model/homegames';
+	import {
+		HOME_RESULT_DAYS,
+		HOME_WINDOW_DAYS,
+		recentHomeGames,
+		upcomingHomeGames
+	} from '$lib/model/homegames';
+	import type { HomeGameDay, HomeGameRow } from '$lib/model/homegames';
 	import { fmtDay, localTime } from '$lib/model/time';
 	import { getAppState } from '$lib/state.svelte';
 	import CompTag from '../CompTag.svelte';
@@ -14,6 +19,7 @@
 	const app = getAppState();
 
 	const days = $derived(upcomingHomeGames(homeGames.games, app.now));
+	const recent = $derived(recentHomeGames(homeGames.games, app.now));
 	const route = $derived(
 		`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(homeGames.venue.address)}`
 	);
@@ -40,6 +46,37 @@
 			{/if}
 		</span>
 	</span>
+	{#if g.done && g.away !== null}
+		<span
+			class="hg-score"
+			class:open={!g.score}
+			title={g.score ? undefined : 'Kein Ergebnis veröffentlicht'}
+		>
+			{g.score ? g.score.join(':') : '–:–'}
+			{#if g.scoreNote}<small>{g.scoreNote}</small>{/if}
+		</span>
+	{/if}
+{/snippet}
+
+{#snippet dayList(day: HomeGameDay)}
+	<h3 class="lg-day">{fmtDay(day.date)}</h3>
+	{#each day.games as g, i (i)}
+		{#if g.url}
+			<a
+				class="hg-row"
+				class:live={g.live}
+				href={g.url}
+				target="_blank"
+				rel="noopener"
+				title="Zum Spiel"
+			>
+				{@render body(g)}
+				<span class="hg-ext"><Icon name="ext" size={14} /></span>
+			</a>
+		{:else}
+			<div class="hg-row" class:live={g.live}>{@render body(g)}</div>
+		{/if}
+	{/each}
 {/snippet}
 
 <div class="panel hg">
@@ -51,24 +88,7 @@
 		</a>
 	</div>
 	{#each days as day (day.date)}
-		<h3 class="lg-day">{fmtDay(day.date)}</h3>
-		{#each day.games as g, i (i)}
-			{#if g.url}
-				<a
-					class="hg-row"
-					class:live={g.live}
-					href={g.url}
-					target="_blank"
-					rel="noopener"
-					title="Zum Spiel"
-				>
-					{@render body(g)}
-					<span class="hg-ext"><Icon name="ext" size={14} /></span>
-				</a>
-			{:else}
-				<div class="hg-row" class:live={g.live}>{@render body(g)}</div>
-			{/if}
-		{/each}
+		{@render dayList(day)}
 	{:else}
 		<p class="lg-empty">
 			In den nächsten {HOME_WINDOW_DAYS} Tagen ist hier kein Spiel angesetzt.
@@ -78,3 +98,15 @@
 		Alle Mannschaften des Vereins, nächste {HOME_WINDOW_DAYS} Tage. Ansetzungen können sich noch ändern.
 	</p>
 </div>
+
+{#if recent.length > 0}
+	<div class="panel hg">
+		<div class="ph">
+			<h2>Ergebnisse</h2>
+			<span class="hint">letzte {HOME_RESULT_DAYS} Tage</span>
+		</div>
+		{#each recent as day (day.date)}
+			{@render dayList(day)}
+		{/each}
+	</div>
+{/if}
